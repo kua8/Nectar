@@ -701,8 +701,20 @@ fn open_with_explorer(target: &str) {
     let _ = std::process::Command::new("explorer.exe").arg(target).creation_flags(0x0800_0000).spawn();
 }
 
+/// A browser started with --app-id gets the browser's taskbar identity; the web app's own shortcut keeps its icon (#160).
+fn web_app_shortcut(path: &str, args: Option<&str>) -> Option<String> {
+    if !is_browser_host_process(path) {
+        return None;
+    }
+    let app_id = extract_arg(args?, "--app-id=")?;
+    crate::taskbar_pins::shortcut_for_web_app(&app_id)
+}
+
 /// Opens a path, shortcut or shell app id through the shell.
 fn launch_path(path: &str, args: Option<&str>) {
+    if let Some(lnk) = web_app_shortcut(path, args) {
+        return launch_path(&lnk, None);
+    }
     unsafe {
         use windows::Win32::UI::Shell::ShellExecuteW;
         use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
