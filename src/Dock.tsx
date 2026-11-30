@@ -437,6 +437,8 @@ function DockPreviewTooltip({
       ref={rootRef}
       style={{ ['--pv-shift' as string]: `${shift}px` }}
       className={`preview-tooltip ${previews.length > 1 ? 'multi' : ''}`}
+      // Keep a preview click from also running the dock item's click.
+      onClick={(e) => e.stopPropagation()}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
