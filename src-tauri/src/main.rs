@@ -269,6 +269,7 @@ fn main() {
         ])
         .setup(|app| {
             startup::mark("setup started");
+            crate::utils::init_settings_cache(app.handle());
             hotkeys::start(app.handle().clone());
             init_taskbar_marker(app.handle());
             // Crash-recovery: if a previous session was force-killed while the native
@@ -283,7 +284,6 @@ fn main() {
                 NATIVE_TASKBAR_HIDDEN.store(false, Ordering::Relaxed);
             }
 
-            crate::utils::init_settings_cache(app.handle());
             agent_api::start(app.handle().clone());
 
             #[cfg(not(debug_assertions))]
