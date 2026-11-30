@@ -74,7 +74,7 @@ fn is_show_hidden_icons_button(el: &IUIAutomationElement) -> bool {
             return true;
         }
         let name = el.CurrentName().map(|s| s.to_string().to_lowercase()).unwrap_or_default();
-        name.contains("hidden icons") || name.contains("gizli simge")
+        name.contains("hidden icons") || name.contains("gizli simge") || name.contains("notification chevron")
     }
 }
 
