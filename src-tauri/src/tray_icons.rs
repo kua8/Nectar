@@ -74,9 +74,30 @@ fn is_show_hidden_icons_button(el: &IUIAutomationElement) -> bool {
             return true;
         }
         let name = el.CurrentName().map(|s| s.to_string().to_lowercase()).unwrap_or_default();
-        name.contains("hidden icons") || name.contains("gizli simge") || name.contains("notification chevron")
+        HIDDEN_ICONS_NAMES.iter().any(|n| name.contains(n))
     }
 }
+
+const HIDDEN_ICONS_NAMES: &[&str] = &[
+    "hidden icons",
+    "notification chevron",
+    "gizli simge",
+    "icone nascoste",
+    "ausgeblendete symbole",
+    "icônes cachées",
+    "icônes masquées",
+    "iconos ocultos",
+    "ícones ocultos",
+    "ícones escondidos",
+    "verborgen pictogrammen",
+    "ukryte ikony",
+    "скрытые значки",
+    "приховані піктограми",
+    "隐藏的图标",
+    "隱藏的圖示",
+    "隠れているインジケーター",
+    "숨겨진 아이콘",
+];
 
 fn find_show_hidden_icons_button(automation: &IUIAutomation, tray_root: &IUIAutomationElement) -> Option<IUIAutomationElement> {
     unsafe {

@@ -12,6 +12,7 @@ export const LANGUAGES: Record<string, { name: string }> = {
   es: { name: "Español" },
   fr: { name: "Français" },
   pl: { name: "Polski" },
+  zh: { name: "简体中文" },
 };
 
 const RTL_LANGUAGES = new Set(["ar"]);
@@ -31,6 +32,7 @@ const LAZY_LOCALES: Record<string, () => Promise<{ default: Messages }>> = {
   es: () => import("./locales/es.json"),
   fr: () => import("./locales/fr.json"),
   pl: () => import("./locales/pl.json"),
+  zh: () => import("./locales/zh.json"),
 };
 
 const loaded: Record<string, Messages> = { en: en as Messages };

@@ -775,32 +775,7 @@ fn launch_path(path: &str, args: Option<&str>) {
         }
 
         use std::path::Path;
-        let mut final_path = path.to_string();
-        
-        if !Path::new(&final_path).exists() {
-            if let Some(exe_name) = Path::new(&final_path).file_name() {
-                if let Some(parent) = Path::new(&final_path).parent().and_then(|p| p.parent()) {
-                    if parent.exists() {
-                        if let Ok(entries) = std::fs::read_dir(parent) {
-                            let mut app_dirs = Vec::new();
-                            for entry in entries.flatten() {
-                                let name = entry.file_name().to_string_lossy().to_string();
-                                if (name.starts_with("app-") || name.starts_with("current")) && entry.path().is_dir() {
-                                    app_dirs.push(entry.path());
-                                }
-                            }
-                            app_dirs.sort();
-                            if let Some(latest) = app_dirs.last() {
-                                let exe = latest.join(exe_name);
-                                if exe.exists() {
-                                    final_path = exe.to_string_lossy().to_string();
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
+        let mut final_path = crate::taskbar_pins::resolve_stale_exe(path).unwrap_or_else(|| path.to_string());
 
         if let Some(twin) = gui_launcher_for(&final_path) {
             final_path = twin;
@@ -1580,6 +1555,8 @@ pub async fn get_app_icon(app: AppHandle, path: String, name: Option<String>, hw
             return Ok(Some(format!("data:image/png;base64,{}", b64)));
         }
     }
+
+    let path = crate::taskbar_pins::resolve_stale_exe(&path).unwrap_or(path);
 
     // Java programs share one javaw.exe, so the exe icon is the same for all of them. Use the window's own icon.
     if let Some(h) = hwnd {

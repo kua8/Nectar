@@ -104,6 +104,47 @@ unsafe fn store_item_path(lnk: &Path) -> Option<String> {
     lower.strip_prefix("shell:appsfolder\\").map(|_| format!("shell:AppsFolder\\{}", &s["shell:AppsFolder\\".len()..]))
 }
 
+fn version_of(name: &str) -> Option<Vec<u32>> {
+    if let Some(rest) = name.strip_prefix("app-") {
+        let parts: Vec<u32> = rest.split('.').filter_map(|s| s.parse().ok()).collect();
+        return Some(parts);
+    }
+    let parts: Vec<u32> = name.split('.').map(|s| s.parse().ok()).collect::<Option<_>>()?;
+    (parts.len() > 1).then_some(parts)
+}
+
+pub fn latest_versioned_exe(root: &Path, exe_name: &std::ffi::OsStr) -> Option<PathBuf> {
+    let mut current = Vec::new();
+    let mut versions = Vec::new();
+    for entry in std::fs::read_dir(root).into_iter().flatten().flatten() {
+        let path = entry.path();
+        if !path.is_dir() {
+            continue;
+        }
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name.starts_with("current") {
+            current.push(path);
+        } else if let Some(v) = version_of(&name) {
+            versions.push((v, path));
+        }
+    }
+    versions.sort_by(|a, b| a.0.cmp(&b.0));
+    current
+        .into_iter()
+        .chain(versions.into_iter().rev().map(|(_, p)| p))
+        .map(|d| d.join(exe_name))
+        .find(|p| p.exists())
+}
+
+pub fn resolve_stale_exe(path: &str) -> Option<String> {
+    let p = Path::new(path);
+    if p.exists() {
+        return None;
+    }
+    let root = p.parent()?.parent()?;
+    latest_versioned_exe(root, p.file_name()?).map(|f| f.to_string_lossy().to_string())
+}
+
 fn effective_target(target: &str, args: &str) -> String {
     if target.to_lowercase().ends_with("\\update.exe") && args.to_lowercase().contains("--processstart") {
         let exe_name = args
@@ -112,20 +153,7 @@ fn effective_target(target: &str, args: &str) -> String {
             .nth(1)
             .map(|s| s.trim_matches('"').to_string());
         if let (Some(exe_name), Some(root)) = (exe_name, Path::new(target).parent()) {
-            let mut dirs: Vec<PathBuf> = std::fs::read_dir(root)
-                .into_iter()
-                .flatten()
-                .flatten()
-                .map(|e| e.path())
-                .filter(|p| p.is_dir() && p.file_name().is_some_and(|n| n.to_string_lossy().starts_with("app-")))
-                .collect();
-            let version = |p: &PathBuf| -> Vec<u32> {
-                p.file_name()
-                    .map(|n| n.to_string_lossy().trim_start_matches("app-").split('.').filter_map(|s| s.parse().ok()).collect())
-                    .unwrap_or_default()
-            };
-            dirs.sort_by_key(version);
-            if let Some(found) = dirs.iter().rev().map(|d| d.join(&exe_name)).find(|p| p.exists()) {
+            if let Some(found) = latest_versioned_exe(root, std::ffi::OsStr::new(&exe_name)) {
                 return found.to_string_lossy().to_string();
             }
         }
@@ -349,5 +377,49 @@ mod tests {
         blob.extend(utf16("Claude_3.6556.1.0_x64__pzs8sxrjxfjjc"));
         let found: Vec<String> = store_pins(&blob).into_iter().map(|(_, t)| t).collect();
         assert_eq!(found, vec!["Claude_pzs8sxrjxfjjc!Claude".to_string()]);
+    }
+
+    fn app_tree(folders: &[&str], exe: &str) -> PathBuf {
+        let root = std::env::temp_dir().join(format!("nectar-vers-{}", folders.join("-")));
+        let _ = std::fs::remove_dir_all(&root);
+        for f in folders {
+            std::fs::create_dir_all(root.join(f)).unwrap();
+            std::fs::write(root.join(f).join(exe), b"").unwrap();
+        }
+        root
+    }
+
+    #[test]
+    fn newest_version_wins_numerically() {
+        let root = app_tree(&["app-1.0.9", "app-1.0.10"], "a.exe");
+        let found = latest_versioned_exe(&root, std::ffi::OsStr::new("a.exe")).unwrap();
+        assert!(found.to_string_lossy().contains("app-1.0.10"));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn bare_version_folders_resolve() {
+        let root = app_tree(&["9.1.0.0", "157.1.99.57", "Dictionaries"], "msedge.exe");
+        let found = latest_versioned_exe(&root, std::ffi::OsStr::new("msedge.exe")).unwrap();
+        assert!(found.to_string_lossy().contains("157.1.99.57"));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn current_folder_is_preferred() {
+        let root = app_tree(&["current", "app-9.9.9"], "a.exe");
+        let found = latest_versioned_exe(&root, std::ffi::OsStr::new("a.exe")).unwrap();
+        assert!(found.to_string_lossy().contains("current"));
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn stale_path_resolves_to_newest_build() {
+        let root = app_tree(&["app-1.0.9", "app-1.0.10"], "a.exe");
+        let stale = root.join("app-1.0.8").join("a.exe");
+        let resolved = resolve_stale_exe(&stale.to_string_lossy()).unwrap();
+        assert!(resolved.contains("app-1.0.10"));
+        assert!(resolve_stale_exe(&root.join("app-1.0.9").join("a.exe").to_string_lossy()).is_none());
+        let _ = std::fs::remove_dir_all(&root);
     }
 }
