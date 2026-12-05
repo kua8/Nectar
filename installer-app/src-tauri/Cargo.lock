@@ -1880,7 +1880,7 @@ dependencies = [
 
 [[package]]
 name = "nectar-installer"
-version = "1.11.1"
+version = "1.11.2"
 dependencies = [
  "serde",
  "serde_json",
