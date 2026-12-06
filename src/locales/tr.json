@@ -704,5 +704,21 @@
   "notch.agentSound.custom": "Kendi sesin",
   "notch.agentSound.play": "Çal",
   "notch.agentSound.choose": "Dosya seç",
-  "notch.agentSound.reset": "Sıfırla"
+  "notch.agentSound.reset": "Sıfırla",
+  "tasks.title": "Görevler",
+  "tasks.placeholder": "Görev ekle",
+  "tasks.due": "Bitiş tarihi",
+  "tasks.empty": "Henüz görev yok",
+  "tasks.clearDone": "Bitenleri temizle",
+  "tasks.delete": "Görevi sil",
+  "tasks.markDone": "Tamamlandı olarak işaretle",
+  "tasks.markOpen": "Tamamlanmadı olarak işaretle",
+  "events.new": "Yeni etkinlik",
+  "events.edit": "Etkinliği düzenle",
+  "events.titlePlaceholder": "Başlık",
+  "events.location": "Konum (isteğe bağlı)",
+  "events.needDate": "Bir tarih seçin.",
+  "events.save": "Kaydet",
+  "events.cancel": "İptal",
+  "events.delete": "Sil"
 }

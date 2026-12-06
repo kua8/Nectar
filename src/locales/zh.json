@@ -704,5 +704,21 @@
   "notch.agentSound.custom": "你自己的提示音",
   "notch.agentSound.play": "播放",
   "notch.agentSound.choose": "选择文件",
-  "notch.agentSound.reset": "重置"
+  "notch.agentSound.reset": "重置",
+  "tasks.title": "任务",
+  "tasks.placeholder": "添加任务",
+  "tasks.due": "截止日期",
+  "tasks.empty": "还没有任务",
+  "tasks.clearDone": "清除已完成",
+  "tasks.delete": "删除任务",
+  "tasks.markDone": "标记为已完成",
+  "tasks.markOpen": "标记为未完成",
+  "events.new": "新建事件",
+  "events.edit": "编辑事件",
+  "events.titlePlaceholder": "标题",
+  "events.location": "地点（可选）",
+  "events.needDate": "请选择日期。",
+  "events.save": "保存",
+  "events.cancel": "取消",
+  "events.delete": "删除"
 }

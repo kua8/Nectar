@@ -704,5 +704,21 @@
   "notch.agentSound.custom": "Votre propre son",
   "notch.agentSound.play": "Lire",
   "notch.agentSound.choose": "Choisir un fichier",
-  "notch.agentSound.reset": "Réinitialiser"
+  "notch.agentSound.reset": "Réinitialiser",
+  "tasks.title": "Tâches",
+  "tasks.placeholder": "Ajouter une tâche",
+  "tasks.due": "Date d’échéance",
+  "tasks.empty": "Aucune tâche pour l’instant",
+  "tasks.clearDone": "Effacer les terminées",
+  "tasks.delete": "Supprimer la tâche",
+  "tasks.markDone": "Marquer comme terminée",
+  "tasks.markOpen": "Marquer comme non terminée",
+  "events.new": "Nouvel événement",
+  "events.edit": "Modifier l’événement",
+  "events.titlePlaceholder": "Titre",
+  "events.location": "Lieu (facultatif)",
+  "events.needDate": "Choisissez une date.",
+  "events.save": "Enregistrer",
+  "events.cancel": "Annuler",
+  "events.delete": "Supprimer"
 }

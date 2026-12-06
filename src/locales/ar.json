@@ -704,5 +704,21 @@
   "notch.agentSound.custom": "صوتك الخاص",
   "notch.agentSound.play": "تشغيل",
   "notch.agentSound.choose": "اختر ملفًا",
-  "notch.agentSound.reset": "إعادة"
+  "notch.agentSound.reset": "إعادة",
+  "tasks.title": "المهام",
+  "tasks.placeholder": "أضف مهمة",
+  "tasks.due": "تاريخ الاستحقاق",
+  "tasks.empty": "لا توجد مهام بعد",
+  "tasks.clearDone": "مسح المكتملة",
+  "tasks.delete": "حذف المهمة",
+  "tasks.markDone": "وضع علامة كمكتملة",
+  "tasks.markOpen": "وضع علامة كغير مكتملة",
+  "events.new": "حدث جديد",
+  "events.edit": "تعديل الحدث",
+  "events.titlePlaceholder": "العنوان",
+  "events.location": "الموقع (اختياري)",
+  "events.needDate": "اختر تاريخًا.",
+  "events.save": "حفظ",
+  "events.cancel": "إلغاء",
+  "events.delete": "حذف"
 }
