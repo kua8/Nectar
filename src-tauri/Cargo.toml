@@ -112,3 +112,6 @@ gtk = "0.18"
 [profile.release]
 strip = true
 
+
+[patch.crates-io]
+tao = { path = "vendor/tao" }
