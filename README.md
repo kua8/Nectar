@@ -190,8 +190,11 @@ These are ideas under consideration, not promises. Requests come from [issues](h
 - [ ] Lower memory use on several monitors, with Settings loaded on demand
 - [ ] A quick-ask box in the notch that runs a command you set up yourself
 - [ ] Easier access to the per-app volume mixer
+- [ ] A dock that stays visible over windows without reserving space
+- [ ] Your own events in the calendar, and a to-do list
 
 **Done recently**
+- [x] Simplified Chinese, and fixes for stale app paths and the hidden icons button on non-English Windows
 - [x] Floating dock, a notch on/off toggle and a ping widget
 - [x] Date in the notch
 - [x] Better multi-monitor behavior: fullscreen and maximized windows on another monitor, per-monitor modes
@@ -215,6 +218,10 @@ Nectar is free and open source. If it makes your desktop nicer, you can support 
 
 [![Sponsor](https://img.shields.io/badge/Sponsor-EA4AAA?style=for-the-badge&logo=githubsponsors&logoColor=white)](https://github.com/sponsors/kua8)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-FFDD00?style=for-the-badge&logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/kua8)
+
+## Contact
+
+Questions, feedback or anything that does not fit an issue: [contact@kua8.lol](mailto:contact@kua8.lol).
 
 ## License
 
