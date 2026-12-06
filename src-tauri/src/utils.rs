@@ -564,27 +564,6 @@ pub fn get_setting_str(_app: &tauri::AppHandle, key: &str) -> Option<String> {
 }
 
 /// Re-assert HWND_TOPMOST without activating the window.
-pub fn strip_window_frame(hwnd: HWND) {
-    use std::ffi::c_void;
-    use windows::Win32::Graphics::Dwm::{DwmSetWindowAttribute, DWMNCRP_DISABLED, DWMWA_BORDER_COLOR, DWMWA_NCRENDERING_POLICY};
-    use windows::Win32::UI::WindowsAndMessaging::{
-        GetWindowLongPtrW, SetWindowLongPtrW, SetWindowPos, GWL_STYLE, SWP_FRAMECHANGED, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
-        WS_BORDER, WS_CAPTION, WS_DLGFRAME, WS_THICKFRAME,
-    };
-    unsafe {
-        let policy = DWMNCRP_DISABLED;
-        let _ = DwmSetWindowAttribute(hwnd, DWMWA_NCRENDERING_POLICY, &policy as *const _ as *const c_void, std::mem::size_of_val(&policy) as u32);
-        let no_border: u32 = 0xFFFF_FFFE;
-        let _ = DwmSetWindowAttribute(hwnd, DWMWA_BORDER_COLOR, &no_border as *const _ as *const c_void, std::mem::size_of::<u32>() as u32);
-        let style = GetWindowLongPtrW(hwnd, GWL_STYLE) as u32;
-        let frameless = style & !(WS_CAPTION.0 | WS_THICKFRAME.0 | WS_BORDER.0 | WS_DLGFRAME.0);
-        if frameless != style {
-            SetWindowLongPtrW(hwnd, GWL_STYLE, frameless as isize);
-            let _ = SetWindowPos(hwnd, None, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);
-        }
-    }
-}
-
 pub fn re_assert_topmost(hwnd: HWND) {
     unsafe {
         use windows::Win32::UI::WindowsAndMessaging::{

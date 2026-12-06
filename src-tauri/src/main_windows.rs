@@ -299,7 +299,6 @@ fn main() {
             // take effect on a window that has never been shown. Show it once
             // to register it with the compositor, then hide immediately.
             if let Some(ov_win) = app.get_webview_window("overlay") {
-                if let Ok(hwnd) = ov_win.hwnd() { crate::utils::strip_window_frame(hwnd); }
                 let _ = ov_win.show();
                 let _ = ov_win.hide();
                 let overlay_handle = app.handle().clone();
