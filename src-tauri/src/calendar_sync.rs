@@ -157,9 +157,16 @@ fn state_from(app: &AppHandle, store: &Store) -> CalendarState {
         })
         .collect::<Vec<_>>();
 
+    let local = crate::local_calendar::cal_events(app);
+    let has_local = !local.is_empty();
+    if has_local {
+        events.extend(local);
+        calendars.push(crate::local_calendar::calendar_info());
+    }
+
     events.sort_by_key(|e| e.start);
     CalendarState {
-        connected: account.is_some() || !links.is_empty(),
+        connected: account.is_some() || !links.is_empty() || has_local,
         synced_at: latest,
         account,
         links,

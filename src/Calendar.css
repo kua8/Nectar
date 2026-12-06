@@ -822,3 +822,46 @@ button {
 .platform-linux.light-mode {
   --cw-bg: rgb(246, 246, 248);
 }
+
+.cw-sidebar { overflow-y: auto; scrollbar-width: none; }
+.cw-sources { flex-shrink: 0; }
+.cw-chip.editable, .cw-day-event.editable { cursor: pointer; }
+.cw-chip.editable:hover, .cw-day-event.editable:hover { filter: brightness(1.2); }
+
+.cw-tasks { margin-top: 14px; display: flex; flex-direction: column; min-height: 0; }
+.cw-task-add { display: flex; flex-direction: column; gap: 4px; padding: 0 6px 6px; }
+.cw-task-add input, .cw-modal input[type="text"], .cw-modal input:not([type]), .cw-modal input[type="date"], .cw-modal input[type="time"] {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--cw-line);
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--cw-text);
+  font-size: 12px;
+  color-scheme: dark;
+}
+.cw-task-list { list-style: none; margin: 0; padding: 0; }
+.cw-task-list li { display: flex; align-items: flex-start; gap: 8px; padding: 5px 6px; border-radius: 7px; font-size: 12px; }
+.cw-task-list li:hover { background: rgba(255, 255, 255, 0.05); }
+.cw-task-list li.done .cw-task-text { opacity: 0.4; text-decoration: line-through; }
+.cw-task-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cw-task-text em { display: block; font-style: normal; font-size: 10px; color: var(--cw-muted); }
+.cw-task-text em.overdue { color: #ff6b6b; }
+.cw-task-check { flex-shrink: 0; width: 14px; height: 14px; margin-top: 1px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1.5px solid var(--cw-muted); border-radius: 4px; background: transparent; color: var(--cw-inverse); cursor: pointer; }
+.cw-task-list li.done .cw-task-check { background: var(--cw-text); border-color: var(--cw-text); }
+.cw-task-del { flex-shrink: 0; padding: 2px; border: none; background: transparent; color: var(--cw-muted); cursor: pointer; opacity: 0; }
+.cw-task-list li:hover .cw-task-del { opacity: 1; }
+.cw-task-clear { align-self: flex-start; margin: 4px 6px 0; padding: 2px 0; border: none; background: transparent; color: var(--cw-muted); font-size: 11px; cursor: pointer; }
+.cw-task-clear:hover { color: var(--cw-text); }
+
+.cw-modal-backdrop { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.45); }
+.cw-modal { width: 300px; display: flex; flex-direction: column; gap: 8px; padding: 16px; border: 1px solid var(--cw-line); border-radius: 12px; background: var(--nectar-bg-expanded, #14141a); color: var(--cw-text); }
+.cw-modal-title { font-size: 13px; font-weight: 700; }
+.cw-modal-row { display: flex; align-items: center; gap: 8px; }
+.cw-modal-check { display: flex; align-items: center; gap: 6px; font-size: 12px; white-space: nowrap; }
+.cw-modal-actions { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.cw-modal-actions span { flex: 1; }
+.cw-modal-actions button:not(.cw-primary) { padding: 7px 12px; border: 1px solid var(--cw-line); border-radius: 8px; background: transparent; color: var(--cw-text); font-size: 12px; cursor: pointer; }
+.cw-modal-actions .cw-danger { color: #ff6b6b; }
+.cw-primary.small { display: inline-flex; align-items: center; gap: 4px; }

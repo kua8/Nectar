@@ -6,6 +6,7 @@
 mod types;
 mod caldav;
 mod calendar_sync;
+mod local_calendar;
 mod ics;
 mod i18n;
 

@@ -1,17 +1,22 @@
 import './platform';
-import { StrictMode, useEffect, useMemo, useRef, useState } from "react";
+import { StrictMode, createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import { Effect, EffectState } from "@tauri-apps/api/window";
 import { invoke } from "@tauri-apps/api/core";
 import { emit } from "@tauri-apps/api/event";
-import { Check, ChevronLeft, ChevronRight, RefreshCw, Settings as SettingsIcon } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Plus, RefreshCw, Settings as SettingsIcon } from "lucide-react";
 import { WindowControls } from "./components/WindowControls";
 import { initTheme } from "./theme";
 import { useCaldav, type CalEvent } from "./hooks/useCaldav";
 import { dateLocale, timeAgo, useT, weekdayNames } from "./i18n";
 import { daysSinceWeekStart, useWeekStart } from "./weekStart";
+import { EventEditor, draftFromEvent, newDraft, type EventDraft } from "./EventEditor";
+import { TasksPanel } from "./TasksPanel";
 import "./Calendar.css";
+
+const EditEvent = createContext<(e: CalEvent) => void>(() => {});
+const isLocal = (e: CalEvent) => e.uid.startsWith("local:");
 
 type View = "day" | "week" | "month" | "agenda";
 
@@ -80,6 +85,8 @@ function CalendarWindow() {
   const [hidden, setHidden] = useState<Set<string>>(readHidden);
   const [syncing, setSyncing] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
+  const [editing, setEditing] = useState<EventDraft | null>(null);
+  const hasRemote = !!state.account || state.links.length > 0;
   const hour12 = localStorage.getItem("nectar-time-format-24h") !== "true";
 
   useEffect(() => initTheme(), []);
@@ -192,10 +199,12 @@ function CalendarWindow() {
             {state.calendars.length === 0 && <li className="cw-muted">{t("calendar.noCalendars")}</li>}
           </ul>
 
+          <TasksPanel />
+
           <div className="cw-sidebar-foot">
             <div className="cw-sync-row">
               <span>{t("calendar.synced", { when: syncing ? t("calendar.syncing") : timeAgo(state.syncedAt, t) })}</span>
-              <button onClick={sync} disabled={syncing || !state.connected}>
+              <button onClick={sync} disabled={syncing || !hasRemote}>
                 <RefreshCw size={11} className={syncing ? "spin" : ""} /> {t("calendar.sync")}
               </button>
             </div>
@@ -207,18 +216,8 @@ function CalendarWindow() {
         </aside>
 
         <main className="cw-main">
-          {!state.connected ? (
-            <div className="cw-empty-state">
-              <div className="cw-empty-title">{t("calendar.empty.title")}</div>
-              <div className="cw-empty-text">
-                {t("calendar.empty.text")}
-              </div>
-              <button className="cw-primary" onClick={manageSources}>
-                {t("calendar.empty.setup")}
-              </button>
-            </div>
-          ) : (
-            <>
+          {(
+            <EditEvent.Provider value={(e) => setEditing(draftFromEvent(e))}>
               <div className="cw-toolbar">
                 <div className="cw-heading">{title}</div>
                 <div className="cw-controls">
@@ -235,6 +234,9 @@ function CalendarWindow() {
                       </button>
                     ))}
                   </div>
+                  <button className="cw-primary small" onClick={() => setEditing(newDraft(view === "agenda" ? today : anchor))}>
+                    <Plus size={12} /> {t("events.new")}
+                  </button>
                   {view !== "agenda" && (
                     <div className="cw-nav">
                       <button className="cw-today" onClick={() => setAnchor(today)}>
@@ -271,10 +273,11 @@ function CalendarWindow() {
                 {view === "day" && <DayView day={anchor} events={events} time={time} />}
                 {view === "agenda" && <AgendaView today={today} events={events} time={time} onOpen={openDay} />}
               </div>
-            </>
+            </EditEvent.Provider>
           )}
         </main>
       </div>
+      {editing && <EventEditor draft={editing} onClose={() => setEditing(null)} />}
     </div>
   );
 }
@@ -285,8 +288,14 @@ function DayNumber({ day, today, muted }: { day: Date; today: Date; muted?: bool
 
 function Chip({ event, time, stacked }: { event: CalEvent; time?: (ms: number) => string; stacked?: boolean }) {
   const t = useT();
+  const edit = useContext(EditEvent);
+  const local = isLocal(event);
   return (
-    <div className={`cw-chip${stacked ? " stacked" : ""}`} style={colorStyle(event)}>
+    <div
+      className={`cw-chip${stacked ? " stacked" : ""}${local ? " editable" : ""}`}
+      style={colorStyle(event)}
+      onClick={local ? (ev) => { ev.stopPropagation(); edit(event); } : undefined}
+    >
       {time && <i>{event.allDay ? t("calendar.allDay") : time(event.start)}</i>}
       <span>{event.title}</span>
     </div>
@@ -464,13 +473,14 @@ function DayView({ day, events, time }: { day: Date; events: CalEvent[]; time: (
   const t = useT();
   const list = eventsOn(events, day);
   const [nowMs] = useState(() => Date.now());
+  const edit = useContext(EditEvent);
   if (list.length === 0) return <div className="cw-empty-day">{t("calendar.nothingPlanned")}</div>;
   return (
     <div className="cw-list">
       {list.map((e, i) => {
         const live = !e.allDay && e.start <= nowMs && e.end > nowMs;
         return (
-          <div key={`${e.uid}-${e.start}-${i}`} className="cw-day-event" style={colorStyle(e)}>
+          <div key={`${e.uid}-${e.start}-${i}`} className={`cw-day-event${isLocal(e) ? " editable" : ""}`} style={colorStyle(e)} onClick={isLocal(e) ? () => edit(e) : undefined}>
             <span className="cw-day-time">
               {e.allDay ? (
                 <b>{t("calendar.allDay")}</b>

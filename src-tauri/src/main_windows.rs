@@ -229,6 +229,13 @@ fn main() {
             caldav::caldav_disconnect,
             calendar_sync::caldav_sync_now,
             calendar_sync::caldav_get_cache,
+            local_calendar::local_event_save,
+            local_calendar::local_event_delete,
+            local_calendar::todo_list,
+            local_calendar::todo_add,
+            local_calendar::todo_set_done,
+            local_calendar::todo_delete,
+            local_calendar::todo_clear_done,
             ics::ics_add_link,
             ics::ics_remove_link,
             ics::ics_detect

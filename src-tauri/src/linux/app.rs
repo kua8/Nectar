@@ -244,6 +244,13 @@ pub fn run() {
             crate::caldav::caldav_disconnect,
             crate::calendar_sync::caldav_sync_now,
             crate::calendar_sync::caldav_get_cache,
+            crate::local_calendar::local_event_save,
+            crate::local_calendar::local_event_delete,
+            crate::local_calendar::todo_list,
+            crate::local_calendar::todo_add,
+            crate::local_calendar::todo_set_done,
+            crate::local_calendar::todo_delete,
+            crate::local_calendar::todo_clear_done,
             crate::ics::ics_add_link,
             crate::ics::ics_remove_link,
             crate::ics::ics_detect
