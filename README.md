@@ -102,7 +102,7 @@ Nectar also runs on X11 desktops such as Cinnamon (Linux Mint), MATE, Xfce and G
 | **Music** | Album art, track info, playback controls, a visualizer, and a switch between several playing apps. |
 | **Control Center** | Wi-Fi, Bluetooth, Do Not Disturb, volume and brightness. Drag tiles, buttons and sliders into your own layout. |
 | **Status** | Battery (hidden on desktops without one) and weather, in a layout you choose. |
-| **Calendar** | Day, week, month and agenda views, a countdown timer with presets and a stopwatch. |
+| **Calendar** | Day, week, month and agenda views, your own events and a to-do list, a countdown timer with presets and a stopwatch. |
 | **Shelf** | Drop files or text on the notch and drag them out later. |
 
 **AI agents.** Turn on Settings > Notch > AI agents and the notch shows what an agent is doing, with a mascot and Allow or Deny buttons. Claude Code works out of the box. To connect your own tool, see the [agent guide](docs/agents.md).
@@ -191,9 +191,9 @@ These are ideas under consideration, not promises. Requests come from [issues](h
 - [ ] A quick-ask box in the notch that runs a command you set up yourself
 - [ ] Easier access to the per-app volume mixer
 - [ ] A dock that stays visible over windows without reserving space
-- [ ] Your own events in the calendar, and a to-do list
 
 **Done recently**
+- [x] Your own calendar events and a to-do list in the Calendar window (pre-release)
 - [x] Simplified Chinese, and fixes for stale app paths and the hidden icons button on non-English Windows
 - [x] Floating dock, a notch on/off toggle and a ping widget
 - [x] Date in the notch
