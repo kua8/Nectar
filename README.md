@@ -100,7 +100,7 @@ Nectar also runs on X11 desktops such as Cinnamon (Linux Mint), MATE, Xfce and G
 | Panel | What it does |
 | --- | --- |
 | **Music** | Album art, track info, playback controls, a visualizer, and a switch between several playing apps. |
-| **Control Center** | Wi-Fi, Bluetooth, Do Not Disturb, volume and brightness. Drag tiles, buttons and sliders into your own layout. |
+| **Control Center** | Wi-Fi (with sign-in for networks that need a login page), Bluetooth, Do Not Disturb, volume and brightness. Drag tiles, buttons and sliders into your own layout. |
 | **Status** | Battery (hidden on desktops without one) and weather, in a layout you choose. |
 | **Calendar** | Day, week, month and agenda views, your own events and a to-do list, a countdown timer with presets and a stopwatch. |
 | **Shelf** | Drop files or text on the notch and drag them out later. |
@@ -190,9 +190,10 @@ These are ideas under consideration, not promises. Requests come from [issues](h
 - [ ] Lower memory use on several monitors, with Settings loaded on demand
 - [ ] A quick-ask box in the notch that runs a command you set up yourself
 - [ ] Easier access to the per-app volume mixer
-- [ ] A dock that stays visible over windows without reserving space
+- [ ] Separate dock icons for each browser profile
 
 **Done recently**
+- [x] A fixed dock that can float over windows, window previews that fit the screen and a Wi-Fi sign-in button (pre-release)
 - [x] Your own calendar events and a to-do list in the Calendar window (pre-release)
 - [x] Simplified Chinese, and fixes for stale app paths and the hidden icons button on non-English Windows
 - [x] Floating dock, a notch on/off toggle and a ping widget
