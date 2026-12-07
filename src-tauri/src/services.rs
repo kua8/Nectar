@@ -3375,10 +3375,9 @@ fn register_dock_appbar_inner(window: tauri::WebviewWindow, attempt: i32) {
 
             let mut abd = APPBARDATA { cbSize: std::mem::size_of::<APPBARDATA>() as u32, hWnd: hwnd, ..Default::default() };
 
-            if !crate::state::get_flag(crate::state::dock_appbar_registered(), &label) {
-                SHAppBarMessage(ABM_NEW, &mut abd);
-                crate::state::set_flag(crate::state::dock_appbar_registered(), &label, true);
-            }
+            // The flag marks a fixed dock, with or without a reserved strip.
+            crate::state::set_flag(crate::state::dock_appbar_registered(), &label, true);
+            let reserve = crate::utils::get_setting_str(window.app_handle(), "nectar-dock-reserve-space").as_deref() != Some("false");
 
             abd.uEdge = ABE_BOTTOM;
             abd.rc = RECT { 
@@ -3388,8 +3387,13 @@ fn register_dock_appbar_inner(window: tauri::WebviewWindow, attempt: i32) {
                 bottom: m_pos.y + m_size.height as i32 
             };
             
-            SHAppBarMessage(ABM_QUERYPOS, &mut abd);
-            SHAppBarMessage(ABM_SETPOS, &mut abd);
+            if reserve {
+                SHAppBarMessage(ABM_NEW, &mut abd);
+                SHAppBarMessage(ABM_QUERYPOS, &mut abd);
+                SHAppBarMessage(ABM_SETPOS, &mut abd);
+            } else {
+                SHAppBarMessage(windows::Win32::UI::Shell::ABM_REMOVE, &mut abd);
+            }
             
             // Critical: Force the window to the actual bottom of the screen, 
             // ignoring what ABM_SETPOS might have tried to "correct" (like stacking on invisible taskbar)

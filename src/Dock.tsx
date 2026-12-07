@@ -354,6 +354,10 @@ function DockPreviewTooltip({
     if (Math.abs(delta) > 0.5) setShift((s) => s + delta / (zoom || 1));
   }, [previews, zoom]);
   const [liveHwnds, setLiveHwnds] = useState<Set<number>>(() => new Set());
+  const maxItemsWidth = (window.innerWidth - 16) / (zoom || 1) - 18;
+  const itemsWidth = previews.reduce((sum, p) => sum + Math.max(150, previewBox(p.ratio).width + 16), 0);
+  const gaps = 6 * (previews.length - 1);
+  const fit = Math.min(1, (maxItemsWidth - gaps) / itemsWidth);
   const surfaceRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
   useLayoutEffect(() => {
@@ -446,18 +450,24 @@ function DockPreviewTooltip({
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
     >
-      <div className="preview-items">
+      <div
+        className="preview-items"
+        style={{ maxWidth: maxItemsWidth }}
+        onWheel={(e) => { e.currentTarget.scrollLeft += e.deltaY; }}
+      >
         <AnimatePresence initial={false}>
         {previews.map((prev, idx) => {
           const isLive = liveHwnds.has(prev.hwnd);
-          const box = previewBox(prev.ratio);
+          const full = previewBox(prev.ratio);
+          const box = { width: Math.round(Math.max(94, full.width * fit)), height: 0 };
+          box.height = Math.round(box.width / prev.ratio);
           return (
             <motion.div
               key={prev.hwnd}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.15 }}
               className="preview-item"
-              style={{ width: Math.max(150, box.width + 16) }}
+              style={{ width: Math.max(fit < 1 ? 110 : 150, box.width + 16) }}
               onClick={() => invoke('focus_window', { hwnd: prev.hwnd })}
             >
               <div
@@ -721,10 +731,13 @@ const Dock = memo(function Dock() {
       if (dockRef.current) {
         const rect = dockRef.current.getBoundingClientRect();
         const hasPreview = !!previewData;
+        const tip = hasPreview ? document.querySelector('.preview-tooltip')?.getBoundingClientRect() : undefined;
+        const left = Math.min(rect.x - (hasPreview ? 500 : 0), tip?.left ?? rect.x);
+        const right = Math.max(rect.right + (hasPreview ? 500 : 0), tip?.right ?? rect.right);
         const next = {
-          x: Math.round(rect.x) - (hasPreview ? 500 : 0),
+          x: Math.round(left),
           y: Math.round(rect.y) - (hasPreview ? 320 : 0),
-          width: Math.round(rect.width) + (hasPreview ? 1000 : 0),
+          width: Math.round(right - left),
           height: Math.round(rect.height) + (hasPreview ? 320 : 0)
         };
         // Only the shown, expanded dock defines the overlap footprint.

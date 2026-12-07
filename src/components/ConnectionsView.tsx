@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { ChevronLeft, Lock, X, Bluetooth, Check, Speaker } from "lucide-react";
+import { ChevronLeft, Lock, X, Bluetooth, Check, Speaker, LogIn } from "lucide-react";
 import { useT } from "../i18n";
 import { setVisibleInterval } from "../hooks/visibleInterval";
 
@@ -110,6 +110,7 @@ export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () 
   const [passwordFor, setPasswordFor] = useState<string | null>(null);
   const [password, setPassword] = useState("");
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
 
   useEffect(() => {
     if (passwordFor === null) return;
@@ -121,7 +122,10 @@ export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () 
 
   const refresh = useCallback(async () => {
     try {
-      if (kind === "wifi") setNetworks(await invoke<WifiNetwork[]>("wifi_scan"));
+      if (kind === "wifi") {
+        invoke<boolean>("wifi_needs_sign_in").then(setNeedsSignIn).catch(() => {});
+        setNetworks(await invoke<WifiNetwork[]>("wifi_scan"));
+      }
       else if (kind === "audio") setOutputs(await invoke<OutputDevice[]>("get_audio_devices"));
       else setDevices(await invoke<BluetoothDeviceInfo[]>("bluetooth_devices"));
       setError("");
@@ -206,6 +210,13 @@ export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () 
         ))}
 
         {kind === "audio" && <AppVolumes />}
+
+        {kind === "wifi" && needsSignIn && (
+          <div className="cv-row" onClick={() => void run("sign-in", () => invoke("wifi_open_sign_in"))}>
+            <LogIn size={13} className="cv-bt-icon" />
+            <span className="cv-name">{t("connections.signIn")}</span>
+          </div>
+        )}
 
         {kind === "wifi" && networks?.map((n) => (
           <div key={n.ssid}>

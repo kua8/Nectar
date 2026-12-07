@@ -15,9 +15,9 @@ use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThre
 
 const SETTLE_MS: i64 = 3_000;
 
-const RETRIM_MS: i64 = 2_000;
+const RETRIM_MS: i64 = 30_000;
 
-const MEDIA_RETRIM_MS: i64 = 15_000;
+const MEDIA_RETRIM_MS: i64 = 60_000;
 
 const STARTUP_GRACE_MS: i64 = 8_000;
 

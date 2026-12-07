@@ -9,6 +9,7 @@ import type { MonitorInfo, MonitorMode } from "./types";
 import { usePerMonitor } from "./usePerMonitor";
 import { useT } from "../i18n";
 import { HideDelay } from "./HideDelay";
+import { DockReserveSpace } from "./DockReserveSpace";
 import { PreviewDelay } from "./PreviewDelay";
 import { EdgeArea } from "./EdgeArea";
 import { ShortcutField } from "./ShortcutField";
@@ -207,6 +208,7 @@ export function DockTab({
               </SettingRow>
             )}
 
+            {(dockMode === "fixed" || (showPerMonitor && Object.values(dockModeByMonitor).includes("fixed"))) && <DockReserveSpace />}
             {dockMode !== "fixed" && <HideDelay />}
             {dockMode !== "fixed" && <EdgeArea settingKey="nectar-dock-edge-area" />}
 

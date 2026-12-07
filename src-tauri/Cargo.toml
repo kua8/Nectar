@@ -73,6 +73,7 @@ windows = { version = "0.61", features = [
   "Win32_Globalization",
   "Win32_Devices_FunctionDiscovery",
   "Devices_Radios",
+  "Networking_Connectivity",
   "Devices_Bluetooth",
   "Devices_Enumeration",
   "Foundation_Collections",

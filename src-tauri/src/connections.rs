@@ -220,6 +220,26 @@ pub async fn wifi_forget(ssid: String) -> Result<(), String> {
     .map_err(|e| e.to_string())?
 }
 
+#[tauri::command]
+pub async fn wifi_needs_sign_in() -> bool {
+    use windows::Networking::Connectivity::{NetworkConnectivityLevel, NetworkInformation};
+    tauri::async_runtime::spawn_blocking(|| {
+        NetworkInformation::GetInternetConnectionProfile()
+            .and_then(|profile| profile.GetNetworkConnectivityLevel())
+            .is_ok_and(|level| level == NetworkConnectivityLevel::ConstrainedInternetAccess)
+    })
+    .await
+    .unwrap_or(false)
+}
+
+#[tauri::command]
+pub fn wifi_open_sign_in(app: tauri::AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    app.opener()
+        .open_url("http://www.msftconnecttest.com/redirect", None::<&str>)
+        .map_err(|e| e.to_string())
+}
+
 #[derive(Serialize)]
 pub struct LanStatus {
     present: bool,

@@ -2948,6 +2948,14 @@ pub fn save_setting(app: AppHandle, key: String, value: serde_json::Value) -> Re
         re_register_appbars(&app, &settings);
     }
 
+    if key == "nectar-dock-reserve-space" {
+        for (label, win) in app.webview_windows() {
+            if crate::state::is_dock_label(&label) && crate::state::get_flag(crate::state::dock_appbar_registered(), &label) {
+                register_dock_appbar(win);
+            }
+        }
+    }
+
     if key == "nectar-agent-api" {
         let on = matches!(settings[&key].as_str(), Some("true")) || settings[&key].as_bool() == Some(true);
         std::thread::spawn(move || crate::agent_api::set_hooks(on));
