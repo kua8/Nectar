@@ -52,6 +52,23 @@ pub fn log(msg: &str) {
     }
 }
 
+pub fn watch_main_thread(app: AppHandle) {
+    std::thread::spawn(move || loop {
+        std::thread::sleep(std::time::Duration::from_secs(10));
+        let (tx, rx) = std::sync::mpsc::channel::<()>();
+        if app.run_on_main_thread(move || { let _ = tx.send(()); }).is_err() {
+            return;
+        }
+        if let Err(std::sync::mpsc::RecvTimeoutError::Timeout) = rx.recv_timeout(std::time::Duration::from_secs(10)) {
+            log("main thread has not responded for 10 s");
+            let started = std::time::Instant::now();
+            if rx.recv().is_ok() {
+                log(&format!("main thread responded again after {} s", 10 + started.elapsed().as_secs()));
+            }
+        }
+    });
+}
+
 fn install_panic_hook() {
     let default_hook = std::panic::take_hook();
     std::panic::set_hook(Box::new(move |info| {
@@ -219,7 +236,8 @@ pub fn build_report(app: &AppHandle) -> String {
          Elevated: {elevated}\n\
          Possibly conflicting apps running: {conflicts}\n\n\
          Monitors:\n{monitors}\n\
-         Mouse hook: {events} events, last {hook_age}\n\n\
+         Mouse hook: {events} events, last {hook_age}\n\
+         {worker}\n\n\
          Windows:\n{windows_info}\n\
          Settings:\n{settings}\n\n\
          Recent log:\n{log}\n",
@@ -233,6 +251,7 @@ pub fn build_report(app: &AppHandle) -> String {
         monitors = monitor_report(app),
         events = HOOK_EVENTS.load(Ordering::Relaxed),
         hook_age = hook_age,
+        worker = crate::services::mouse_worker_report(),
         windows_info = window_report(app),
         settings = settings_snapshot(),
         log = tail(24_000),

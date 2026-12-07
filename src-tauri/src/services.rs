@@ -1384,6 +1384,12 @@ pub fn setup_system_worker(app_handle: AppHandle) -> Sender<SystemCommand> {
                     is_shell_launcher_focused = false;
                 }
 
+                // A popup or dialog doesn't uncover the maximized window that owns it.
+                if !hwnd.is_invalid() && !is_known_shell && !should_overlap && maximized_owner(hwnd) {
+                    should_overlap = true;
+                    should_notch_overlap = true;
+                }
+
                 // Overlap only counts on the monitor the foreground window is on.
                 let monitor_of = |label: &str| {
                     handle_visibility.get_webview_window(label)
@@ -2007,6 +2013,18 @@ static MOUSE_X: AtomicI32 = AtomicI32::new(0);
 static MOUSE_Y: AtomicI32 = AtomicI32::new(0);
 static MOUSE_DIRTY: AtomicBool = AtomicBool::new(false);
 static MOUSE_WORKER: OnceLock<std::thread::Thread> = OnceLock::new();
+static MOUSE_WORKER_LAST_MS: AtomicI64 = AtomicI64::new(0);
+
+pub fn mouse_worker_report() -> String {
+    let last = MOUSE_WORKER_LAST_MS.load(Ordering::Relaxed);
+    let ago = if last == 0 { "never".to_string() } else { format!("{}ms ago", now_ms() - last) };
+    format!(
+        "Mouse worker: last pass {ago}, click-through dock={} notch={} overlay={}",
+        MH_LAST_DOCK_IGNORE.load(Ordering::Relaxed),
+        MH_LAST_MAIN_IGNORE.load(Ordering::Relaxed),
+        MH_LAST_OV_IGNORE.load(Ordering::Relaxed),
+    )
+}
 
 /// Hover intent for the top edge: touching the band starts a dwell clock, and the edge only arms
 /// (peek, claim input) after resting there for nectar-notch-edge-delay ms (0 = instant).
@@ -2081,7 +2099,9 @@ fn start_mouse_worker(app_handle: AppHandle) {
                 x: MOUSE_X.load(Ordering::Relaxed),
                 y: MOUSE_Y.load(Ordering::Relaxed),
             };
-            unsafe { process_mouse_move(&app_handle, cursor) };
+            // One panic here would leave every window click-through until a restart.
+            let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| unsafe { process_mouse_move(&app_handle, cursor) }));
+            MOUSE_WORKER_LAST_MS.store(now_ms(), Ordering::Relaxed);
             std::thread::sleep(Duration::from_millis(32));
         });
     if let Ok(worker) = worker {
@@ -2678,6 +2698,23 @@ fn cursor_monitor_origin() -> Option<(i32, i32)> {
         let mut mi = MONITORINFO { cbSize: std::mem::size_of::<MONITORINFO>() as u32, ..Default::default() };
         GetMonitorInfoA(h_monitor, &mut mi).as_bool().then_some((mi.rcMonitor.left, mi.rcMonitor.top))
     }
+}
+
+fn maximized_owner(hwnd: HWND) -> bool {
+    use windows::Win32::UI::WindowsAndMessaging::{GetWindow, IsIconic, IsZoomed, GW_OWNER};
+    let mut current = hwnd;
+    for _ in 0..8 {
+        let Ok(owner) = (unsafe { GetWindow(current, GW_OWNER) }) else { return false };
+        if owner.is_invalid() {
+            return false;
+        }
+        let shown = unsafe { IsWindowVisible(owner).as_bool() && !IsIconic(owner).as_bool() && IsZoomed(owner).as_bool() };
+        if shown && monitor_rect_for_hwnd(owner) == monitor_rect_for_hwnd(hwnd) {
+            return true;
+        }
+        current = owner;
+    }
+    false
 }
 
 fn monitor_rect_for_hwnd(hwnd: HWND) -> Option<(i32, i32, i32, i32)> {

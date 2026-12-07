@@ -2050,9 +2050,9 @@ pub async fn get_installed_apps() -> Vec<AppInfo> {
 #[tauri::command]
 pub fn hide_native_osd() {
     unsafe {
-        use windows::Win32::UI::WindowsAndMessaging::{FindWindowA, ShowWindow, SW_HIDE};
+        use windows::Win32::UI::WindowsAndMessaging::{FindWindowA, ShowWindowAsync, SW_HIDE};
         let class1 = windows::core::PCSTR(c"NativeHWNDHost".as_ptr() as *const u8);
-        if let Ok(hwnd) = FindWindowA(class1, windows::core::PCSTR::null()) { let _ = ShowWindow(hwnd, SW_HIDE); }
+        if let Ok(hwnd) = FindWindowA(class1, windows::core::PCSTR::null()) { let _ = ShowWindowAsync(hwnd, SW_HIDE); }
     }
 }
 
@@ -2258,7 +2258,7 @@ pub fn app_media_control(app_id: String, action: String) -> Result<(), String> {
     .map_err(|e| e.to_string())
 }
 
-#[tauri::command]
+#[tauri::command(async)]
 pub fn open_media_source_app() {
     unsafe {
         use windows::Media::Control::GlobalSystemMediaTransportControlsSessionManager;
