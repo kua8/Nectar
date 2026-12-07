@@ -145,4 +145,10 @@ if ($exists) {
     }
 }
 
+Invoke-Step "Clearing the pre-release label on older builds" {
+    gh release list --repo $repo --limit 100 --json tagName,isPrerelease --jq '.[] | select(.isPrerelease) | .tagName' |
+        Where-Object { $_ -ne $tag } |
+        ForEach-Object { gh release edit $_ --repo $repo --prerelease=false --latest=false }
+}
+
 Write-Host "`nReleased https://github.com/$repo/releases/tag/$tag" -ForegroundColor Green
