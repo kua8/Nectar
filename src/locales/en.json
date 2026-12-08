@@ -411,6 +411,7 @@
   "connections.bluetooth.empty": "No paired devices",
   "common.back": "Back",
   "connections.signIn": "Sign in to this network",
+  "connections.addDevice": "Add a device",
   "connections.windowsSettings": "Windows settings",
   "connections.scanning": "Scanning…",
   "connections.loading": "Loading…",

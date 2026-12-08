@@ -365,6 +365,7 @@
   "connections.bluetooth.empty": "Eşleştirilmiş cihaz yok",
   "common.back": "Geri",
   "connections.signIn": "Bu ağda oturum aç",
+  "connections.addDevice": "Cihaz ekle",
   "connections.windowsSettings": "Windows ayarları",
   "connections.scanning": "Taranıyor…",
   "connections.loading": "Yükleniyor…",

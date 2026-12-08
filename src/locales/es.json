@@ -411,6 +411,7 @@
   "connections.bluetooth.empty": "No hay dispositivos vinculados",
   "common.back": "Atrás",
   "connections.signIn": "Iniciar sesión en esta red",
+  "connections.addDevice": "Añadir un dispositivo",
   "connections.windowsSettings": "Ajustes de Windows",
   "connections.scanning": "Buscando…",
   "connections.loading": "Cargando…",

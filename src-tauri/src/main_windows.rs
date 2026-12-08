@@ -158,6 +158,7 @@ fn main() {
             connections::wifi_forget,
             connections::wifi_needs_sign_in,
             connections::wifi_open_sign_in,
+            connections::bluetooth_add_device,
             connections::bluetooth_devices,
             connections::bluetooth_unpair,
             focus_window,

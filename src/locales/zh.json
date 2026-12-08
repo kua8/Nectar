@@ -411,6 +411,7 @@
   "connections.bluetooth.empty": "没有已配对的设备",
   "common.back": "返回",
   "connections.signIn": "登录此网络",
+  "connections.addDevice": "添加设备",
   "connections.windowsSettings": "Windows 设置",
   "connections.scanning": "正在扫描…",
   "connections.loading": "正在加载…",

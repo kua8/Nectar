@@ -411,6 +411,7 @@
   "connections.bluetooth.empty": "Brak sparowanych urządzeń",
   "common.back": "Wstecz",
   "connections.signIn": "Zaloguj się do tej sieci",
+  "connections.addDevice": "Dodaj urządzenie",
   "connections.windowsSettings": "Ustawienia Windows",
   "connections.scanning": "Skanowanie…",
   "connections.loading": "Ładowanie…",

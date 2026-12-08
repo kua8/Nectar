@@ -240,6 +240,14 @@ pub fn wifi_open_sign_in(app: tauri::AppHandle) -> Result<(), String> {
         .map_err(|e| e.to_string())
 }
 
+#[tauri::command]
+pub fn bluetooth_add_device(app: tauri::AppHandle) -> Result<(), String> {
+    use tauri_plugin_opener::OpenerExt;
+    app.opener()
+        .open_url("ms-settings-connectabledevices:devicediscovery", None::<&str>)
+        .map_err(|e| e.to_string())
+}
+
 #[derive(Serialize)]
 pub struct LanStatus {
     present: bool,

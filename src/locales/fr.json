@@ -411,6 +411,7 @@
   "connections.bluetooth.empty": "Aucun appareil associé",
   "common.back": "Retour",
   "connections.signIn": "Se connecter à ce réseau",
+  "connections.addDevice": "Ajouter un appareil",
   "connections.windowsSettings": "Paramètres Windows",
   "connections.scanning": "Recherche…",
   "connections.loading": "Chargement…",

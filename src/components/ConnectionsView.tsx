@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { ChevronLeft, Lock, X, Bluetooth, Check, Speaker, LogIn } from "lucide-react";
+import { ChevronLeft, Lock, X, Bluetooth, Check, Speaker, LogIn, Plus } from "lucide-react";
 import { useT } from "../i18n";
 import { setVisibleInterval } from "../hooks/visibleInterval";
 import { SpeakerIcon } from "../icons";
+import { isLinux } from "../platform";
 
 interface WifiNetwork {
   ssid: string;
@@ -274,6 +275,13 @@ export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () 
             )}
           </div>
         ))}
+
+        {kind === "bluetooth" && !isLinux && (
+          <div className="cv-row" onClick={() => void run("add-device", () => invoke("bluetooth_add_device"))}>
+            <Plus size={13} className="cv-bt-icon" />
+            <span className="cv-name">{t("connections.addDevice")}</span>
+          </div>
+        )}
 
         {kind === "bluetooth" && devices?.map((d) => (
           <div key={d.id} className={`cv-row${d.connected ? " connected" : ""}`}>
