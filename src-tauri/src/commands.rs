@@ -2464,7 +2464,9 @@ unsafe fn friendly_process_name_uncached(path: &str) -> String {
 
         let chars = std::slice::from_raw_parts(value_ptr as *const u16, value_len as usize);
         let description = String::from_utf16_lossy(chars)
-            .trim_end_matches('\0')
+            .split('\0')
+            .next()
+            .unwrap_or_default()
             .trim()
             .to_string();
         if !description.is_empty() {
