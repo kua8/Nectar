@@ -5,6 +5,8 @@
 // Shared between platforms
 mod types;
 mod browser_profiles;
+#[cfg(windows)]
+mod game_mode;
 mod caldav;
 mod calendar_sync;
 mod local_calendar;

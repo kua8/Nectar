@@ -19,6 +19,8 @@
   "general.legacyMode.desc": "Klasik çentik ve dock'u korur. 1.4 sürümünden sonraki özellikleri kapatır",
   "general.ramSaver": "Bellek Tasarrufu",
   "general.ramSaver.desc": "Etkileşimi bıraktıktan birkaç saniye sonra kullanılmayan belleği Windows'a geri verir. Görünümü değiştirmez",
+  "general.gameMode": "Oyun modu",
+  "general.gameMode.desc": "Öndeki uygulama tam ekranken notch'u ve Dock'u gizler, Nectar'ın klavye ve fare kancalarını kaldırır.",
   "general.ramUltra": "Maksimum Bellek Tasarrufu",
   "general.ramUltra.desc": "GPU hızlandırmasını kapatarak yaklaşık 140 MB daha az bellek ayırır. Bulanıklık ve animasyonlar yavaşlar; yeniden başlatma gerekir",
   "general.lowBattery": "Düşük Pil Uyarısı",

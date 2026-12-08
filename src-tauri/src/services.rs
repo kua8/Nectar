@@ -53,11 +53,40 @@ const START_TAP_GRACE_MS: i64 = 700;
 /// Unassigned virtual key used as the mask key (see send_start_menu_mask).
 const MASK_VK: u16 = 0xE8;
 
+static KEYBOARD_HOOK: std::sync::atomic::AtomicIsize = std::sync::atomic::AtomicIsize::new(0);
+static MOUSE_HOOK_THREAD: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+const MOUSE_HOOK_PAUSE: u32 = windows::Win32::UI::WindowsAndMessaging::WM_APP + 10;
+
+/// Must run on the main thread, which owns the keyboard hook.
+pub fn set_input_hooks_paused(paused: bool) {
+    use windows::Win32::UI::WindowsAndMessaging::{PostThreadMessageW, UnhookWindowsHookEx, HHOOK};
+    let thread = MOUSE_HOOK_THREAD.load(Ordering::SeqCst);
+    if thread != 0 {
+        unsafe {
+            let _ = PostThreadMessageW(thread, MOUSE_HOOK_PAUSE, windows::Win32::Foundation::WPARAM(paused as usize), windows::Win32::Foundation::LPARAM(0));
+        }
+    }
+    if paused {
+        let hook = KEYBOARD_HOOK.swap(0, Ordering::SeqCst);
+        if hook != 0 {
+            let _ = unsafe { UnhookWindowsHookEx(HHOOK(hook as *mut _)) };
+        }
+    } else if KEYBOARD_HOOK.load(Ordering::SeqCst) == 0 {
+        if let Some(app) = KEYBOARD_HOOK_APP_HANDLE.get().cloned() {
+            WIN_KEY_DOWN.store(false, Ordering::Relaxed);
+            setup_keyboard_hook(app);
+        }
+    }
+}
+
 pub fn setup_keyboard_hook(app: AppHandle) -> Option<windows::Win32::UI::WindowsAndMessaging::HHOOK> {
     let _ = KEYBOARD_HOOK_APP_HANDLE.set(app);
     unsafe {
         match windows::Win32::UI::WindowsAndMessaging::SetWindowsHookExA(windows::Win32::UI::WindowsAndMessaging::WH_KEYBOARD_LL, Some(keyboard_hook_proc), None, 0) {
-            Ok(h) => Some(h),
+            Ok(h) => {
+                KEYBOARD_HOOK.store(h.0 as isize, Ordering::SeqCst);
+                Some(h)
+            }
             Err(e) => {
                 crate::diagnostics::log(&format!("keyboard hook install failed: {e}"));
                 None
@@ -1477,6 +1506,7 @@ pub fn setup_system_worker(app_handle: AppHandle) -> Sender<SystemCommand> {
                     last_dock_shell_surface = Some(shell_on_dock);
                 }
                 CURRENT_FOREGROUND_FULLSCREEN.store(current_is_fs, Ordering::Relaxed);
+                crate::game_mode::update(&handle_visibility, current_is_fs);
                 let fullscreen_on = |label: &str| match monitor_of(label) {
                     Some((mx, my, _, _)) => monitor_fullscreen((mx, my), focused_monitor, current_is_fs, &fullscreen_monitors),
                     None => current_is_fs && fg_on(label),
@@ -2111,13 +2141,29 @@ fn start_mouse_worker(app_handle: AppHandle) {
 
 fn start_mouse_hook_thread() {
     let _ = std::thread::Builder::new().name("mouse-hook".into()).spawn(|| unsafe {
-        use windows::Win32::UI::WindowsAndMessaging::{DispatchMessageW, GetMessageW, TranslateMessage, MSG};
-        if let Err(e) = SetWindowsHookExW(WH_MOUSE_LL, Some(mouse_hook_proc), None, 0) {
-            crate::diagnostics::log(&format!("mouse hook install failed: {e}"));
+        use windows::Win32::UI::WindowsAndMessaging::{DispatchMessageW, GetMessageW, TranslateMessage, UnhookWindowsHookEx, MSG};
+        let install = || {
+            SetWindowsHookExW(WH_MOUSE_LL, Some(mouse_hook_proc), None, 0)
+                .inspect_err(|e| crate::diagnostics::log(&format!("mouse hook install failed: {e}")))
+                .ok()
+        };
+        let mut hook = install();
+        if hook.is_none() {
             return;
         }
+        MOUSE_HOOK_THREAD.store(windows::Win32::System::Threading::GetCurrentThreadId(), Ordering::SeqCst);
         let mut msg = MSG::default();
         while GetMessageW(&mut msg, None, 0, 0).as_bool() {
+            if msg.hwnd.is_invalid() && msg.message == MOUSE_HOOK_PAUSE {
+                if msg.wParam.0 == 1 {
+                    if let Some(current) = hook.take() {
+                        let _ = UnhookWindowsHookEx(current);
+                    }
+                } else if hook.is_none() {
+                    hook = install();
+                }
+                continue;
+            }
             let _ = TranslateMessage(&msg);
             DispatchMessageW(&msg);
         }

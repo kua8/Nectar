@@ -19,6 +19,8 @@
   "general.legacyMode.desc": "保留经典的刘海和程序坞，关闭 1.4 之后新增的功能",
   "general.ramSaver": "内存节省",
   "general.ramSaver.desc": "停止操作几秒后，把闲置内存还给 Windows。不会改变应用外观",
+  "general.gameMode": "游戏模式",
+  "general.gameMode.desc": "当前台为全屏应用时，隐藏刘海和程序坞，并移除 Nectar 的键盘和鼠标钩子。",
   "general.ramUltra": "最大内存节省",
   "general.ramUltra.desc": "关闭 GPU 加速，约减少 140 MB 预留内存。模糊和动画会变慢；需要重启",
   "general.lowBattery": "低电量提醒",

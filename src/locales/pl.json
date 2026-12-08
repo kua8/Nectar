@@ -19,6 +19,8 @@
   "general.legacyMode.desc": "Zachowaj klasyczny notch i dock. Wyłącza funkcje dodane od wersji 1.4",
   "general.ramSaver": "Oszczędzanie pamięci",
   "general.ramSaver.desc": "Oddaje nieużywaną pamięć systemowi Windows kilka sekund po zakończeniu interakcji. Nie zmienia wyglądu aplikacji",
+  "general.gameMode": "Tryb gry",
+  "general.gameMode.desc": "Gdy na wierzchu jest aplikacja pełnoekranowa, ukryj notch i dok oraz usuń haki klawiatury i myszy Nectar.",
   "general.ramUltra": "Maksymalne oszczędzanie pamięci",
   "general.ramUltra.desc": "Wyłącza akcelerację GPU, co zmniejsza zarezerwowaną pamięć o około 140 MB. Rozmycie i animacje działają wolniej; wymaga ponownego uruchomienia",
   "general.lowBattery": "Alert niskiego poziomu baterii",

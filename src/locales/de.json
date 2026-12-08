@@ -19,6 +19,8 @@
   "general.legacyMode.desc": "Klassisches Notch und Dock behalten. Schaltet Funktionen seit 1.4 ab",
   "general.ramSaver": "Speicher sparen",
   "general.ramSaver.desc": "Gibt ungenutzten Speicher an Windows zurück, kurz nachdem du aufhörst, die App zu nutzen. Das Aussehen bleibt gleich",
+  "general.gameMode": "Spielemodus",
+  "general.gameMode.desc": "Solange eine Vollbild-App im Vordergrund ist, Notch und Dock ausblenden und Nectars Tastatur- und Maus-Hooks entfernen.",
   "general.ramUltra": "Maximal Speicher sparen",
   "general.ramUltra.desc": "Schaltet die GPU-Beschleunigung ab und spart etwa 140 MB. Unschärfe und Animationen werden langsamer; Neustart nötig",
   "general.lowBattery": "Warnung bei niedrigem Akku",
