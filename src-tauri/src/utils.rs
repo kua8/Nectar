@@ -942,29 +942,68 @@ fn known_install_location(file: &str) -> Option<String> {
 /// The window's AppUserModelID, same identity the taskbar groups by
 /// (package id for Store apps, web app id for browser web apps).
 pub fn get_window_app_user_model_id(hwnd: HWND) -> Option<String> {
+    window_app_user_model_property(hwnd, 5)
+}
+
+/// A string from the window's System.AppUserModel property set: 2 RelaunchCommand,
+/// 3 RelaunchIconResource, 4 RelaunchDisplayNameResource, 5 ID.
+fn window_app_user_model_property(hwnd: HWND, pid: u32) -> Option<String> {
     unsafe {
         use windows::Win32::Foundation::PROPERTYKEY;
+        use windows::Win32::System::Com::CoTaskMemFree;
         use windows::Win32::System::Com::StructuredStorage::{PropVariantClear, PropVariantToStringAlloc};
         use windows::Win32::UI::Shell::PropertiesSystem::{IPropertyStore, SHGetPropertyStoreForWindow};
 
-        const PKEY_APP_USER_MODEL_ID: PROPERTYKEY = PROPERTYKEY {
+        let key = PROPERTYKEY {
             fmtid: windows::core::GUID {
                 data1: 0x9F4C2855,
                 data2: 0x9F79,
                 data3: 0x4B39,
                 data4: [0xA8, 0xD0, 0xE1, 0xD4, 0x2D, 0xE1, 0xD5, 0xF3],
             },
-            pid: 5,
+            pid,
         };
 
         let store: IPropertyStore = SHGetPropertyStoreForWindow(hwnd).ok()?;
-        let mut prop = store.GetValue(&PKEY_APP_USER_MODEL_ID).ok()?;
-        let result = PropVariantToStringAlloc(&prop)
-            .ok()
-            .map(|pwstr| String::from_utf16_lossy(pwstr.as_wide()).trim().to_string());
+        let mut prop = store.GetValue(&key).ok()?;
+        let result = PropVariantToStringAlloc(&prop).ok().map(|pwstr| {
+            let text = String::from_utf16_lossy(pwstr.as_wide()).trim().to_string();
+            CoTaskMemFree(Some(pwstr.0 as *const _));
+            text
+        });
         let _ = PropVariantClear(&mut prop);
         result.filter(|s| !s.is_empty())
     }
+}
+
+/// The browser profile a Chromium window belongs to. With more than one profile, Chrome, Edge and Brave
+/// give each window its profile's name, badge icon and relaunch command, which the taskbar uses for one
+/// button per profile.
+pub struct BrowserProfile {
+    pub name: String,
+    pub icon: Option<String>,
+    pub directory: Option<String>,
+}
+
+pub fn get_window_browser_profile(hwnd: HWND) -> Option<BrowserProfile> {
+    let name = window_app_user_model_property(hwnd, 4)?;
+    // A resource reference such as "@file.dll,-101" is not a profile name.
+    if name.starts_with('@') {
+        return None;
+    }
+    let icon = window_app_user_model_property(hwnd, 3);
+    let directory = window_app_user_model_property(hwnd, 2).and_then(|command| profile_directory(&command));
+    Some(BrowserProfile { name, icon, directory })
+}
+
+/// The --profile-directory value of a Chromium command line, quoted or not.
+pub fn profile_directory(command: &str) -> Option<String> {
+    let rest = &command[command.find("--profile-directory=")? + "--profile-directory=".len()..];
+    let value = match rest.strip_prefix('"') {
+        Some(quoted) => &quoted[..quoted.find('"')?],
+        None => rest.split(char::is_whitespace).next()?,
+    };
+    (!value.is_empty()).then(|| value.to_string())
 }
 
 /// HBITMAP to base64 PNG.
@@ -1009,7 +1048,7 @@ unsafe fn wic_bitmap_to_base64(factory: &IWICImagingFactory, bitmap: &windows::W
 
 #[cfg(test)]
 mod tests {
-    use super::expand_env_vars;
+    use super::{expand_env_vars, profile_directory};
 
     #[test]
     fn env_expansion() {
@@ -1062,5 +1101,15 @@ mod tests {
         assert_eq!(resolve_executable_path("C:\\Windows\\notepad.exe"), None);
         assert_eq!(resolve_executable_path("nectar-definitely-not-installed"), None);
         assert_eq!(resolve_executable_path(""), None);
+    }
+
+    #[test]
+    fn reads_the_browser_profile_directory() {
+        let chrome = r#""C:\Program Files\Google\Chrome\Application\chrome.exe""#;
+        assert_eq!(profile_directory(&format!(r#"{chrome} --profile-directory="Profile 2""#)).as_deref(), Some("Profile 2"));
+        assert_eq!(profile_directory(&format!("{chrome} --profile-directory=Default --flag")).as_deref(), Some("Default"));
+        assert_eq!(profile_directory(chrome), None);
+        assert_eq!(profile_directory(r#"--profile-directory="unterminated"#), None);
+        assert_eq!(profile_directory("--profile-directory= next"), None);
     }
 }

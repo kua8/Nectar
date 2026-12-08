@@ -46,6 +46,13 @@ export function appIdentity(p: string, executable?: string, name?: string) {
   return normalized;
 }
 
+// The --profile-directory a browser window or shortcut opens, quoted or not. Windows of one profile
+// and that profile's pin share it; without one the browser uses its "Default" profile.
+export function profileDirectory(args?: string): string | undefined {
+  const m = args?.match(/--profile-directory=(?:"([^"]+)"|(\S+))/);
+  return m ? (m[1] ?? m[2]) : undefined;
+}
+
 // AUMID -> package family, e.g. "microsoft.windowsterminal_8wekyb3d8bbwe"
 export function packageFamilyFromAumid(path: string): string | undefined {
   const m = path.match(/^(?:shell:appsfolder\\)?([a-z0-9.-]+_[a-z0-9]{13})!/i);
@@ -821,7 +828,7 @@ const Dock = memo(function Dock() {
 
       const pinned = await invoke<AppInfo[]>('load_pinned_apps');
       setPinnedApps(pinned.map(a => ({ ...a, is_pinned: true })));
-      pinned.forEach(app => fetchIcon(app.path));
+      pinned.forEach(app => fetchIcon(app.path, isBrowserHost(app.path) ? app.name : undefined));
 
 
       // Load custom icons
@@ -988,7 +995,7 @@ const Dock = memo(function Dock() {
       await invoke('clear_icon_cache');
       iconsRef.current = {};
       setIconsTick(t => t + 1);
-      pinnedApps.forEach(app => fetchIcon(app.path));
+      pinnedApps.forEach(app => fetchIcon(app.path, isBrowserHost(app.path) ? app.name : undefined));
     } catch (e) {
       console.error("Failed to clear icon cache:", e);
     }
@@ -1219,12 +1226,16 @@ const Dock = memo(function Dock() {
         return running;
       }
 
+      // A browser pin only takes windows of its own profile (#187).
+      const pinProfile = profileDirectory(p.args) ?? 'Default';
+      const sameProfile = (a: AppInfo) => !isBrowserHost(a.path) || (profileDirectory(a.args) ?? 'Default') === pinProfile;
+
       // 3. Try fallback match by executable name if defined. File Explorer pinned from Start is stored by
       const pinExe = p.executable
         ?? (/^(shell:appsfolder\\)?microsoft\.windows\.explorer$/i.test(p.path) ? 'explorer.exe' : undefined);
       if (pinExe) {
         const targetExe = pinExe.toLowerCase();
-        const found = candidates.find(a => !isIdentifier(a.path) && a.executable?.toLowerCase() === targetExe);
+        const found = activeApps.find(a => !isIdentifier(a.path) && a.executable?.toLowerCase() === targetExe && sameProfile(a));
         if (found) {
           matchedRunningKeys.add(appIdentity(found.path, found.executable, found.name));
           return found;
@@ -1234,8 +1245,8 @@ const Dock = memo(function Dock() {
       // 4. Try fallback match by path's file name (e.g., if path is "msedge" and running app's executable is "msedge.exe")
       const pinFilename = p.path.split('/').pop()?.split('\\').pop()?.toLowerCase() || "";
       if (pinFilename) {
-        const found = candidates.find(a => {
-          if (isIdentifier(a.path)) return false;
+        const found = activeApps.find(a => {
+          if (isIdentifier(a.path) || !sameProfile(a)) return false;
           const runExe = a.executable?.toLowerCase() || a.path.split('/').pop()?.split('\\').pop()?.toLowerCase() || "";
           return runExe === pinFilename || runExe === `${pinFilename}.exe` || `${runExe}.exe` === pinFilename;
         });

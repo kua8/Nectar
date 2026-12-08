@@ -3655,8 +3655,14 @@ pub unsafe extern "system" fn enum_windows_proc(hwnd: HWND, lparam: LPARAM) -> B
                     };
                     let is_browser_pwa = is_browser_host
                         && window_aumid.as_deref().map_or(false, crate::commands::is_browser_pwa_aumid);
+                    // One dock item per browser profile, as on the taskbar (#187).
+                    let browser_profile = (is_browser_host && !is_browser_pwa && window_aumid.is_some())
+                        .then(|| crate::utils::get_window_browser_profile(hwnd))
+                        .flatten();
 
-                    let final_name = if name.eq_ignore_ascii_case("conhost") && !title.is_empty() {
+                    let final_name = if let Some(profile) = &browser_profile {
+                        profile.name.clone()
+                    } else if name.eq_ignore_ascii_case("conhost") && !title.is_empty() {
                         title.clone()
                     } else if ((is_browser_host && (is_browser_pwa || window_aumid.is_none()))
                         || name == "ApplicationFrameHost"
@@ -3713,7 +3719,9 @@ pub unsafe extern "system" fn enum_windows_proc(hwnd: HWND, lparam: LPARAM) -> B
                             hwnd: Some(hwnd.0 as isize),
                             executable: exe_name,
                             all_hwnds: None,
-                            args: None,
+                            args: browser_profile
+                                .and_then(|profile| profile.directory)
+                                .map(|directory| format!("--profile-directory=\"{}\"", directory)),
                         });
                     }
                 }

@@ -1510,6 +1510,29 @@ fn is_generic_icon(icon: &str) -> bool {
     generic_exe_icon().is_some_and(|g| g == icon)
 }
 
+/// The icon a "file,index" resource location names, such as a window's RelaunchIconResource.
+fn icon_from_resource(location: &str) -> Option<String> {
+    use windows::Win32::UI::Shell::ExtractIconExW;
+    use windows::Win32::UI::WindowsAndMessaging::{DestroyIcon, HICON};
+
+    let (file, index) = match location.rsplit_once(',') {
+        Some((file, index)) => (file.trim(), index.trim().parse::<i32>().ok()?),
+        None => (location.trim(), 0),
+    };
+    if file.is_empty() || !std::path::Path::new(file).exists() {
+        return None;
+    }
+    let wide: Vec<u16> = file.encode_utf16().chain(std::iter::once(0)).collect();
+    let mut large = HICON::default();
+    let extracted = unsafe { ExtractIconExW(windows::core::PCWSTR(wide.as_ptr()), index, Some(&mut large), None, 1) };
+    if extracted == 0 || large.is_invalid() {
+        return None;
+    }
+    let icon = unsafe { icon_to_base64(large) };
+    let _ = unsafe { DestroyIcon(large) };
+    icon
+}
+
 fn icon_from_exe_neighbourhood(exe: &str) -> Option<String> {
     use windows::Win32::UI::Shell::ExtractIconExW;
     use windows::Win32::UI::WindowsAndMessaging::{DestroyIcon, HICON};
@@ -1597,6 +1620,25 @@ pub async fn get_app_icon(app: AppHandle, path: String, name: Option<String>, hw
             if let Some(icon) = icon {
                 return Ok(Some(icon));
             }
+        }
+    }
+
+    // A browser profile's window, or its "Name - Chrome" taskbar pin, carries the profile's badge icon.
+    if is_browser_host_process(&path) && (hwnd.is_some() || name.is_some()) {
+        let (path_owned, name_owned) = (path.clone(), name.clone());
+        let icon = tauri::async_runtime::spawn_blocking(move || unsafe {
+            let com = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED).is_ok();
+            let icon = match hwnd {
+                Some(h) => crate::utils::get_window_browser_profile(HWND(h as *mut _))
+                    .and_then(|profile| profile.icon)
+                    .and_then(|location| icon_from_resource(&location)),
+                None => name_owned.and_then(|n| crate::taskbar_pins::icon_for_named_pin(&path_owned, &n)),
+            };
+            if com { windows::Win32::System::Com::CoUninitialize(); }
+            icon
+        }).await.unwrap_or(None);
+        if let Some(icon) = icon {
+            return Ok(Some(icon));
         }
     }
 
