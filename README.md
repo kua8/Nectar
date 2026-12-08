@@ -47,7 +47,7 @@
 | **A notch that does things** | Music, a Control Center you arrange yourself, status, a calendar and a file shelf in one spring-animated island. |
 | **A dock that replaces your taskbar** | Mirrors your real taskbar, same pinned apps and order, with real icons and names, and a dot on apps that want your attention. |
 | **Native where it counts** | The tray opens the real Windows flyout, and Quit ends an app like Task Manager's End task. |
-| **Out of your way** | Fixed, Smart or Peek modes, and both stay hidden over fullscreen games. |
+| **Out of your way** | Fixed, Smart or Peek modes, and both stay hidden over fullscreen games, with a game mode that also removes the input hooks. |
 | **Made for your setup** | Every monitor, one monitor, or a specific one. Solid, glass or Material You styles with your own accent color. English, Turkish, German, Spanish, French, Polish, Arabic and Simplified Chinese. Every option lives in a plain `settings.json`. |
 | **Light on the system** | Audio capture, cursor tracking and thumbnail work pause themselves when nothing needs them. |
 
@@ -95,12 +95,12 @@ Nectar also runs on X11 desktops such as Cinnamon (Linux Mint), MATE, Xfce and G
 
 ## Usage
 
-**Notch panels.** Scroll or swipe on the notch to change panel.
+**Notch panels.** Scroll or swipe on the notch to change panel. Settings > Notch can open it on a click instead of on hover, move it left or right, and set a shortcut that opens it and switches panels.
 
 | Panel | What it does |
 | --- | --- |
 | **Music** | Album art, track info, playback controls, a visualizer, and a switch between several playing apps. |
-| **Control Center** | Wi-Fi (with sign-in for networks that need a login page), Bluetooth, Do Not Disturb, volume and brightness. Drag tiles, buttons and sliders into your own layout. |
+| **Control Center** | Wi-Fi (with sign-in for networks that need a login page), Bluetooth, Do Not Disturb, volume and brightness, and a volume slider and mute button for each app. Drag tiles, buttons and sliders into your own layout. |
 | **Status** | Battery (hidden on desktops without one) and weather, in a layout you choose. |
 | **Calendar** | Day, week, month and agenda views, your own events and a to-do list, a countdown timer with presets and a stopwatch. |
 | **Shelf** | Drop files or text on the notch and drag them out later. |
@@ -185,16 +185,15 @@ These are ideas under consideration, not promises. Requests come from [issues](h
 
 **Next**
 - [ ] Code signing for the installer and exe (only when donations cover the certificate)
-- [ ] Connect to a specific Wi-Fi network or Bluetooth device from the notch
+- [ ] Connect a paired Bluetooth device from the notch
 - [ ] Background tray programs (antivirus, VPN) in the notch
 - [ ] Lower memory use on several monitors, with Settings loaded on demand
 - [ ] A quick-ask box in the notch that runs a command you set up yourself
-- [ ] Easier access to the per-app volume mixer
-- [ ] Separate dock icons for each browser profile
 
 **Done recently**
-- [x] A fixed dock that can float over windows, window previews that fit the screen and a Wi-Fi sign-in button (pre-release)
-- [x] Your own calendar events and a to-do list in the Calendar window (pre-release)
+- [x] Notch options (open on click, position, panel shortcut), separate dock icons per browser profile, a game mode and a mute button per app
+- [x] A fixed dock that can float over windows, window previews that fit the screen and a Wi-Fi sign-in button
+- [x] Your own calendar events and a to-do list in the Calendar window
 - [x] Simplified Chinese, and fixes for stale app paths and the hidden icons button on non-English Windows
 - [x] Floating dock, a notch on/off toggle and a ping widget
 - [x] Date in the notch
