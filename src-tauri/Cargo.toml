@@ -1,6 +1,6 @@
 [package]
 name = "nectar"
-version = "1.11.7"
+version = "1.12.0"
 description = ""
 authors = ["kua8"]
 edition = "2021"
