@@ -2355,6 +2355,9 @@ img {
 .cv-signal i.on { opacity: 0.95; }
 .cv-section { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.55; padding: 8px 4px 2px; flex-shrink: 0; }
 .cv-app-row { cursor: default; }
+.cv-mute { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; flex-shrink: 0; border: 0; border-radius: 6px; padding: 0; background: none; color: inherit; cursor: pointer; }
+.cv-mute:hover { background: var(--nectar-border, rgba(255, 255, 255, 0.12)); }
+.cv-mute.muted { opacity: 0.55; }
 .cv-app-row .cv-name { flex: 0 1 38%; }
 .cv-app-row:hover .cc-classic-slider-track { background: var(--nectar-border, rgba(255, 255, 255, 0.12)); }
 .cv-app-row:hover .cc-classic-fill { box-shadow: 0 0 4px var(--nectar-border, rgba(255, 255, 255, 0.15)); }

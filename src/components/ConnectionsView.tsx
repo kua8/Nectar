@@ -3,6 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { ChevronLeft, Lock, X, Bluetooth, Check, Speaker, LogIn } from "lucide-react";
 import { useT } from "../i18n";
 import { setVisibleInterval } from "../hooks/visibleInterval";
+import { SpeakerIcon } from "../icons";
 
 interface WifiNetwork {
   ssid: string;
@@ -72,6 +73,11 @@ function AppVolumes() {
     invoke("set_app_volume", { pid, volume }).catch(() => {});
   };
 
+  const toggleMute = (pid: number, muted: boolean) => {
+    setSessions((prev) => prev?.map((s) => (s.pid === pid ? { ...s, is_muted: muted } : s)) ?? prev);
+    invoke("set_app_mute", { pid, muted }).catch(() => {});
+  };
+
   return (
     <>
       <div className="cv-section">{t("connections.audio.apps")}</div>
@@ -79,6 +85,16 @@ function AppVolumes() {
       {sessions?.map((s) => (
         <div key={s.pid} className="cv-row cv-app-row">
           <span className="cv-name">{s.name}</span>
+          <button
+            type="button"
+            className={`cv-mute${s.is_muted ? " muted" : ""}`}
+            title={s.is_muted ? t("overlay.unmute") : t("overlay.mute")}
+            aria-label={s.is_muted ? t("overlay.unmute") : t("overlay.mute")}
+            aria-pressed={s.is_muted}
+            onClick={(e) => { e.stopPropagation(); toggleMute(s.pid, !s.is_muted); }}
+          >
+            <SpeakerIcon size={14} muted={s.is_muted} />
+          </button>
           <div className="cc-classic-slider-track">
             <input
               type="range"
