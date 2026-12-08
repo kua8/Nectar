@@ -141,7 +141,7 @@
   "dock.reserveSpace": "Réserver de la place pour le dock",
   "dock.reserveSpace.desc": "Les fenêtres agrandies s’arrêtent au-dessus du dock fixe. Désactivez pour qu’elles passent derrière.",
   "dock.splitProfiles": "Séparer les profils de navigateur",
-  "dock.splitProfiles.desc": "Chaque profil Chrome, Edge ou Brave autre que le profil par défaut a sa propre icône dans le dock.",
+  "dock.splitProfiles.desc": "Chaque profil Chrome, Edge ou Brave a sa propre icône dans le dock, avec le badge du profil.",
   "dock.console": "Fenêtres de console",
   "dock.console.desc": "Affiche les fenêtres d’invite de commandes, de scripts batch et de PowerShell comme des apps en cours",
   "dock.search": "Icône de recherche",

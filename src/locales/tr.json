@@ -141,7 +141,7 @@
   "dock.reserveSpace": "Dock için yer ayır",
   "dock.reserveSpace.desc": "Ekranı kaplayan pencereler sabit dock'un üstünde durur. Pencerelerin dock'un arkasına geçmesi için kapatın.",
   "dock.splitProfiles": "Tarayıcı profillerini ayır",
-  "dock.splitProfiles.desc": "Varsayılan dışındaki her Chrome, Edge veya Brave profiline Dock'ta ayrı bir simge verir.",
+  "dock.splitProfiles.desc": "Her Chrome, Edge veya Brave profiline, profil rozetiyle Dock'ta ayrı bir simge verir.",
   "dock.console": "Konsol pencereleri",
   "dock.console.desc": "Komut İstemi, toplu iş komut dosyası ve PowerShell pencerelerini çalışan uygulama olarak göster",
   "dock.search": "Arama Simgesi",

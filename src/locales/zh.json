@@ -141,7 +141,7 @@
   "dock.reserveSpace": "为程序坞预留空间",
   "dock.reserveSpace.desc": "最大化的窗口会停在固定程序坞上方。关闭后窗口可延伸到它后面。",
   "dock.splitProfiles": "分开浏览器配置文件",
-  "dock.splitProfiles.desc": "让默认配置文件以外的每个 Chrome、Edge 或 Brave 配置文件在程序坞中拥有独立图标。",
+  "dock.splitProfiles.desc": "让每个 Chrome、Edge 或 Brave 配置文件在程序坞中拥有带配置文件徽标的独立图标。",
   "dock.console": "控制台窗口",
   "dock.console.desc": "将命令提示符、批处理脚本和 PowerShell 窗口显示为运行中的应用",
   "dock.search": "搜索图标",

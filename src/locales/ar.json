@@ -141,7 +141,7 @@
   "dock.reserveSpace": "حجز مساحة للشريط",
   "dock.reserveSpace.desc": "تتوقف النوافذ المكبّرة فوق الشريط الثابت. أوقف هذا الخيار لتمتد خلفه.",
   "dock.splitProfiles": "فصل ملفات المتصفح الشخصية",
-  "dock.splitProfiles.desc": "يمنح كل ملف شخصي في Chrome أو Edge أو Brave غير الافتراضي أيقونة خاصة به في الشريط.",
+  "dock.splitProfiles.desc": "يمنح كل ملف شخصي في Chrome أو Edge أو Brave أيقونة خاصة به في الشريط مع شارة الملف الشخصي.",
   "dock.console": "نوافذ الطرفية",
   "dock.console.desc": "إظهار نوافذ موجه الأوامر وملفات الدُفعات وPowerShell كتطبيقات قيد التشغيل",
   "dock.search": "أيقونة البحث",

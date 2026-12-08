@@ -141,7 +141,7 @@
   "dock.reserveSpace": "Rezerwuj miejsce na dock",
   "dock.reserveSpace.desc": "Zmaksymalizowane okna kończą się nad stałym dockiem. Wyłącz, aby sięgały za niego.",
   "dock.splitProfiles": "Osobne profile przeglądarki",
-  "dock.splitProfiles.desc": "Każdy profil Chrome, Edge lub Brave inny niż domyślny dostaje własną ikonę w doku.",
+  "dock.splitProfiles.desc": "Każdy profil Chrome, Edge lub Brave dostaje własną ikonę w doku z odznaką profilu.",
   "dock.console": "Okna konsoli",
   "dock.console.desc": "Pokazuj okna Wiersza polecenia, skryptów wsadowych i PowerShell jako uruchomione aplikacje",
   "dock.search": "Ikona wyszukiwania",

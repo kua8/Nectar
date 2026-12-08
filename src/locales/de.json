@@ -141,7 +141,7 @@
   "dock.reserveSpace": "Platz für das Dock reservieren",
   "dock.reserveSpace.desc": "Maximierte Fenster enden über dem festen Dock. Ausschalten, damit sie dahinter reichen.",
   "dock.splitProfiles": "Browserprofile trennen",
-  "dock.splitProfiles.desc": "Jedes Chrome-, Edge- oder Brave-Profil außer dem Standardprofil bekommt ein eigenes Dock-Symbol.",
+  "dock.splitProfiles.desc": "Jedes Chrome-, Edge- oder Brave-Profil bekommt ein eigenes Dock-Symbol mit dem Profilabzeichen.",
   "dock.console": "Konsolenfenster",
   "dock.console.desc": "Eingabeaufforderung, Batch-Skripte und PowerShell-Fenster als laufende Apps zeigen",
   "dock.search": "Suchsymbol",
