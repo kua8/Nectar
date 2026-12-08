@@ -561,6 +561,7 @@ function App() {
   const [hotkeyHidden, setHotkeyHidden] = useState(false);
   const [interactionState, setInteractionState] = useState<'active' | 'grace' | 'none'>('none');
   const nectarRef = useRef<HTMLDivElement>(null);
+  const [notchOffset, setNotchOffset] = useState(() => Number(localStorage.getItem("nectar-notch-offset")) || 0);
   const dockEnabledInitial = useRef(true);
   const dockModeInitial = useRef(true);
   const notchModeInitial = useRef(true);
@@ -632,7 +633,7 @@ function App() {
       observer.disconnect();
       clearInterval(poll);
     };
-  }, [isExpanded, isHidden, windowLabel, scale, tourActive]);
+  }, [isExpanded, isHidden, windowLabel, scale, tourActive, notchOffset]);
 
   useEffect(() => {
     if (!windowLabel) return;
@@ -732,6 +733,7 @@ function App() {
   const [settingsMusicCompactNotch, setSettingsMusicCompactNotch] = useState(() => localStorage.getItem("nectar-music-compact-notch") !== "false");
   const [settingsScrollVolume, setSettingsScrollVolume] = useState(() => localStorage.getItem("nectar-notch-scroll-volume") === "true");
   const [reversePanelScroll, setReversePanelScroll] = useState(() => localStorage.getItem("nectar-notch-scroll-direction") === "up");
+  const [openOnClick, setOpenOnClick] = useState(() => localStorage.getItem("nectar-notch-open") === "click");
   const [settingsShelfPersist, setSettingsShelfPersist] = useState(() => localStorage.getItem("nectar-shelf-persist") === "true");
   const [settingsRememberMode, setSettingsRememberMode] = useState(() => localStorage.getItem("nectar-notch-remember-mode") === "true");
   const [panelControlCenter, setPanelControlCenter] = useState(() => localStorage.getItem("nectar-panel-control-center-enabled") !== "false");
@@ -827,6 +829,12 @@ function App() {
       setTimeFormat24h(getVal("nectar-time-format-24h") === "true");
       setSettingsLegacyMode(getVal("nectar-legacy-mode") === "true");
       setReversePanelScroll(getVal("nectar-notch-scroll-direction") === "up");
+      const openWith = getVal("nectar-notch-open") ?? "hover";
+      localStorage.setItem("nectar-notch-open", openWith);
+      setOpenOnClick(openWith === "click");
+      const offset = Number(getVal("nectar-notch-offset")) || 0;
+      localStorage.setItem("nectar-notch-offset", String(offset));
+      setNotchOffset(offset);
       const scrollVolume = getVal("nectar-notch-scroll-volume") === "true";
       localStorage.setItem("nectar-notch-scroll-volume", String(scrollVolume));
       setSettingsScrollVolume(scrollVolume);
@@ -933,6 +941,8 @@ function App() {
       setIsNotchHovered(false);
     });
 
+    const unlistenCycle = listen("notch-hotkey-cycle", () => cyclePanelRef.current());
+
     const unlistenNotchFullscreen = thisWindow.listen<boolean>("notch-fullscreen", (event) => {
       setIsFullscreen(event.payload);
       if (event.payload) {
@@ -952,6 +962,7 @@ function App() {
       unlistenNotchEdgeHover.then(f => f());
       unlistenNotchFullscreen.then(f => f());
       unlistenHotkey.then(f => f());
+      unlistenCycle.then(f => f());
       unlistenSettingsReset.then(f => f());
       document.removeEventListener('contextmenu', preventContext);
     };
@@ -976,6 +987,8 @@ function App() {
       "nectar-music-compact-notch": setSettingsMusicCompactNotch,
       "nectar-notch-scroll-volume": setSettingsScrollVolume,
       "nectar-notch-scroll-direction": (v) => setReversePanelScroll(v === "up"),
+      "nectar-notch-open": (v) => setOpenOnClick(v === "click"),
+      "nectar-notch-offset": (v) => setNotchOffset(Number(v) || 0),
       "nectar-shelf-persist": setSettingsShelfPersist,
       "nectar-notch-remember-mode": setSettingsRememberMode,
       "nectar-panel-control-center-enabled": (v) => setPanelControlCenter(v !== false && v !== "false"),
@@ -2003,6 +2016,48 @@ function App() {
     if (nectarMode === 'agent' && (!agentActivity || agentActivity.state === 'working' || agentActivity.state === 'tool' || agentActivity.state === 'done')) setNectarMode('status');
   }, [nectarMode, agentActivity]);
 
+  const expandNotch = () => {
+    clearTimeout(shelfCollapseTimer.current);
+    setIsHovered(true);
+    if (nectarMode !== 'shelf') {
+      const remembered = settingsRememberMode ? rememberedModeRef.current : null;
+      if (agentNeedsYou) setNectarMode('agent');
+      else if (remembered && availableNotchModes().includes(remembered)) setNectarMode(remembered);
+      else setNectarMode(mediaInfo.has_media && isPlaying ? 'music' : 'status');
+    }
+  };
+
+  const collapseNotch = () => {
+    clearTimeout(keyboardCloseTimer.current);
+    setIsHovered(false);
+    if (nectarMode === 'command-center' || nectarMode === 'calendar') rememberedModeRef.current = nectarMode;
+    setNectarMode(mediaInfo.has_media && isPlaying && settingsMusicCompactNotch ? 'music' : 'status');
+  };
+  const collapseNotchRef = useRef(collapseNotch);
+  collapseNotchRef.current = collapseNotch;
+
+  const keyboardCloseTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const cyclePanelRef = useRef(() => {});
+  cyclePanelRef.current = () => {
+    if (windowLabel !== 'main' || !notchEnabled || tourActive) return;
+    setHotkeyHidden(false);
+    if (!isHovered) {
+      expandNotch();
+    } else {
+      const modes = availableNotchModes();
+      const next = modes[(modes.indexOf(nectarMode as typeof modes[number]) + 1) % modes.length];
+      if (next) {
+        manualMusicRef.current = next === 'music';
+        setNectarMode(next);
+      }
+    }
+    clearTimeout(keyboardCloseTimer.current);
+    keyboardCloseTimer.current = setTimeout(async () => {
+      const over = await invoke<boolean>('pointer_over_notch').catch(() => false);
+      if (!over) collapseNotchRef.current();
+    }, 5000);
+  };
+
   // Music mode shows any time we have media info (playing or paused) and music mode setting is enabled
   const isMusicMode = mediaInfo.has_media && nectarMode === 'music' && settingsMusicModeEnabled;
 
@@ -2148,7 +2203,7 @@ function App() {
         )}
       </AnimatePresence>
 
-      <div style={{ zoom: scale, width: '100%', display: notchEnabled ? 'flex' : 'none', justifyContent: 'center' }}>
+      <div style={{ zoom: scale, width: '100%', display: notchEnabled ? 'flex' : 'none', justifyContent: 'center', position: 'relative', left: notchOffset / scale }}>
         <motion.div
           ref={nectarRef}
           className={`nectar ${isHovered ? 'expanded' : ''} ${isImpacted ? 'is-impacted' : ''} ${isPanelOpen ? 'panel-open' : ''}`}
@@ -2170,16 +2225,12 @@ function App() {
         }}
         onClick={(e) => {
           e.stopPropagation();
+          if (openOnClick && !isHovered) expandNotch();
         }}
         onHoverStart={() => {
           clearTimeout(shelfCollapseTimer.current);
-          setIsHovered(true);
-          if (nectarMode !== 'shelf') {
-            const remembered = settingsRememberMode ? rememberedModeRef.current : null;
-            if (agentNeedsYou) setNectarMode('agent');
-            else if (remembered && availableNotchModes().includes(remembered)) setNectarMode(remembered);
-            else setNectarMode(mediaInfo.has_media && isPlaying ? 'music' : 'status');
-          }
+          clearTimeout(keyboardCloseTimer.current);
+          if (!openOnClick) expandNotch();
         }}
         onHoverEnd={() => {
           if (tourActive) return;
@@ -2187,14 +2238,8 @@ function App() {
             deferShelfCollapse();
             return;
           }
-          setIsHovered(false);
-          if (nectarMode === 'command-center' || nectarMode === 'calendar') rememberedModeRef.current = nectarMode;
-          const targetMode = mediaInfo.has_media && isPlaying && settingsMusicCompactNotch ? 'music' : 'status';
-          if (nectarMode === 'music') {
-            setNectarMode(targetMode);
-          } else if (nectarMode === 'command-center' || nectarMode === 'calendar' || nectarMode === 'status' || nectarMode === 'shelf' || nectarMode === 'agent') {
-            setNectarMode(targetMode);
-          }
+          if (openOnClick && !isHovered) return;
+          collapseNotch();
         }}
         style={{ originY: 0, ...musicTint }}
         transition={{

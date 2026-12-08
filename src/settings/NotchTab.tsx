@@ -4,6 +4,7 @@ import { NotchEdgeDelay } from "./NotchEdgeDelay";
 import { EdgeArea } from "./EdgeArea";
 import { NetWidgetMode } from "./NetWidgetMode";
 import { NotchHotkey } from "./NotchHotkey";
+import { NotchPlacement } from "./NotchPlacement";
 import {
   PanelTop,
   Calendar,
@@ -266,6 +267,8 @@ export function NotchTab({
 
         {notchMode !== "fixed" && <NotchEdgeDelay />}
         {notchMode !== "fixed" && <EdgeArea settingKey="nectar-notch-edge-area" />}
+
+        <NotchPlacement />
 
         <SettingRow icon={MonitorCheck} label={t("common.showOn")} desc={t("notch.showOn.desc")}>
           <Dropdown
