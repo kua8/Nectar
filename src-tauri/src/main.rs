@@ -4,6 +4,7 @@
 
 // Shared between platforms
 mod types;
+mod browser_profiles;
 mod caldav;
 mod calendar_sync;
 mod local_calendar;

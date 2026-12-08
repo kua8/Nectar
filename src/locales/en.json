@@ -138,6 +138,8 @@
   "dock.attention.desc": "Mark apps that want your attention, with the unread count when the app shows one",
   "dock.reserveSpace": "Reserve space for the dock",
   "dock.reserveSpace.desc": "Maximized windows stop above a fixed dock. Turn this off to let them go behind it.",
+  "dock.splitProfiles": "Separate browser profiles",
+  "dock.splitProfiles.desc": "Give each Chrome, Edge or Brave profile other than the default its own dock icon.",
   "dock.console": "Console windows",
   "dock.console.desc": "Show Command Prompt, batch scripts and PowerShell windows as running apps",
   "dock.search": "Search Icon",

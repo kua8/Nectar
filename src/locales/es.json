@@ -138,6 +138,8 @@
   "dock.attention.desc": "Marca las apps que reclaman tu atención, con el número de no leídos cuando la app lo indica",
   "dock.reserveSpace": "Reservar espacio para el dock",
   "dock.reserveSpace.desc": "Las ventanas maximizadas terminan encima del dock fijo. Desactívalo para que pasen por detrás.",
+  "dock.splitProfiles": "Separar perfiles del navegador",
+  "dock.splitProfiles.desc": "Cada perfil de Chrome, Edge o Brave, salvo el predeterminado, tiene su propio icono en el dock.",
   "dock.console": "Ventanas de consola",
   "dock.console.desc": "Muestra las ventanas de Símbolo del sistema, scripts por lotes y PowerShell como apps en ejecución",
   "dock.search": "Icono de búsqueda",

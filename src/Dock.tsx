@@ -1207,6 +1207,10 @@ const Dock = memo(function Dock() {
         return running;
       }
 
+      // A pinned browser profile only matches its own windows.
+      if (p.args?.includes('--profile-directory=')) return undefined;
+      const candidates = activeApps.filter(a => !a.args?.includes('--profile-directory='));
+
       // 2. Try match by path (without executable)
       const pathId = appIdentity(p.path);
       running = runningMap.get(pathId);
@@ -1220,7 +1224,7 @@ const Dock = memo(function Dock() {
         ?? (/^(shell:appsfolder\\)?microsoft\.windows\.explorer$/i.test(p.path) ? 'explorer.exe' : undefined);
       if (pinExe) {
         const targetExe = pinExe.toLowerCase();
-        const found = activeApps.find(a => !isIdentifier(a.path) && a.executable?.toLowerCase() === targetExe);
+        const found = candidates.find(a => !isIdentifier(a.path) && a.executable?.toLowerCase() === targetExe);
         if (found) {
           matchedRunningKeys.add(appIdentity(found.path, found.executable, found.name));
           return found;
@@ -1230,7 +1234,7 @@ const Dock = memo(function Dock() {
       // 4. Try fallback match by path's file name (e.g., if path is "msedge" and running app's executable is "msedge.exe")
       const pinFilename = p.path.split('/').pop()?.split('\\').pop()?.toLowerCase() || "";
       if (pinFilename) {
-        const found = activeApps.find(a => {
+        const found = candidates.find(a => {
           if (isIdentifier(a.path)) return false;
           const runExe = a.executable?.toLowerCase() || a.path.split('/').pop()?.split('\\').pop()?.toLowerCase() || "";
           return runExe === pinFilename || runExe === `${pinFilename}.exe` || `${runExe}.exe` === pinFilename;

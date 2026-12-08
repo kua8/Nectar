@@ -26,7 +26,7 @@ export const SEARCH_ENTRIES: SearchEntry[] = [
     "notch.hotkey", "notch.cycleHotkey", "notch.openWith", "notch.position", "notch.netWidget", "notch.edgeDelay", "notch.widgets.group", "notch.ccTiles", "notch.ccButtons", "notch.ccSliders",
   ]),
   ...group("dock", [
-    "dock.enable", "dock.behavior", "dock.previews", "dock.previewDelay", "dock.hideDelay", "dock.reserveSpace", "dock.attention", "dock.console",
+    "dock.enable", "dock.behavior", "dock.previews", "dock.previewDelay", "dock.hideDelay", "dock.reserveSpace", "dock.splitProfiles", "dock.attention", "dock.console",
     "dock.search", "dock.searchWith", "dock.searchShortcut", "dock.calendar", "dock.tray", "dock.taskView", "dock.showDesktop",
     "dock.recycleBin", "dock.iconOnly", "dock.indicator", "dock.winNumber", "dock.adaptive", "dock.float", "dock.mixed", "dock.startIcon",
     "dock.hidden.title", "dock.menu.title",

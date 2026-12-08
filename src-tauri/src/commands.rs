@@ -807,7 +807,8 @@ fn launch_path(path: &str, args: Option<&str>) {
 }
 
 #[tauri::command]
-pub async fn get_active_windows() -> Vec<AppInfo> {
+pub async fn get_active_windows(app: AppHandle) -> Vec<AppInfo> {
+    let split_profiles = crate::utils::get_setting_str(&app, "nectar-dock-split-profiles").as_deref() == Some("true");
     tauri::async_runtime::spawn_blocking(move || {
         use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_MULTITHREADED};
         // COM is needed here, each window's AppUserModelID comes from the shell property store.
@@ -816,6 +817,15 @@ pub async fn get_active_windows() -> Vec<AppInfo> {
         let mut apps: Vec<AppInfo> = Vec::new();
         unsafe {
             let _ = EnumWindows(Some(enum_windows_proc), LPARAM(&mut apps as *mut Vec<AppInfo> as isize));
+        }
+
+        if split_profiles {
+            for app in &mut apps {
+                if let Some(profile) = app.hwnd.and_then(|h| window_profile(HWND(h as *mut _), &app.path)) {
+                    app.name = format!("{} ({})", app.name, profile.name);
+                    app.args = Some(format!("--profile-directory=\"{}\"", profile.dir));
+                }
+            }
         }
 
         let mut grouped: HashMap<String, AppInfo> = HashMap::new();
@@ -1294,6 +1304,11 @@ pub(crate) fn is_browser_pwa_aumid(id: &str) -> bool {
     id.contains('!') || id.contains("_crx_") || browser_web_app_id_from_aumid(id).is_some()
 }
 
+fn window_profile(hwnd: HWND, path: &str) -> Option<crate::browser_profiles::Profile> {
+    let aumid = crate::utils::get_window_app_user_model_id(hwnd).filter(|id| !is_browser_pwa_aumid(id))?;
+    crate::browser_profiles::from_aumid(path, &aumid)
+}
+
 unsafe fn pwa_icon_for_window(hwnd: HWND, process_path: &str) -> Option<String> {
     // The window's own AUMID is the most reliable, the command line isn't (Edge reuses its browser process).
     match crate::utils::get_window_app_user_model_id(hwnd) {
@@ -1557,6 +1572,12 @@ pub async fn get_app_icon(app: AppHandle, path: String, name: Option<String>, hw
     }
 
     let path = crate::taskbar_pins::resolve_stale_exe(&path).unwrap_or(path);
+
+    if let Some(icon) = hwnd.and_then(|h| window_profile(HWND(h as *mut _), &path)).and_then(|p| crate::browser_profiles::icon(&p)) {
+        if crate::utils::get_setting_str(&app, "nectar-dock-split-profiles").as_deref() == Some("true") {
+            return Ok(Some(icon));
+        }
+    }
 
     // Java programs share one javaw.exe, so the exe icon is the same for all of them. Use the window's own icon.
     if let Some(h) = hwnd {
