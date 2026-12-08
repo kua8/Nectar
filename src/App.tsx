@@ -1181,6 +1181,7 @@ function App() {
 
   const wheelAccumRef = useRef(0);
   const wheelIdleTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const wheelGestureLockRef = useRef(false);
   const WHEEL_STEP_THRESHOLD = 60;
   const WHEEL_IDLE_RESET_MS = 180;
 
@@ -1214,15 +1215,20 @@ function App() {
 
     // Use absolute values to detect horizontal swipe gestures on trackpad
     const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-    if (Math.abs(delta) < 2) return; // Ignore near-zero noise
-
-    wheelAccumRef.current += delta;
     if (wheelIdleTimeoutRef.current) clearTimeout(wheelIdleTimeoutRef.current);
-    wheelIdleTimeoutRef.current = setTimeout(() => { wheelAccumRef.current = 0; }, WHEEL_IDLE_RESET_MS);
+    wheelIdleTimeoutRef.current = setTimeout(() => { wheelAccumRef.current = 0; wheelGestureLockRef.current = false; }, WHEEL_IDLE_RESET_MS);
+    // A touchpad swipe and its inertia send many small events: one swipe turns one page (#189).
+    if (wheelGestureLockRef.current) return;
+    if (Math.abs(delta) < 2) return; // Ignore near-zero noise
+    wheelAccumRef.current += delta;
 
     if (Math.abs(wheelAccumRef.current) < WHEEL_STEP_THRESHOLD) return;
     const direction = (wheelAccumRef.current > 0 ? 1 : -1) * (reversePanelScroll ? -1 : 1);
     wheelAccumRef.current = 0;
+    // Mouse wheel notches come in multiples of 120 and still turn one page each.
+    const native = e.nativeEvent as WheelEvent & { wheelDeltaX?: number; wheelDeltaY?: number };
+    const notch = Math.abs(native.wheelDeltaY || native.wheelDeltaX || 0);
+    if (notch < 120 || notch % 120 !== 0) wheelGestureLockRef.current = true;
 
     const availableModes = availableNotchModes();
 
