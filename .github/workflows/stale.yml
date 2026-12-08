@@ -22,4 +22,4 @@ jobs:
           days-before-pr-close: -1
           close-issue-reason: not_planned
           stale-issue-label: stale
-          close-issue-message: "Closing this for now because we haven't heard back. If you still see the problem, please open a new issue with a screenshot and Copy Diagnostics from Settings > About."
+          close-issue-message: "Closing this for now because we haven't heard back. If you still see the problem, please open a new issue with a screenshot and Copy Diagnostics from Settings > Diagnostics."
