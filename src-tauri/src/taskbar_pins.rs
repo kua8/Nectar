@@ -352,8 +352,6 @@ unsafe fn shortcut_custom_icon(lnk: &Path) -> Option<String> {
     icon
 }
 
-/// The icon of the taskbar pin named `name` that opens `target`, such as a browser profile's
-/// "Name - Chrome" pin, which carries that profile's badge.
 pub fn icon_for_named_pin(target: &str, name: &str) -> Option<String> {
     let lower = target.to_lowercase();
     let (_, lnk) = pin_shortcuts().iter().find(|(t, lnk)| {

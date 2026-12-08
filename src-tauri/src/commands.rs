@@ -822,8 +822,8 @@ pub async fn get_active_windows(app: AppHandle) -> Vec<AppInfo> {
         if split_profiles {
             for app in &mut apps {
                 if let Some(profile) = app.hwnd.and_then(|h| window_profile(HWND(h as *mut _), &app.path)) {
-                    app.name = format!("{} ({})", app.name, profile.name);
-                    app.args = Some(format!("--profile-directory=\"{}\"", profile.dir));
+                    app.name = profile.name;
+                    app.args = profile.directory.map(|dir| format!("--profile-directory=\"{dir}\""));
                 }
             }
         }
@@ -1304,9 +1304,12 @@ pub(crate) fn is_browser_pwa_aumid(id: &str) -> bool {
     id.contains('!') || id.contains("_crx_") || browser_web_app_id_from_aumid(id).is_some()
 }
 
-fn window_profile(hwnd: HWND, path: &str) -> Option<crate::browser_profiles::Profile> {
-    let aumid = crate::utils::get_window_app_user_model_id(hwnd).filter(|id| !is_browser_pwa_aumid(id))?;
-    crate::browser_profiles::from_aumid(path, &aumid)
+fn window_profile(hwnd: HWND, path: &str) -> Option<crate::utils::BrowserProfile> {
+    if !is_browser_host_process(path) {
+        return None;
+    }
+    crate::utils::get_window_app_user_model_id(hwnd).filter(|id| !is_browser_pwa_aumid(id))?;
+    crate::utils::get_window_browser_profile(hwnd)
 }
 
 unsafe fn pwa_icon_for_window(hwnd: HWND, process_path: &str) -> Option<String> {
@@ -1510,7 +1513,6 @@ fn is_generic_icon(icon: &str) -> bool {
     generic_exe_icon().is_some_and(|g| g == icon)
 }
 
-/// The icon a "file,index" resource location names, such as a window's RelaunchIconResource.
 fn icon_from_resource(location: &str) -> Option<String> {
     use windows::Win32::UI::Shell::ExtractIconExW;
     use windows::Win32::UI::WindowsAndMessaging::{DestroyIcon, HICON};
@@ -1596,12 +1598,6 @@ pub async fn get_app_icon(app: AppHandle, path: String, name: Option<String>, hw
 
     let path = crate::taskbar_pins::resolve_stale_exe(&path).unwrap_or(path);
 
-    if let Some(icon) = hwnd.and_then(|h| window_profile(HWND(h as *mut _), &path)).and_then(|p| crate::browser_profiles::icon(&p)) {
-        if crate::utils::get_setting_str(&app, "nectar-dock-split-profiles").as_deref() == Some("true") {
-            return Ok(Some(icon));
-        }
-    }
-
     // Java programs share one javaw.exe, so the exe icon is the same for all of them. Use the window's own icon.
     if let Some(h) = hwnd {
         let path_lc = path.to_lowercase();
@@ -1623,17 +1619,17 @@ pub async fn get_app_icon(app: AppHandle, path: String, name: Option<String>, hw
         }
     }
 
-    // A browser profile's window, or its "Name - Chrome" taskbar pin, carries the profile's badge icon.
     if is_browser_host_process(&path) && (hwnd.is_some() || name.is_some()) {
         let (path_owned, name_owned) = (path.clone(), name.clone());
+        let split = crate::utils::get_setting_str(&app, "nectar-dock-split-profiles").as_deref() == Some("true");
         let icon = tauri::async_runtime::spawn_blocking(move || unsafe {
             let com = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED).is_ok();
-            let icon = match hwnd {
-                Some(h) => crate::utils::get_window_browser_profile(HWND(h as *mut _))
-                    .and_then(|profile| profile.icon)
-                    .and_then(|location| icon_from_resource(&location)),
-                None => name_owned.and_then(|n| crate::taskbar_pins::icon_for_named_pin(&path_owned, &n)),
-            };
+            let icon = hwnd
+                .filter(|_| split)
+                .and_then(|h| window_profile(HWND(h as *mut _), &path_owned))
+                .and_then(|profile| profile.icon)
+                .and_then(|location| icon_from_resource(&location))
+                .or_else(|| name_owned.and_then(|n| crate::taskbar_pins::icon_for_named_pin(&path_owned, &n)));
             if com { windows::Win32::System::Com::CoUninitialize(); }
             icon
         }).await.unwrap_or(None);

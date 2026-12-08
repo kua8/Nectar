@@ -46,8 +46,6 @@ export function appIdentity(p: string, executable?: string, name?: string) {
   return normalized;
 }
 
-// The --profile-directory a browser window or shortcut opens, quoted or not. Windows of one profile
-// and that profile's pin share it; without one the browser uses its "Default" profile.
 export function profileDirectory(args?: string): string | undefined {
   const m = args?.match(/--profile-directory=(?:"([^"]+)"|(\S+))/);
   return m ? (m[1] ?? m[2]) : undefined;
@@ -1214,10 +1212,6 @@ const Dock = memo(function Dock() {
         return running;
       }
 
-      // A pinned browser profile only matches its own windows.
-      if (p.args?.includes('--profile-directory=')) return undefined;
-      const candidates = activeApps.filter(a => !a.args?.includes('--profile-directory='));
-
       // 2. Try match by path (without executable)
       const pathId = appIdentity(p.path);
       running = runningMap.get(pathId);
@@ -1226,9 +1220,9 @@ const Dock = memo(function Dock() {
         return running;
       }
 
-      // A browser pin only takes windows of its own profile (#187).
+      // Windows carry a profile only while profiles are split; then a pin takes its own profile's windows.
       const pinProfile = profileDirectory(p.args) ?? 'Default';
-      const sameProfile = (a: AppInfo) => !isBrowserHost(a.path) || (profileDirectory(a.args) ?? 'Default') === pinProfile;
+      const sameProfile = (a: AppInfo) => !isBrowserHost(a.path) || (profileDirectory(a.args) ?? pinProfile) === pinProfile;
 
       // 3. Try fallback match by executable name if defined. File Explorer pinned from Start is stored by
       const pinExe = p.executable

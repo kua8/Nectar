@@ -976,9 +976,6 @@ fn window_app_user_model_property(hwnd: HWND, pid: u32) -> Option<String> {
     }
 }
 
-/// The browser profile a Chromium window belongs to. With more than one profile, Chrome, Edge and Brave
-/// give each window its profile's name, badge icon and relaunch command, which the taskbar uses for one
-/// button per profile.
 pub struct BrowserProfile {
     pub name: String,
     pub icon: Option<String>,
@@ -987,7 +984,6 @@ pub struct BrowserProfile {
 
 pub fn get_window_browser_profile(hwnd: HWND) -> Option<BrowserProfile> {
     let name = window_app_user_model_property(hwnd, 4)?;
-    // A resource reference such as "@file.dll,-101" is not a profile name.
     if name.starts_with('@') {
         return None;
     }
@@ -996,7 +992,6 @@ pub fn get_window_browser_profile(hwnd: HWND) -> Option<BrowserProfile> {
     Some(BrowserProfile { name, icon, directory })
 }
 
-/// The --profile-directory value of a Chromium command line, quoted or not.
 pub fn profile_directory(command: &str) -> Option<String> {
     let rest = &command[command.find("--profile-directory=")? + "--profile-directory=".len()..];
     let value = match rest.strip_prefix('"') {
