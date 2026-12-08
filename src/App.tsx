@@ -2223,9 +2223,13 @@ function App() {
           borderBottomLeftRadius: isCalendarMode ? 28 : 18,
           borderBottomRightRadius: isCalendarMode ? 28 : 18,
         }}
+        onClickCapture={(e) => {
+          if (!openOnClick || isHovered || isTimerFinished) return;
+          e.stopPropagation();
+          expandNotch();
+        }}
         onClick={(e) => {
           e.stopPropagation();
-          if (openOnClick && !isHovered) expandNotch();
         }}
         onHoverStart={() => {
           clearTimeout(shelfCollapseTimer.current);
