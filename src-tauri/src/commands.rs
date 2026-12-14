@@ -1790,18 +1790,20 @@ pub async fn get_app_icon(app: AppHandle, path: String, name: Option<String>, hw
 
             let h_hwnd = HWND(h as *mut _);
             
+            // Qt apps such as VLC register their windows with the stock application icon.
+            let stock = windows::Win32::UI::WindowsAndMessaging::LoadIconW(None, windows::Win32::UI::WindowsAndMessaging::IDI_APPLICATION).unwrap_or_default();
             let mut h_icon = windows::Win32::UI::WindowsAndMessaging::HICON(GetClassLongPtrW(h_hwnd, GCLP_HICON) as *mut _);
             if h_icon.is_invalid() {
                 h_icon = windows::Win32::UI::WindowsAndMessaging::HICON(GetClassLongPtrW(h_hwnd, windows::Win32::UI::WindowsAndMessaging::GCL_HICON) as *mut _);
             }
 
-            if h_icon.is_invalid() {
+            if h_icon.is_invalid() || h_icon == stock {
                 let mut res = 0usize;
                 let _ = SendMessageTimeoutW(h_hwnd, WM_GETICON, windows::Win32::Foundation::WPARAM(ICON_BIG as usize), windows::Win32::Foundation::LPARAM(0), SMTO_ABORTIFHUNG, 250, Some(&mut res));
                 if res != 0 { h_icon = windows::Win32::UI::WindowsAndMessaging::HICON(res as *mut _); }
             }
             
-            let res = if !h_icon.is_invalid() { icon_to_base64(h_icon) } else { None };
+            let res = if h_icon.is_invalid() || h_icon == stock { None } else { icon_to_base64(h_icon).filter(|icon| !is_generic_icon(icon)) };
             
             CoUninitialize();
             res
