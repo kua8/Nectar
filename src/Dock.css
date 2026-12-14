@@ -1085,17 +1085,24 @@ body {
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
 }
 
-/* Like the Windows one: a thin line that fills its strip on hover, out to the dock's edge */
+/* Like the Windows one: a thin line that lights up on hover. The click area reaches the dock's edge. */
 .dock-show-desktop {
   position: relative;
   align-self: stretch;
   flex-shrink: 0;
   width: 14px;
   margin: -8px -8px -8px -4px;
-  border-radius: 0 18px 0 0;
   cursor: pointer;
-  transition: background 0.15s ease;
   -webkit-app-region: no-drag;
+}
+
+/* The highlight stays inside the dock's rounded corners */
+.dock-show-desktop::after {
+  content: "";
+  position: absolute;
+  inset: 10px 3px 10px 1px;
+  border-radius: 5px;
+  transition: background 0.15s ease;
 }
 
 .dock-show-desktop::before {
@@ -1103,21 +1110,17 @@ body {
   position: absolute;
   top: 14px;
   bottom: 14px;
-  left: 3px;
+  left: 5px;
   width: 1px;
   background: color-mix(in srgb, var(--nectar-text, #fff) 35%, transparent);
 }
 
-.dock-show-desktop:hover {
-  background: color-mix(in srgb, var(--nectar-text, #fff) 14%, transparent);
+.dock-show-desktop:hover::after {
+  background: color-mix(in srgb, var(--nectar-text, #fff) 18%, transparent);
 }
 
 .dock-show-desktop:hover::before {
-  background: color-mix(in srgb, var(--nectar-text, #fff) 75%, transparent);
-}
-
-.dock-floating .dock-show-desktop {
-  border-radius: 0 18px 18px 0;
+  background: color-mix(in srgb, var(--nectar-text, #fff) 80%, transparent);
 }
 
 .preview-fallback-glyph {
