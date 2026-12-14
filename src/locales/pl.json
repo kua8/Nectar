@@ -142,6 +142,8 @@
   "dock.reserveSpace.desc": "Zmaksymalizowane okna kończą się nad stałym dockiem. Wyłącz, aby sięgały za niego.",
   "dock.splitProfiles": "Osobne profile przeglądarki",
   "dock.splitProfiles.desc": "Każdy profil Chrome, Edge lub Brave dostaje własną ikonę w doku z odznaką profilu.",
+  "dock.followTaskbar": "Przypięcia z paska zadań Windows",
+  "dock.followTaskbar.desc": "Dok pokazuje to, co jest przypięte do paska zadań Windows, i aktualizuje się razem z nim. Po wyłączeniu wracają Twoje przypięcia.",
   "dock.perMonitorApps": "Tylko aplikacje z tego monitora",
   "dock.perMonitorApps.desc": "Dok każdego monitora pokazuje uruchomione aplikacje, które mają na nim okno. Przypięte aplikacje zostają na każdym doku.",
   "dock.console": "Okna konsoli",

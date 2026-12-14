@@ -142,6 +142,8 @@
   "dock.reserveSpace.desc": "最大化的窗口会停在固定程序坞上方。关闭后窗口可延伸到它后面。",
   "dock.splitProfiles": "分开浏览器配置文件",
   "dock.splitProfiles.desc": "让每个 Chrome、Edge 或 Brave 配置文件在程序坞中拥有带配置文件徽标的独立图标。",
+  "dock.followTaskbar": "跟随 Windows 任务栏固定项",
+  "dock.followTaskbar.desc": "程序坞显示固定在 Windows 任务栏上的应用，并随之更新。关闭后恢复你在程序坞中固定的应用。",
   "dock.perMonitorApps": "仅显示本显示器的应用",
   "dock.perMonitorApps.desc": "每台显示器的程序坞只列出在该显示器上有窗口的运行中应用。固定的应用保留在所有程序坞上。",
   "dock.console": "控制台窗口",

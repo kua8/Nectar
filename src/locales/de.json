@@ -142,6 +142,8 @@
   "dock.reserveSpace.desc": "Maximierte Fenster enden über dem festen Dock. Ausschalten, damit sie dahinter reichen.",
   "dock.splitProfiles": "Browserprofile trennen",
   "dock.splitProfiles.desc": "Jedes Chrome-, Edge- oder Brave-Profil bekommt ein eigenes Dock-Symbol mit dem Profilabzeichen.",
+  "dock.followTaskbar": "Windows-Taskleiste folgen",
+  "dock.followTaskbar.desc": "Das Dock zeigt die an die Windows-Taskleiste angehefteten Apps und bleibt aktuell. Ausschalten bringt deine eigenen Dock-Pins zurück.",
   "dock.perMonitorApps": "Nur Apps dieses Monitors",
   "dock.perMonitorApps.desc": "Das Dock jedes Monitors zeigt die laufenden Apps mit einem Fenster darauf. Angeheftete Apps bleiben in jedem Dock.",
   "dock.console": "Konsolenfenster",

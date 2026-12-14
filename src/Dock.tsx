@@ -577,6 +577,7 @@ const Dock = memo(function Dock() {
   const [dockShowDesktop, setDockShowDesktop] = useState(() => localStorage.getItem("nectar-dock-show-desktop-corner") === "true");
   const [dockRecycle, setDockRecycle] = useState(() => localStorage.getItem("nectar-dock-recycle-enabled") === "true");
   const [dockDrives, setDockDrives] = useState<string[]>(() => parseDrives(localStorage.getItem("nectar-dock-drives")));
+  const [followTaskbar, setFollowTaskbar] = useState(() => localStorage.getItem("nectar-dock-follow-taskbar") === "true");
   const [perMonitorApps, setPerMonitorApps] = useState(() => localStorage.getItem("nectar-dock-per-monitor-apps") === "true");
   const [hiddenApps, setHiddenApps] = useState<HiddenApp[]>(() => parseHiddenApps(localStorage.getItem("nectar-dock-hidden-apps")));
   const [menuItems, setMenuItems] = useState<string[]>(() => parseMenuItems(localStorage.getItem("nectar-dock-menu-items")));
@@ -884,6 +885,7 @@ const Dock = memo(function Dock() {
       "nectar-dock-monitor-mode": refreshDockMode,
       "nectar-dock-monitor-id": refreshDockMode,
       "nectar-dock-per-monitor-apps": (v) => setPerMonitorApps(v === true || v === "true"),
+      "nectar-dock-follow-taskbar": (v) => setFollowTaskbar(v === true || v === "true"),
       "nectar-dock-hide-delay": (v) => setHideDelay(Number(v) || 800),
       "nectar-dock-preview-delay": (v) => setPreviewDelay(Number(v) || 0),
       "nectar-dock-preview-enabled": setDockPreviewEnabled,
@@ -967,6 +969,21 @@ const Dock = memo(function Dock() {
       unlistenIconCache.then(f => f());
     };
   }, [isDragging, perMonitorApps]);
+
+  // Reloads the pins when following is switched and whenever the taskbar's own list changes.
+  const followedOnce = useRef(followTaskbar);
+  useEffect(() => {
+    const reload = async () => {
+      const pinned = await invoke<AppInfo[]>('load_pinned_apps');
+      setPinnedApps(pinned.map(a => ({ ...a, is_pinned: true })));
+      pinned.forEach(app => fetchIcon(app.path, isBrowserHost(app.path) ? app.name : undefined));
+    };
+    if (followTaskbar || followedOnce.current) reload().catch(console.error);
+    followedOnce.current = followTaskbar;
+    if (!followTaskbar) return;
+    const unlisten = listen("taskbar-pins-changed", () => { reload().catch(console.error); });
+    return () => { unlisten.then(f => f()); };
+  }, [followTaskbar]);
 
   const fetchIcon = async (path: string, name?: string, hwnd?: number, retryCount = 0) => {
     const isHost = isBrowserHost(path);
@@ -1104,6 +1121,7 @@ const Dock = memo(function Dock() {
   };
 
   const togglePin = async (app: AppInfo) => {
+    if (followTaskbar) return;
     let newPinned;
     if (app.is_pinned) {
       newPinned = pinnedApps.filter(a => itemKey(a) !== itemKey(app));
@@ -2083,9 +2101,9 @@ const Dock = memo(function Dock() {
                   <div className="menu-divider" />
                 </>
               )}
-              <div className="menu-item" onClick={() => togglePin(contextMenu.app!)}>
+              {!followTaskbar && <div className="menu-item" onClick={() => togglePin(contextMenu.app!)}>
                 {contextMenu.app.is_pinned ? t("dockmenu.unpin") : t("dockmenu.pin")}
-              </div>
+              </div>}
               {(contextMenu.app.is_pinned || contextMenu.app.is_running) && contextMenu.app.path !== 'start' && (
                 <div className="menu-item" onClick={() => hideFromDock(contextMenu.app!)}>
                   {t("dockmenu.hide")}
@@ -2125,9 +2143,9 @@ const Dock = memo(function Dock() {
                 </div>
               )}
               <div className="menu-divider" />
-              <div className="menu-item" onClick={() => { setShowAddPopup(true); closeMenu(); }}>
+              {!followTaskbar && <div className="menu-item" onClick={() => { setShowAddPopup(true); closeMenu(); }}>
                 {t("dockmenu.addApp")}
-              </div>
+              </div>}
               {nectarOptionsMenu()}
               {contextMenu.app.is_running && (
                 <>
@@ -2148,9 +2166,9 @@ const Dock = memo(function Dock() {
             </>
           ) : (
             <>
-              <div className="menu-item" onClick={() => { setShowAddPopup(true); closeMenu(); }}>
+              {!followTaskbar && <div className="menu-item" onClick={() => { setShowAddPopup(true); closeMenu(); }}>
                 {t("dockmenu.addApp")}
-              </div>
+              </div>}
               {nectarOptionsMenu()}
             </>
           )}

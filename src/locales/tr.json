@@ -142,6 +142,8 @@
   "dock.reserveSpace.desc": "Ekranı kaplayan pencereler sabit dock'un üstünde durur. Pencerelerin dock'un arkasına geçmesi için kapatın.",
   "dock.splitProfiles": "Tarayıcı profillerini ayır",
   "dock.splitProfiles.desc": "Her Chrome, Edge veya Brave profiline, profil rozetiyle Dock'ta ayrı bir simge verir.",
+  "dock.followTaskbar": "Görev çubuğu sabitlemelerini izle",
+  "dock.followTaskbar.desc": "Dock, Windows görev çubuğuna sabitlenenleri gösterir ve onunla birlikte güncellenir. Kapatınca kendi sabitlemeleriniz geri gelir.",
   "dock.perMonitorApps": "Yalnızca bu monitörün uygulamaları",
   "dock.perMonitorApps.desc": "Her monitörün dock'u, o monitörde penceresi olan açık uygulamaları gösterir. Sabitlenen uygulamalar tüm dock'larda kalır.",
   "dock.console": "Konsol pencereleri",

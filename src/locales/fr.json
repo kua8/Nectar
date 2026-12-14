@@ -142,6 +142,8 @@
   "dock.reserveSpace.desc": "Les fenêtres agrandies s’arrêtent au-dessus du dock fixe. Désactivez pour qu’elles passent derrière.",
   "dock.splitProfiles": "Séparer les profils de navigateur",
   "dock.splitProfiles.desc": "Chaque profil Chrome, Edge ou Brave a sa propre icône dans le dock, avec le badge du profil.",
+  "dock.followTaskbar": "Suivre la barre des tâches",
+  "dock.followTaskbar.desc": "Le dock affiche les applis épinglées à la barre des tâches de Windows et suit ses changements. Désactivez pour retrouver vos épingles.",
   "dock.perMonitorApps": "Applis de cet écran seulement",
   "dock.perMonitorApps.desc": "Le dock de chaque écran affiche les applis ouvertes qui y ont une fenêtre. Les applis épinglées restent sur tous les docks.",
   "dock.console": "Fenêtres de console",

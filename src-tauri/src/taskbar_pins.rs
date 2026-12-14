@@ -82,6 +82,26 @@ fn taskband_favorites() -> Option<Vec<u8>> {
     (0..hex.len() / 2).map(|i| u8::from_str_radix(&hex[i * 2..i * 2 + 2], 16).ok()).collect()
 }
 
+/// Tells the dock whenever Windows rewrites the taskbar's pin list.
+pub fn watch(app: tauri::AppHandle) {
+    use tauri::Emitter;
+    use windows::Win32::System::Registry::{
+        RegNotifyChangeKeyValue, RegOpenKeyExW, HKEY, HKEY_CURRENT_USER, KEY_NOTIFY, REG_NOTIFY_CHANGE_LAST_SET,
+    };
+    std::thread::spawn(move || unsafe {
+        let mut key = HKEY::default();
+        let subkey = windows::core::w!(r"Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband");
+        if RegOpenKeyExW(HKEY_CURRENT_USER, subkey, None, KEY_NOTIFY, &mut key).0 != 0 {
+            return;
+        }
+        while RegNotifyChangeKeyValue(key, false, REG_NOTIFY_CHANGE_LAST_SET, None, false).0 == 0 {
+            // Windows writes the list and its shortcut files in several steps.
+            std::thread::sleep(std::time::Duration::from_millis(700));
+            let _ = app.emit("taskbar-pins-changed", ());
+        }
+    });
+}
+
 fn find_bytes(hay: &[u8], needle: &[u8]) -> Option<usize> {
     if needle.is_empty() { return None; }
     hay.windows(needle.len()).position(|w| w == needle)

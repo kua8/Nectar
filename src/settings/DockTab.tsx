@@ -11,6 +11,7 @@ import { useT } from "../i18n";
 import { HideDelay } from "./HideDelay";
 import { DockReserveSpace } from "./DockReserveSpace";
 import { DockSplitProfiles } from "./DockSplitProfiles";
+import { DockFollowTaskbar } from "./DockFollowTaskbar";
 import { DockPerMonitorApps } from "./DockPerMonitorApps";
 import { PreviewDelay } from "./PreviewDelay";
 import { EdgeArea } from "./EdgeArea";
@@ -211,6 +212,7 @@ export function DockTab({
             )}
 
             {(dockMode === "fixed" || (showPerMonitor && Object.values(dockModeByMonitor).includes("fixed"))) && <DockReserveSpace />}
+            <DockFollowTaskbar />
             <DockSplitProfiles />
             {dockMode !== "fixed" && <HideDelay />}
             {dockMode !== "fixed" && <EdgeArea settingKey="nectar-dock-edge-area" />}

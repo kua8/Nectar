@@ -1951,6 +1951,10 @@ pub async fn get_app_icon(app: AppHandle, path: String, name: Option<String>, hw
 
 #[tauri::command]
 pub fn save_pinned_apps(app: AppHandle, apps: Vec<AppInfo>) -> Result<(), String> {
+    // The dock's own list stays as it was while the taskbar's is shown.
+    if follows_taskbar(&app) {
+        return Ok(());
+    }
     let path = app.path().app_config_dir().map_err(|e| e.to_string())?.join("pinned_apps.json");
     if let Some(parent) = path.parent() { let _ = std::fs::create_dir_all(parent); }
     let content = serde_json::to_string(&apps).map_err(|e| e.to_string())?;
@@ -1958,8 +1962,18 @@ pub fn save_pinned_apps(app: AppHandle, apps: Vec<AppInfo>) -> Result<(), String
     Ok(())
 }
 
+fn follows_taskbar(app: &AppHandle) -> bool {
+    crate::utils::get_setting_str(app, "nectar-dock-follow-taskbar").as_deref() == Some("true")
+}
+
 #[tauri::command]
 pub async fn load_pinned_apps(app: AppHandle) -> Vec<AppInfo> {
+    if follows_taskbar(&app) {
+        if let Some(pins) = tauri::async_runtime::spawn_blocking(import_taskbar_pins).await.ok().flatten() {
+            return pins;
+        }
+    }
+
     let cfg_dir = app.path().app_config_dir().unwrap_or_default();
     let path = cfg_dir.join("pinned_apps.json");
     let synced_marker = cfg_dir.join("taskbar_pins_synced");
