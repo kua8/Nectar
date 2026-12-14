@@ -11,7 +11,7 @@
 
 <p><strong>A notch and a dock for Windows.<br />Physics-animated, reactive, and built to replace your taskbar.</strong></p>
 
-[![Latest release](https://shieldcn.dev/badge/release-v1.12.1.svg?logo=lu:Tag)](https://github.com/kua8/Nectar/releases/latest)
+[![Latest release](https://shieldcn.dev/badge/release-v1.13.0.svg?logo=lu:Tag)](https://github.com/kua8/Nectar/releases/latest)
 [![Downloads](https://badges.kua8.lol/downloads.svg)](https://github.com/kua8/Nectar/releases)
 [![License](https://shieldcn.dev/github/license/kua8/Nectar.svg?logo=lu:Scale)](LICENSE)
 [![Platform](https://shieldcn.dev/badge/platform-Windows.svg?logo=ri:FaWindows)](https://www.microsoft.com/windows)
@@ -45,10 +45,10 @@
 | What you get | How |
 | --- | --- |
 | **A notch that does things** | Music, a Control Center you arrange yourself, status, a calendar and a file shelf in one spring-animated island. |
-| **A dock that replaces your taskbar** | Mirrors your real taskbar, same pinned apps and order, with real icons and names, and a dot on apps that want your attention. |
+| **A dock that replaces your taskbar** | Mirrors your real taskbar, same pinned apps and order, and can keep following it. Real icons and names, a dot on apps that want your attention, and on several monitors each dock can list only its own apps. |
 | **Native where it counts** | The tray opens the real Windows flyout, and Quit ends an app like Task Manager's End task. |
 | **Out of your way** | Fixed, Smart or Peek modes, and both stay hidden over fullscreen games, with a game mode that also removes the input hooks. |
-| **Made for your setup** | Every monitor, one monitor, or a specific one. Solid, glass or Material You styles with your own accent color. English, Turkish, German, Spanish, French, Polish, Arabic and Simplified Chinese. Every option lives in a plain `settings.json`. |
+| **Made for your setup** | Every monitor, one monitor, or a specific one. Solid, glass or Material You styles with your own accent color, and an optional winter theme. English, Turkish, German, Spanish, French, Polish, Arabic and Simplified Chinese. Every option lives in a plain `settings.json`. |
 | **Light on the system** | Audio capture, cursor tracking and thumbnail work pause themselves when nothing needs them. |
 
 <div align="center">
@@ -191,6 +191,7 @@ These are ideas under consideration, not promises. Requests come from [issues](h
 - [ ] A quick-ask box in the notch that runs a command you set up yourself
 
 **Done recently**
+- [x] A winter theme, following the taskbar's pins, per-monitor app lists and a fix for the dock flickering on hover
 - [x] Notch options (open on click, position, panel shortcut), separate dock icons per browser profile, a game mode and a mute button per app
 - [x] A fixed dock that can float over windows, window previews that fit the screen and a Wi-Fi sign-in button
 - [x] Your own calendar events and a to-do list in the Calendar window
