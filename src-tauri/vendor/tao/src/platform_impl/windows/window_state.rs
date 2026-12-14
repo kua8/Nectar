@@ -411,8 +411,11 @@ impl WindowFlags {
 
     if diff != WindowFlags::empty() {
       let (mut style, style_ex) = new.to_window_styles();
-      // Remove `WS_VISIBLE`, this is required for the `ShowWindow` below to work
-      style &= !WS_VISIBLE;
+      // Remove `WS_VISIBLE`, this is required for the `ShowWindow` below to work.
+      // Not on a visible window: hiding and reshowing it on every change flickers.
+      if !unsafe { IsWindowVisible(window) }.as_bool() {
+        style &= !WS_VISIBLE;
+      }
 
       unsafe {
         SendMessageW(
