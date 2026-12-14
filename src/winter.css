@@ -1,10 +1,13 @@
 /* Settings > Appearance > Winter theme. theme.ts adds `winter` (and `winter-snow`) to <html>. */
 
 :root.winter {
-    --surface-outline: rgba(186, 226, 255, 0.55);
-    --winter-drift: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='14' preserveAspectRatio='none'%3E%3Cpath d='M0 9C22 3 41 4 62 8s38 3 57-2 45-5 66 1 36 5 55 2v5H0z' fill='%23cfeaff' fill-opacity='.20'/%3E%3Cpath d='M0 12c28-5 52-3 78 0s51-6 84-3 48 6 78 3v2H0z' fill='%23ffffff' fill-opacity='.34'/%3E%3C/svg%3E");
-    --winter-flakes-near: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='120' fill='%23fff'%3E%3Ccircle cx='14' cy='18' r='1.7' opacity='.85'/%3E%3Ccircle cx='71' cy='7' r='1.1' opacity='.6'/%3E%3Ccircle cx='128' cy='34' r='1.9' opacity='.75'/%3E%3Ccircle cx='46' cy='62' r='1.3' opacity='.7'/%3E%3Ccircle cx='98' cy='83' r='1.6' opacity='.8'/%3E%3Ccircle cx='156' cy='99' r='1.2' opacity='.55'/%3E%3Ccircle cx='23' cy='104' r='1' opacity='.65'/%3E%3C/svg%3E");
-    --winter-flakes-far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='90' fill='%23cde9ff'%3E%3Ccircle cx='9' cy='40' r='.8' opacity='.6'/%3E%3Ccircle cx='38' cy='12' r='.6' opacity='.5'/%3E%3Ccircle cx='63' cy='55' r='.9' opacity='.45'/%3E%3Ccircle cx='91' cy='23' r='.7' opacity='.6'/%3E%3Ccircle cx='82' cy='78' r='.6' opacity='.5'/%3E%3Ccircle cx='29' cy='74' r='.7' opacity='.4'/%3E%3C/svg%3E");
+    --surface-outline: rgba(196, 232, 255, 0.75);
+    --winter-cap-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='18' viewBox='0 0 24 18'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.25' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23c4def7'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M24 4C13 3 3 7 1.5 14C1 17 4.5 17.5 6 14.5C8 10.5 14 9 24 9.5Z'/%3E%3C/svg%3E");
+    --winter-cap-mid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='18' viewBox='0 0 128 18'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.25' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23c4def7'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M0 4C14 1.5 26 6 42 4.2S74 1 92 3.6S116 6 128 4V9.5C121 9 119 9.5 117 13S110 16.5 108 12.5S104 9 96 9.6S84 8 74 8.6S66 9 64 11.5S58 13.5 56 11S50 8.6 40 9.4S28 10 26 13.5S20 15 19 11.5S12 8.8 0 9.5Z'/%3E%3C/svg%3E");
+    --winter-cap-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='18' viewBox='0 0 24 18'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.25' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23c4def7'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M0 4C11 3 21 7 22.5 14C23 17 19.5 17.5 18 14.5C16 10.5 10 9 0 9.5Z'/%3E%3C/svg%3E");
+    --winter-icicles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='118' height='15' viewBox='0 0 118 15'%3E%3ClinearGradient id='i' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f4fbff'/%3E%3Cstop offset='1' stop-color='%238fcbff' stop-opacity='.55'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23i)' d='M2 0h7L5.9 9q-0.4 1 -0.8 0ZM9 0h4L11.2 5q-0.2 1 -0.5 0ZM24 0h5L26.8 13q-0.3 1 -0.6 0ZM29 0h6L32.4 7q-0.4 1 -0.7 0ZM47 0h4L49.2 6q-0.2 1 -0.5 0ZM61 0h8L65.5 11q-0.5 1 -1.0 0ZM69 0h4L71.2 4.5q-0.2 1 -0.5 0ZM83 0h5L85.8 14.5q-0.3 1 -0.6 0ZM88 0h5L90.8 8q-0.3 1 -0.6 0ZM104 0h6L107.4 6q-0.4 1 -0.7 0ZM110 0h4L112.2 10q-0.2 1 -0.5 0Z'/%3E%3C/svg%3E");
+    --winter-flakes-near: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='130' viewBox='0 0 190 130'%3E%3Cpath d='M22 24l3.40 0.00M22 24l-3.40 0.00M22 24l1.70 2.96M22 24l-1.70 2.96M22 24l1.70 -2.96M22 24l-1.70 -2.96' stroke='%23fff' stroke-width='.8' stroke-linecap='round' opacity='0.95'/%3E%3Cpath d='M132 71l2.70 0.00M132 71l-2.70 0.00M132 71l1.35 2.35M132 71l-1.35 2.35M132 71l1.35 -2.35M132 71l-1.35 -2.35' stroke='%23fff' stroke-width='.8' stroke-linecap='round' opacity='0.8'/%3E%3Cpath d='M78 112l3.00 0.00M78 112l-3.00 0.00M78 112l1.50 2.61M78 112l-1.50 2.61M78 112l1.50 -2.61M78 112l-1.50 -2.61' stroke='%23fff' stroke-width='.8' stroke-linecap='round' opacity='0.85'/%3E%3Ccircle cx='68' cy='12' r='1.3' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='166' cy='34' r='1.8' fill='%23fff' opacity='0.85'/%3E%3Ccircle cx='46' cy='70' r='1.2' fill='%23fff' opacity='0.7'/%3E%3Ccircle cx='108' cy='44' r='1.6' fill='%23fff' opacity='0.75'/%3E%3Ccircle cx='178' cy='104' r='1.4' fill='%23fff' opacity='0.65'/%3E%3Ccircle cx='14' cy='100' r='1' fill='%23fff' opacity='0.6'/%3E%3C/svg%3E");
+    --winter-flakes-far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='90' viewBox='0 0 110 90'%3E%3Ccircle cx='9' cy='40' r='0.8' fill='%23cde9ff' opacity='0.6'/%3E%3Ccircle cx='38' cy='12' r='0.6' fill='%23cde9ff' opacity='0.5'/%3E%3Ccircle cx='63' cy='55' r='0.9' fill='%23cde9ff' opacity='0.45'/%3E%3Ccircle cx='91' cy='23' r='0.7' fill='%23cde9ff' opacity='0.6'/%3E%3Ccircle cx='82' cy='78' r='0.6' fill='%23cde9ff' opacity='0.5'/%3E%3Ccircle cx='29' cy='74' r='0.7' fill='%23cde9ff' opacity='0.4'/%3E%3Ccircle cx='52' cy='33' r='0.5' fill='%23cde9ff' opacity='0.35'/%3E%3Ccircle cx='104' cy='58' r='0.8' fill='%23cde9ff' opacity='0.4'/%3E%3C/svg%3E");
 }
 
 :root.winter :is(.nectar, .dock) {
@@ -22,32 +25,91 @@
 
 :root.winter :is(.nectar, .dock) > .edge-outline {
     display: block;
-    filter: drop-shadow(0 0 3px rgba(140, 205, 255, 0.55));
+    filter: drop-shadow(0 0 4px rgba(140, 205, 255, 0.75));
 }
 
 :root.winter :is(.nectar, .dock) > .surface-fill {
     display: block;
     overflow: hidden;
-    background-repeat: repeat-x, no-repeat, no-repeat, no-repeat;
-    background-position: left bottom, 0 0, 0 0, 0 0;
 }
 
+/* Night sky with a little aurora */
 :root.winter .dock > .surface-fill {
     background-color: var(--nectar-bg);
     background-image:
-        var(--winter-drift),
-        radial-gradient(70% 120% at 18% -10%, rgba(120, 190, 255, 0.24), transparent 70%),
-        radial-gradient(60% 110% at 85% 0%, rgba(120, 235, 215, 0.14), transparent 70%),
-        linear-gradient(180deg, rgba(214, 240, 255, 0.1), transparent 40%);
+        radial-gradient(55% 130% at 16% -20%, rgba(86, 170, 255, 0.42), transparent 70%),
+        radial-gradient(45% 120% at 80% -10%, rgba(84, 240, 200, 0.26), transparent 70%),
+        radial-gradient(40% 110% at 55% 120%, rgba(150, 130, 255, 0.22), transparent 70%),
+        linear-gradient(180deg, rgba(160, 205, 255, 0.16), transparent 70%);
 }
 
 :root.winter .nectar > .surface-fill {
     background-color: var(--notch-bg, var(--nectar-bg));
     background-image:
-        var(--winter-drift),
-        radial-gradient(70% 130% at 12% 110%, rgba(120, 190, 255, 0.22), transparent 70%),
-        radial-gradient(60% 120% at 90% 100%, rgba(120, 235, 215, 0.13), transparent 70%),
-        linear-gradient(0deg, rgba(214, 240, 255, 0.1), transparent 28px);
+        radial-gradient(60% 100% at 8% 105%, rgba(86, 170, 255, 0.36), transparent 70%),
+        radial-gradient(55% 90% at 94% 100%, rgba(84, 240, 200, 0.22), transparent 70%),
+        linear-gradient(0deg, rgba(186, 224, 255, 0.16), transparent 34px);
+}
+
+:root.winter .dock-icon {
+    border-color: rgba(190, 226, 255, 0.2);
+}
+
+/* ── Snow on the dock, icicles under the notch ── */
+
+.winter-cap,
+.winter-icicles {
+    display: none;
+    position: absolute;
+    pointer-events: none;
+}
+
+:root.winter .winter-cap {
+    display: block;
+    top: -7px;
+    left: 0;
+    right: 0;
+    height: 18px;
+    z-index: 4;
+    filter: drop-shadow(0 2px 2px rgba(4, 16, 36, 0.45));
+}
+
+:root.winter .winter-cap::before,
+:root.winter .winter-cap::after,
+:root.winter .winter-cap i {
+    content: "";
+    position: absolute;
+    top: 0;
+    height: 18px;
+}
+
+:root.winter .winter-cap::before {
+    left: -1px;
+    width: 24px;
+    background: var(--winter-cap-left) no-repeat;
+}
+
+:root.winter .winter-cap::after {
+    right: -1px;
+    width: 24px;
+    background: var(--winter-cap-right) no-repeat;
+}
+
+:root.winter .winter-cap i {
+    left: 22px;
+    right: 22px;
+    background: var(--winter-cap-mid) repeat-x center top;
+}
+
+:root.winter .winter-icicles {
+    display: block;
+    top: calc(100% - 1px);
+    left: 18px;
+    right: 18px;
+    height: 15px;
+    z-index: 2;
+    background: var(--winter-icicles) repeat-x center top;
+    filter: drop-shadow(0 0 3px rgba(150, 210, 255, 0.55));
 }
 
 /* Each layer moves by exactly one tile, so the loop has no seam */
@@ -66,9 +128,9 @@
 }
 
 :root.winter.winter-snow :is(.nectar, .dock) > .surface-fill::after {
-    inset: -120px 0 0 -170px;
+    inset: -130px 0 0 -190px;
     background-image: var(--winter-flakes-near);
-    animation: winter-fall-near 8s linear infinite;
+    animation: winter-fall-near 9s linear infinite;
 }
 
 @keyframes winter-fall-far {
@@ -76,7 +138,7 @@
 }
 
 @keyframes winter-fall-near {
-    to { transform: translate3d(170px, 120px, 0); }
+    to { transform: translate3d(190px, 130px, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -86,16 +148,16 @@
     }
 }
 
-/* Volume and brightness panels and the floating windows only take the palette and the icy edge */
+/* Volume and brightness panels only take the palette and the icy edge */
 :root.winter :is(.volume-notch-wrapper, .brightness-notch-wrapper) {
-    --surface-outline: rgba(186, 226, 255, 0.55);
+    --surface-outline: rgba(196, 232, 255, 0.75);
 }
 
 :root.winter .settings-container {
     background:
-        radial-gradient(60% 45% at 0% 0%, rgba(120, 190, 255, 0.16), transparent 70%),
-        radial-gradient(55% 40% at 100% 100%, rgba(120, 235, 215, 0.1), transparent 70%),
-        rgba(10, 21, 40, 0.86);
+        radial-gradient(60% 45% at 0% 0%, rgba(120, 190, 255, 0.2), transparent 70%),
+        radial-gradient(55% 40% at 100% 100%, rgba(120, 235, 215, 0.13), transparent 70%),
+        rgba(10, 21, 40, 0.88);
 }
 
 /* ── The card in Settings ── */
@@ -149,17 +211,37 @@
 
 .winter-preview-notch {
     top: -1px;
-    width: 46px;
+    width: 48px;
     height: 15px;
     border-radius: 0 0 8px 8px;
 }
 
+.winter-preview-notch::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 5px;
+    right: 5px;
+    height: 8px;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='118' height='15' viewBox='0 0 118 15'%3E%3ClinearGradient id='i' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f4fbff'/%3E%3Cstop offset='1' stop-color='%238fcbff' stop-opacity='.55'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23i)' d='M2 0h7L5.9 9q-0.4 1 -0.8 0ZM9 0h4L11.2 5q-0.2 1 -0.5 0ZM24 0h5L26.8 13q-0.3 1 -0.6 0ZM29 0h6L32.4 7q-0.4 1 -0.7 0ZM47 0h4L49.2 6q-0.2 1 -0.5 0ZM61 0h8L65.5 11q-0.5 1 -1.0 0ZM69 0h4L71.2 4.5q-0.2 1 -0.5 0ZM83 0h5L85.8 14.5q-0.3 1 -0.6 0ZM88 0h5L90.8 8q-0.3 1 -0.6 0ZM104 0h6L107.4 6q-0.4 1 -0.7 0ZM110 0h4L112.2 10q-0.2 1 -0.5 0Z'/%3E%3C/svg%3E") repeat-x center top / 62px 8px;
+}
+
 .winter-preview-dock {
     bottom: -1px;
-    width: 76px;
-    height: 19px;
+    width: 80px;
+    height: 20px;
     border-radius: 8px 8px 0 0;
-    background: linear-gradient(0deg, rgba(255, 255, 255, 0.45) 2px, transparent 7px), #0b1830;
+}
+
+.winter-preview-dock::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 0;
+    right: 0;
+    height: 11px;
+    border-radius: 7px 7px 0 0;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='18' viewBox='0 0 128 18'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.25' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23c4def7'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M0 4C14 1.5 26 6 42 4.2S74 1 92 3.6S116 6 128 4V9.5C121 9 119 9.5 117 13S110 16.5 108 12.5S104 9 96 9.6S84 8 74 8.6S66 9 64 11.5S58 13.5 56 11S50 8.6 40 9.4S28 10 26 13.5S20 15 19 11.5S12 8.8 0 9.5Z'/%3E%3C/svg%3E") repeat-x center top / 78px 11px;
 }
 
 .winter-card-text {

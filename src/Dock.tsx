@@ -1680,6 +1680,7 @@ const Dock = memo(function Dock() {
           radius={(isImpacted || isExpanded) && !isHidden ? 18 : 17}
           edgeRadius={(isImpacted || isExpanded) && !isHidden ? (floating ? 18 : 0) : 17}
         />
+        {!isHidden && <span className="winter-cap" aria-hidden="true"><i /></span>}
         <AnimatePresence>
           {isExpanded && (
             <motion.div

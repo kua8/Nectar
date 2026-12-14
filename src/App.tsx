@@ -3047,6 +3047,7 @@ function App() {
               )}
             </AnimatePresence>
         </SurfaceShape>
+        <span className="winter-icicles" aria-hidden="true" />
 
         {showTimerProgressBar && (
           <NotchProgressBorder
