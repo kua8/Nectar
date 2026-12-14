@@ -644,8 +644,12 @@ pub async fn open_app(app: AppHandle, window: Window, app_name: String, args: Op
 // The dock never activates, and an elevation prompt asked for by a background process
 // opens minimised on the taskbar, which Nectar hides.
 fn take_foreground(window: &Window) {
-    if let Ok(hwnd) = window.hwnd() {
-        crate::tray_icons::restore_foreground(hwnd);
+    use windows::Win32::UI::Input::KeyboardAndMouse::{SendInput, INPUT};
+    let Ok(hwnd) = window.hwnd() else { return };
+    // An empty mouse event makes this process the last to send input, which lets it take the foreground.
+    unsafe { SendInput(&[INPUT::default()], std::mem::size_of::<INPUT>() as i32) };
+    if !crate::tray_icons::restore_foreground(hwnd) {
+        crate::diagnostics::log("launch: could not take the foreground first");
     }
 }
 
