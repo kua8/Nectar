@@ -635,18 +635,30 @@ pub async fn open_app(app: AppHandle, window: Window, app_name: String, args: Op
         return;
     }
 
-    tauri::async_runtime::spawn_blocking(move || launch_path(&app_name, args.as_deref()));
+    tauri::async_runtime::spawn_blocking(move || {
+        take_foreground(&window);
+        launch_path(&app_name, args.as_deref())
+    });
+}
+
+// The dock never activates, and an elevation prompt asked for by a background process
+// opens minimised on the taskbar, which Nectar hides.
+fn take_foreground(window: &Window) {
+    if let Ok(hwnd) = window.hwnd() {
+        crate::tray_icons::restore_foreground(hwnd);
+    }
 }
 
 /// Starts another instance of an app. Running PWAs go through their Start Menu
 /// shortcut so the new window belongs to the web app.
 #[tauri::command]
-pub async fn launch_new_instance(app_path: String, app_name: Option<String>, args: Option<String>) {
+pub async fn launch_new_instance(window: Window, app_path: String, app_name: Option<String>, args: Option<String>) {
     tauri::async_runtime::spawn_blocking(move || {
         if app_path == "start" {
             return;
         }
         let target = pwa_launch_target(&app_path, app_name.as_deref()).unwrap_or(app_path);
+        take_foreground(&window);
         launch_path(&target, args.as_deref());
     });
 }
@@ -741,7 +753,7 @@ fn launch_path(path: &str, args: Option<&str>) {
                 SW_SHOWNORMAL,
             );
             if res.0 as usize <= 32 {
-                eprintln!("Failed to open {}: error code {}", target, res.0 as usize);
+                crate::diagnostics::log(&format!("failed to open {}: error code {}", target, res.0 as usize));
                 if target.starts_with("shell:AppsFolder\\") {
                     open_with_explorer(&target);
                 }
@@ -766,7 +778,7 @@ fn launch_path(path: &str, args: Option<&str>) {
             );
             
             if res.0 as usize <= 32 {
-                eprintln!("Failed to open UWP app {}: error code {}", uwp_cmd, res.0 as usize);
+                crate::diagnostics::log(&format!("failed to open UWP app {}: error code {}", uwp_cmd, res.0 as usize));
                 if exact.is_some() {
                     open_with_explorer(&uwp_cmd);
                 }
@@ -801,7 +813,7 @@ fn launch_path(path: &str, args: Option<&str>) {
         );
         
         if res.0 as usize <= 32 {
-            eprintln!("Failed to open app {}: error code {}", final_path, res.0 as usize);
+            crate::diagnostics::log(&format!("failed to open app {}: error code {}", final_path, res.0 as usize));
         }
     }
 }
