@@ -577,6 +577,7 @@ const Dock = memo(function Dock() {
   const [dockShowDesktop, setDockShowDesktop] = useState(() => localStorage.getItem("nectar-dock-show-desktop-corner") === "true");
   const [dockRecycle, setDockRecycle] = useState(() => localStorage.getItem("nectar-dock-recycle-enabled") === "true");
   const [dockDrives, setDockDrives] = useState<string[]>(() => parseDrives(localStorage.getItem("nectar-dock-drives")));
+  const [perMonitorApps, setPerMonitorApps] = useState(() => localStorage.getItem("nectar-dock-per-monitor-apps") === "true");
   const [hiddenApps, setHiddenApps] = useState<HiddenApp[]>(() => parseHiddenApps(localStorage.getItem("nectar-dock-hidden-apps")));
   const [menuItems, setMenuItems] = useState<string[]>(() => parseMenuItems(localStorage.getItem("nectar-dock-menu-items")));
   const [dockIconOnly, setDockIconOnly] = useState(() => localStorage.getItem("nectar-dock-icon-only") === "true");
@@ -882,6 +883,7 @@ const Dock = memo(function Dock() {
       "nectar-dock-mode-by-monitor": refreshDockMode,
       "nectar-dock-monitor-mode": refreshDockMode,
       "nectar-dock-monitor-id": refreshDockMode,
+      "nectar-dock-per-monitor-apps": (v) => setPerMonitorApps(v === true || v === "true"),
       "nectar-dock-hide-delay": (v) => setHideDelay(Number(v) || 800),
       "nectar-dock-preview-delay": (v) => setPreviewDelay(Number(v) || 0),
       "nectar-dock-preview-enabled": setDockPreviewEnabled,
@@ -964,7 +966,7 @@ const Dock = memo(function Dock() {
       unlistenSettingsReset.then(f => f());
       unlistenIconCache.then(f => f());
     };
-  }, [isDragging]);
+  }, [isDragging, perMonitorApps]);
 
   const fetchIcon = async (path: string, name?: string, hwnd?: number, retryCount = 0) => {
     const isHost = isBrowserHost(path);

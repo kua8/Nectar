@@ -142,6 +142,8 @@
   "dock.reserveSpace.desc": "Zmaksymalizowane okna kończą się nad stałym dockiem. Wyłącz, aby sięgały za niego.",
   "dock.splitProfiles": "Osobne profile przeglądarki",
   "dock.splitProfiles.desc": "Każdy profil Chrome, Edge lub Brave dostaje własną ikonę w doku z odznaką profilu.",
+  "dock.perMonitorApps": "Tylko aplikacje z tego monitora",
+  "dock.perMonitorApps.desc": "Dok każdego monitora pokazuje uruchomione aplikacje, które mają na nim okno. Przypięte aplikacje zostają na każdym doku.",
   "dock.console": "Okna konsoli",
   "dock.console.desc": "Pokazuj okna Wiersza polecenia, skryptów wsadowych i PowerShell jako uruchomione aplikacje",
   "dock.search": "Ikona wyszukiwania",

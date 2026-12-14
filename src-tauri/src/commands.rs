@@ -818,8 +818,23 @@ fn launch_path(path: &str, args: Option<&str>) {
     }
 }
 
+fn monitor_of(hwnd: isize) -> isize {
+    use windows::Win32::Graphics::Gdi::{MonitorFromWindow, MONITOR_DEFAULTTONEAREST};
+    unsafe { MonitorFromWindow(HWND(hwnd as *mut _), MONITOR_DEFAULTTONEAREST).0 as isize }
+}
+
+// The monitor whose windows this dock lists, when each dock only shows its own.
+fn only_this_monitor(app: &AppHandle, window: &Window) -> Option<isize> {
+    let on = |key: &str, value: &str| crate::utils::get_setting_str(app, key).as_deref() == Some(value);
+    if !on("nectar-dock-per-monitor-apps", "true") || !on("nectar-dock-monitor-mode", "all") {
+        return None;
+    }
+    Some(monitor_of(window.hwnd().ok()?.0 as isize))
+}
+
 #[tauri::command]
-pub async fn get_active_windows(app: AppHandle) -> Vec<AppInfo> {
+pub async fn get_active_windows(app: AppHandle, window: Window) -> Vec<AppInfo> {
+    let only_monitor = only_this_monitor(&app, &window);
     let split_profiles = crate::utils::get_setting_str(&app, "nectar-dock-split-profiles").as_deref() == Some("true");
     tauri::async_runtime::spawn_blocking(move || {
         use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_MULTITHREADED};
@@ -829,6 +844,10 @@ pub async fn get_active_windows(app: AppHandle) -> Vec<AppInfo> {
         let mut apps: Vec<AppInfo> = Vec::new();
         unsafe {
             let _ = EnumWindows(Some(enum_windows_proc), LPARAM(&mut apps as *mut Vec<AppInfo> as isize));
+        }
+
+        if let Some(monitor) = only_monitor {
+            apps.retain(|app| app.hwnd.is_none_or(|h| monitor_of(h) == monitor));
         }
 
         if split_profiles {

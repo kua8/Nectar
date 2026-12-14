@@ -325,9 +325,14 @@ pub fn setup_window_change_hook(app_handle: AppHandle) {
         use windows::Win32::UI::Accessibility::SetWinEventHook;
         use windows::Win32::UI::WindowsAndMessaging::{
             WINEVENT_OUTOFCONTEXT, EVENT_OBJECT_CREATE, EVENT_OBJECT_DESTROY,
-            EVENT_OBJECT_SHOW, EVENT_OBJECT_HIDE,
+            EVENT_OBJECT_SHOW, EVENT_OBJECT_HIDE, EVENT_SYSTEM_MOVESIZEEND,
         };
 
+        // A window dragged to another monitor moves between docks.
+        let _move_hook = SetWinEventHook(
+            EVENT_SYSTEM_MOVESIZEEND, EVENT_SYSTEM_MOVESIZEEND,
+            None, Some(window_change_event_proc), 0, 0, WINEVENT_OUTOFCONTEXT,
+        );
         // Hook create and destroy events for top-level windows
         let _create_hook = SetWinEventHook(
             EVENT_OBJECT_CREATE, EVENT_OBJECT_CREATE,

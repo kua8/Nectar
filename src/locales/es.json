@@ -142,6 +142,8 @@
   "dock.reserveSpace.desc": "Las ventanas maximizadas terminan encima del dock fijo. Desactívalo para que pasen por detrás.",
   "dock.splitProfiles": "Separar perfiles del navegador",
   "dock.splitProfiles.desc": "Cada perfil de Chrome, Edge o Brave tiene su propio icono en el dock, con la insignia del perfil.",
+  "dock.perMonitorApps": "Solo las apps de este monitor",
+  "dock.perMonitorApps.desc": "El dock de cada monitor muestra las apps abiertas que tienen una ventana en él. Las apps ancladas siguen en todos los docks.",
   "dock.console": "Ventanas de consola",
   "dock.console.desc": "Muestra las ventanas de Símbolo del sistema, scripts por lotes y PowerShell como apps en ejecución",
   "dock.search": "Icono de búsqueda",
