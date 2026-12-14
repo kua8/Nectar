@@ -1,0 +1,186 @@
+/* Settings > Appearance > Winter theme. theme.ts adds `winter` (and `winter-snow`) to <html>. */
+
+:root.winter {
+    --surface-outline: rgba(186, 226, 255, 0.55);
+    --winter-drift: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='14' preserveAspectRatio='none'%3E%3Cpath d='M0 9C22 3 41 4 62 8s38 3 57-2 45-5 66 1 36 5 55 2v5H0z' fill='%23cfeaff' fill-opacity='.20'/%3E%3Cpath d='M0 12c28-5 52-3 78 0s51-6 84-3 48 6 78 3v2H0z' fill='%23ffffff' fill-opacity='.34'/%3E%3C/svg%3E");
+    --winter-flakes-near: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='120' fill='%23fff'%3E%3Ccircle cx='14' cy='18' r='1.7' opacity='.85'/%3E%3Ccircle cx='71' cy='7' r='1.1' opacity='.6'/%3E%3Ccircle cx='128' cy='34' r='1.9' opacity='.75'/%3E%3Ccircle cx='46' cy='62' r='1.3' opacity='.7'/%3E%3Ccircle cx='98' cy='83' r='1.6' opacity='.8'/%3E%3Ccircle cx='156' cy='99' r='1.2' opacity='.55'/%3E%3Ccircle cx='23' cy='104' r='1' opacity='.65'/%3E%3C/svg%3E");
+    --winter-flakes-far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='90' fill='%23cde9ff'%3E%3Ccircle cx='9' cy='40' r='.8' opacity='.6'/%3E%3Ccircle cx='38' cy='12' r='.6' opacity='.5'/%3E%3Ccircle cx='63' cy='55' r='.9' opacity='.45'/%3E%3Ccircle cx='91' cy='23' r='.7' opacity='.6'/%3E%3Ccircle cx='82' cy='78' r='.6' opacity='.5'/%3E%3Ccircle cx='29' cy='74' r='.7' opacity='.4'/%3E%3C/svg%3E");
+}
+
+:root.winter :is(.nectar, .dock) {
+    isolation: isolate;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    border-color: transparent !important;
+}
+
+:root.winter :is(.nectar, .dock)::before,
+:root.winter :is(.nectar, .dock)::after {
+    display: none !important;
+}
+
+:root.winter :is(.nectar, .dock) > .edge-outline {
+    display: block;
+    filter: drop-shadow(0 0 3px rgba(140, 205, 255, 0.55));
+}
+
+:root.winter :is(.nectar, .dock) > .surface-fill {
+    display: block;
+    overflow: hidden;
+    background-repeat: repeat-x, no-repeat, no-repeat, no-repeat;
+    background-position: left bottom, 0 0, 0 0, 0 0;
+}
+
+:root.winter .dock > .surface-fill {
+    background-color: var(--nectar-bg);
+    background-image:
+        var(--winter-drift),
+        radial-gradient(70% 120% at 18% -10%, rgba(120, 190, 255, 0.24), transparent 70%),
+        radial-gradient(60% 110% at 85% 0%, rgba(120, 235, 215, 0.14), transparent 70%),
+        linear-gradient(180deg, rgba(214, 240, 255, 0.1), transparent 40%);
+}
+
+:root.winter .nectar > .surface-fill {
+    background-color: var(--notch-bg, var(--nectar-bg));
+    background-image:
+        var(--winter-drift),
+        radial-gradient(70% 130% at 12% 110%, rgba(120, 190, 255, 0.22), transparent 70%),
+        radial-gradient(60% 120% at 90% 100%, rgba(120, 235, 215, 0.13), transparent 70%),
+        linear-gradient(0deg, rgba(214, 240, 255, 0.1), transparent 28px);
+}
+
+/* Each layer moves by exactly one tile, so the loop has no seam */
+:root.winter.winter-snow :is(.nectar, .dock) > .surface-fill::before,
+:root.winter.winter-snow :is(.nectar, .dock) > .surface-fill::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    will-change: transform;
+}
+
+:root.winter.winter-snow :is(.nectar, .dock) > .surface-fill::before {
+    inset: -90px -110px 0 0;
+    background-image: var(--winter-flakes-far);
+    animation: winter-fall-far 11s linear infinite;
+}
+
+:root.winter.winter-snow :is(.nectar, .dock) > .surface-fill::after {
+    inset: -120px 0 0 -170px;
+    background-image: var(--winter-flakes-near);
+    animation: winter-fall-near 8s linear infinite;
+}
+
+@keyframes winter-fall-far {
+    to { transform: translate3d(-110px, 90px, 0); }
+}
+
+@keyframes winter-fall-near {
+    to { transform: translate3d(170px, 120px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    :root.winter.winter-snow :is(.nectar, .dock) > .surface-fill::before,
+    :root.winter.winter-snow :is(.nectar, .dock) > .surface-fill::after {
+        animation: none;
+    }
+}
+
+/* Volume and brightness panels and the floating windows only take the palette and the icy edge */
+:root.winter :is(.volume-notch-wrapper, .brightness-notch-wrapper) {
+    --surface-outline: rgba(186, 226, 255, 0.55);
+}
+
+:root.winter .settings-container {
+    background:
+        radial-gradient(60% 45% at 0% 0%, rgba(120, 190, 255, 0.16), transparent 70%),
+        radial-gradient(55% 40% at 100% 100%, rgba(120, 235, 215, 0.1), transparent 70%),
+        rgba(10, 21, 40, 0.86);
+}
+
+/* ── The card in Settings ── */
+
+.winter-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 12px 14px;
+    padding: 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(154, 215, 255, 0.28);
+    background:
+        radial-gradient(80% 140% at 0% 0%, rgba(110, 180, 255, 0.2), transparent 70%),
+        radial-gradient(70% 130% at 100% 100%, rgba(110, 230, 210, 0.12), transparent 70%),
+        var(--nectar-group-bg, rgba(255, 255, 255, 0.04));
+    cursor: pointer;
+}
+
+.winter-preview {
+    position: relative;
+    flex: none;
+    width: 108px;
+    height: 68px;
+    overflow: hidden;
+    border-radius: 9px;
+    background: linear-gradient(180deg, #2b4d7c, #8fb9de);
+}
+
+.winter-preview::after {
+    content: "";
+    position: absolute;
+    inset: -90px 0 0 -170px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='90' fill='%23fff'%3E%3Ccircle cx='14' cy='18' r='1.5'/%3E%3Ccircle cx='71' cy='7' r='1'/%3E%3Ccircle cx='128' cy='34' r='1.6'/%3E%3Ccircle cx='46' cy='62' r='1.1'/%3E%3Ccircle cx='98' cy='79' r='1.4'/%3E%3Ccircle cx='156' cy='55' r='1'/%3E%3C/svg%3E");
+    animation: winter-preview-fall 7s linear infinite;
+}
+
+@keyframes winter-preview-fall {
+    to { transform: translate3d(170px, 90px, 0); }
+}
+
+.winter-preview-notch,
+.winter-preview-dock {
+    position: absolute;
+    left: 50%;
+    z-index: 1;
+    transform: translateX(-50%);
+    background: #0b1830;
+    box-shadow: 0 0 6px rgba(154, 215, 255, 0.7), inset 0 0 0 1px rgba(186, 226, 255, 0.5);
+}
+
+.winter-preview-notch {
+    top: -1px;
+    width: 46px;
+    height: 15px;
+    border-radius: 0 0 8px 8px;
+}
+
+.winter-preview-dock {
+    bottom: -1px;
+    width: 76px;
+    height: 19px;
+    border-radius: 8px 8px 0 0;
+    background: linear-gradient(0deg, rgba(255, 255, 255, 0.45) 2px, transparent 7px), #0b1830;
+}
+
+.winter-card-text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.winter-card-text strong {
+    font-size: 13px;
+}
+
+.winter-card-text span {
+    font-size: 11.5px;
+    color: var(--nectar-text-muted, rgba(255, 255, 255, 0.6));
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .winter-preview::after {
+        animation: none;
+    }
+}

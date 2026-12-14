@@ -1,6 +1,7 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { applyBackdrop, enableBackdrop, usesBackdrop } from "./backdrop";
+import "./winter.css";
 
 // Convert a hex color string to rgba with a specified alpha
 function hexToRgba(hex: string, alpha: number): string {
@@ -175,6 +176,24 @@ function applyMaterialPalette(root: HTMLElement, seed: string, light: boolean, o
   set("--nectar-accent", seed);
 }
 
+// The winter theme covers the chosen colours without changing them.
+function applyWinterPalette(root: HTMLElement, op: number, opExpanded: number, opPanel: number) {
+  const set = (name: string, value: string) => root.style.setProperty(name, value);
+  set("--nectar-bg", `rgba(11, 24, 46, ${op})`);
+  set("--nectar-bg-expanded", `rgba(13, 29, 54, ${opExpanded})`);
+  set("--nectar-bg-panel", `rgba(13, 29, 54, ${opPanel})`);
+  set("--nectar-text", "#f2f8ff");
+  set("--nectar-text-muted", "rgba(214, 232, 255, 0.7)");
+  set("--nectar-border", "rgba(170, 214, 255, 0.22)");
+  set("--nectar-group-bg", "rgba(170, 214, 255, 0.08)");
+  set("--nectar-accent", "#9ad7ff");
+  set("--nectar-highlight", "#9ad7ff");
+  set("--nectar-on-highlight", "#06223a");
+  set("--nectar-scrollbar-thumb", "rgba(170, 214, 255, 0.2)");
+  root.classList.add("dark-mode", "theme-custom");
+  root.classList.remove("light-mode", "theme-light", "theme-dark", "theme-adaptive");
+}
+
 let accentGeneration = 0;
 
 // Highlights (active pills, toggles, sliders, today) are monochrome unless an accent is chosen.
@@ -223,7 +242,10 @@ export async function applyTheme(
 
   // Legacy Mode keeps the classic look: no glass or Material You, and monochrome highlights.
   const legacy = localStorage.getItem("nectar-legacy-mode") === "true";
-  const style = legacy ? "solid" : localStorage.getItem("nectar-theme-style") || "solid";
+  const winter = !legacy && localStorage.getItem("nectar-theme-winter") === "true";
+  const style = legacy || winter ? "solid" : localStorage.getItem("nectar-theme-style") || "solid";
+  root.classList.toggle("winter", winter);
+  root.classList.toggle("winter-snow", winter && localStorage.getItem("nectar-winter-snow") !== "false");
   root.classList.remove(...THEME_STYLES.map((s) => `style-${s}`));
   root.classList.add(`style-${(THEME_STYLES as readonly string[]).includes(style) ? style : "solid"}`);
 
@@ -249,6 +271,14 @@ export async function applyTheme(
   let surface = '#000000';
   root.style.setProperty('--nectar-opacity', String(op));
   root.style.setProperty('--nectar-opacity-expanded', String(opExpanded));
+
+  if (winter) {
+    // Stops an accent lookup still running for the previous theme from painting over this one.
+    accentGeneration++;
+    applyWinterPalette(root, op, opExpanded, opPanel);
+    await applyBackdrop(root, style);
+    return;
+  }
 
   if (mode === 'light') {
     surface = '#f5f5f7';
@@ -375,7 +405,7 @@ export function initTheme(options: { backdrop?: boolean } = {}) {
     const brightnessVal = settings['nectar-theme-brightness'] ? parseFloat(String(settings['nectar-theme-brightness'])) : syncBrightness;
 
     let styleOrAccentChanged = false;
-    for (const key of ['nectar-theme-accent', 'nectar-theme-accent-color', 'nectar-theme-style', 'nectar-glass-wallpaper', 'nectar-legacy-mode']) {
+    for (const key of ['nectar-theme-winter', 'nectar-winter-snow', 'nectar-theme-accent', 'nectar-theme-accent-color', 'nectar-theme-style', 'nectar-glass-wallpaper', 'nectar-legacy-mode']) {
       const val = settings[key];
       if (val !== undefined && val !== null && String(val) !== localStorage.getItem(key)) {
         localStorage.setItem(key, String(val));
@@ -419,6 +449,8 @@ export function initTheme(options: { backdrop?: boolean } = {}) {
     'nectar-theme-accent',
     'nectar-theme-accent-color',
     'nectar-theme-style',
+    'nectar-theme-winter',
+    'nectar-winter-snow',
     'nectar-glass-wallpaper',
     'nectar-legacy-mode',
     'nectar-scale',

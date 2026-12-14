@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { isLinux } from "../platform";
 import { Palette, Droplet, Contrast, Droplets, Sun, Square, Maximize2, Layers, SwatchBook, Highlighter } from "lucide-react";
 import { SettingRow } from "./SettingRow";
@@ -6,6 +7,8 @@ import { Dropdown } from "./Dropdown";
 import { useT } from "../i18n";
 import { WindowsAccentSync } from "./WindowsAccentSync";
 import { GlassWallpaper } from "./GlassWallpaper";
+import { WinterTheme } from "./WinterTheme";
+import { saveWinterSetting } from "./winterSetting";
 import { THEME_PRESETS, hexToHsl, hslToHex, type ThemePreset } from "../theme";
 
 const STYLES = ["solid", "frosted", "liquid", "material"];
@@ -64,7 +67,13 @@ export function AppearanceTab({
   legacyMode,
 }: AppearanceTabProps) {
   const t = useT();
-  const isMaterial = !legacyMode && themeStyle === "material";
+  const [winterOn, setWinterOn] = useState(() => localStorage.getItem("nectar-theme-winter") === "true");
+  const winter = !legacyMode && winterOn;
+  const toggleWinter = () => {
+    setWinterOn(!winterOn);
+    saveWinterSetting("nectar-theme-winter", !winterOn);
+  };
+  const isMaterial = !legacyMode && !winter && themeStyle === "material";
   const showCustomColor = themeMode === "custom";
   // Material You builds the whole palette from the accent, so these don't apply there.
   const showAdvancedSliders = !isMaterial && (themeMode === "custom" || themeMode === "adaptive");
@@ -77,7 +86,9 @@ export function AppearanceTab({
   return (
     <>
       <SettingSection id="appearance-theme" title={t("appearance.theme.group")} defaultOpen>
-        {!legacyMode && (
+        {!legacyMode && <WinterTheme on={winterOn} onToggle={toggleWinter} />}
+
+        {!legacyMode && !winter && (
           <>
             <SettingRow icon={Layers} label={t("appearance.style")} desc={t("appearance.style.desc")} divider={false} />
             <div className="style-tiles" role="radiogroup" aria-label={t("appearance.style")}>
@@ -112,6 +123,8 @@ export function AppearanceTab({
           </>
         )}
 
+        {!winter && (
+        <>
         <SettingRow icon={Palette} label={t("appearance.mode")} desc={t("appearance.mode.desc")}>
           <Dropdown
             value={themeMode}
@@ -195,12 +208,14 @@ export function AppearanceTab({
             </div>
           </SettingRow>
         )}
+        </>
+        )}
 
         <SettingRow
           icon={Contrast}
           label={t("appearance.opacity")}
           desc={t("appearance.opacity.desc", { percent: Math.round(themeOpacity * 100) })}
-          divider={showAdvancedSliders}
+          divider={showAdvancedSliders && !winter}
         >
           <input
             type="range"
@@ -213,7 +228,7 @@ export function AppearanceTab({
           />
         </SettingRow>
 
-        {showAdvancedSliders && (
+        {showAdvancedSliders && !winter && (
           <>
             <SettingRow
               icon={Droplets}
