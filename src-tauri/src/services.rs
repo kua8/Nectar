@@ -3660,6 +3660,12 @@ pub unsafe extern "system" fn enum_windows_proc(hwnd: HWND, lparam: LPARAM) -> B
                     };
                     let is_browser_pwa = is_browser_host
                         && window_aumid.as_deref().map_or(false, crate::commands::is_browser_pwa_aumid);
+                    // A web app's window keeps its id, so its own pin claims it instead of the browser's.
+                    let web_app_args = window_aumid
+                        .as_deref()
+                        .filter(|_| is_browser_pwa)
+                        .and_then(crate::commands::browser_web_app_id_from_aumid)
+                        .map(|id| format!("--app-id={id}"));
 
                     let final_name = if name.eq_ignore_ascii_case("conhost") && !title.is_empty() {
                         title.clone()
@@ -3718,7 +3724,7 @@ pub unsafe extern "system" fn enum_windows_proc(hwnd: HWND, lparam: LPARAM) -> B
                             hwnd: Some(hwnd.0 as isize),
                             executable: exe_name,
                             all_hwnds: None,
-                            args: None,
+                            args: web_app_args,
                         });
                     }
                 }

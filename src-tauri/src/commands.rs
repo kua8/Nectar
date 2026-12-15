@@ -871,7 +871,9 @@ pub async fn get_active_windows(app: AppHandle, window: Window) -> Vec<AppInfo> 
             
             // For host processes (Edge, Chrome, Brave, ApplicationFrameHost), use path + name 
             // so that different PWAs/UWP apps are separate dock items.
-            let key = if path.contains("msedge.exe") || path.contains("chrome.exe") || path.contains("brave.exe") || path.contains("applicationframehost.exe") {
+            let key = if let Some(id) = app.args.as_deref().and_then(web_app_id) {
+                format!("{}:app-id:{}", path, id)
+            } else if path.contains("msedge.exe") || path.contains("chrome.exe") || path.contains("brave.exe") || path.contains("applicationframehost.exe") {
                 format!("{}:{}", path, name)
             } else if let Some(ref exe) = app.executable {
                 format!("{}:{}", path, exe.to_lowercase())
@@ -1168,6 +1170,11 @@ fn get_custom_icons_dir(app: &AppHandle) -> Result<std::path::PathBuf, String> {
 
 fn sanitize_filename(key: &str) -> String {
     key.replace(|c: char| c == ':' || c == '\\' || c == '/' || c == '*' || c == '?' || c == '"' || c == '<' || c == '>' || c == '|', "_")
+}
+
+/// The installed web app a browser window or shortcut belongs to.
+pub(crate) fn web_app_id(args: &str) -> Option<String> {
+    extract_arg(args, "--app-id=").map(|id| id.to_lowercase())
 }
 
 /// Reads a --flag=value argument from a command line, handles quotes.
@@ -4093,6 +4100,12 @@ mod pwa_icon_tests {
         assert_eq!(browser_web_app_id_from_aumid("Chrome._crx_edhbnieanoeijlkpgkminebadpibapgm").as_deref(), Some("edhbnieanoeijlkpgkminebadpibapgm"));
         assert_eq!(browser_web_app_id_from_aumid("4DF9E0F8.Netflix_mcm4njqhnhss8!Netflix.App"), None);
         assert_eq!(browser_web_app_id_from_aumid("MSEdge"), None);
+    }
+
+    #[test]
+    fn web_app_ids_from_args() {
+        assert_eq!(web_app_id("--profile-directory=Default --app-id=AGIMNKIJCAAHNGCDMFEANGAKNMLDOOML").as_deref(), Some("agimnkijcaahngcdmfeangaknmldooml"));
+        assert_eq!(web_app_id("--profile-directory=\"Profile 1\""), None);
     }
 
     #[test]

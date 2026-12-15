@@ -51,6 +51,11 @@ export function profileDirectory(args?: string): string | undefined {
   return m ? (m[1] ?? m[2]) : undefined;
 }
 
+// Installed web app (PWA) id from a shortcut's or window's arguments.
+export function webAppId(args?: string): string | undefined {
+  return args?.match(/--app-id=([a-p]{32})\b/i)?.[1].toLowerCase();
+}
+
 // AUMID -> package family, e.g. "microsoft.windowsterminal_8wekyb3d8bbwe"
 export function packageFamilyFromAumid(path: string): string | undefined {
   const m = path.match(/^(?:shell:appsfolder\\)?([a-z0-9.-]+_[a-z0-9]{13})!/i);
@@ -1224,6 +1229,14 @@ const Dock = memo(function Dock() {
     const matchedRunningKeys = new Set<string>();
 
     const findRunningApp = (p: AppInfo) => {
+      // A web app pin takes only its own app's windows, whatever their titles say.
+      const pinWebApp = webAppId(p.args);
+      if (pinWebApp) {
+        const found = activeApps.find(a => webAppId(a.args) === pinWebApp);
+        if (found) matchedRunningKeys.add(appIdentity(found.path, found.executable, found.name));
+        return found;
+      }
+
       // 1. Try exact match by identity
       const id = appIdentity(p.path, p.executable, p.name);
       let running = runningMap.get(id);
@@ -1242,7 +1255,7 @@ const Dock = memo(function Dock() {
 
       // Windows carry a profile only while profiles are split; then a pin takes its own profile's windows.
       const pinProfile = profileDirectory(p.args) ?? 'Default';
-      const sameProfile = (a: AppInfo) => !isBrowserHost(a.path) || (profileDirectory(a.args) ?? pinProfile) === pinProfile;
+      const sameProfile = (a: AppInfo) => !isBrowserHost(a.path) || (!webAppId(a.args) && (profileDirectory(a.args) ?? pinProfile) === pinProfile);
 
       // 3. Try fallback match by executable name if defined. File Explorer pinned from Start is stored by
       const pinExe = p.executable
