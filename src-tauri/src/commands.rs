@@ -871,7 +871,9 @@ pub async fn get_active_windows(app: AppHandle, window: Window) -> Vec<AppInfo> 
             
             // For host processes (Edge, Chrome, Brave, ApplicationFrameHost), use path + name 
             // so that different PWAs/UWP apps are separate dock items.
-            let key = if path.contains("msedge.exe") || path.contains("chrome.exe") || path.contains("brave.exe") || path.contains("applicationframehost.exe") {
+            let key = if let Some(id) = app.args.as_deref().filter(|a| a.starts_with("--app-id=")) {
+                format!("{}:{}", path, id)
+            } else if path.contains("msedge.exe") || path.contains("chrome.exe") || path.contains("brave.exe") || path.contains("applicationframehost.exe") {
                 format!("{}:{}", path, name)
             } else if let Some(ref exe) = app.executable {
                 format!("{}:{}", path, exe.to_lowercase())
