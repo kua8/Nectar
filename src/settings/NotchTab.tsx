@@ -238,7 +238,7 @@ export function NotchTab({
 }: NotchTabProps) {
   const t = useT();
   const caldav = useCaldav();
-  const sources = (caldav.account ? 1 : 0) + caldav.links.length;
+  const sources = caldav.accounts.length + caldav.links.length;
   const perMonitor = usePerMonitor(notchMode, notchModeByMonitor, replaceNotchModes, monitors);
   const multiMonitor = notchMonitorMode === "all" && monitors.length > 1;
   const showPerMonitor = multiMonitor && perMonitor.enabled;

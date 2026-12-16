@@ -69,10 +69,6 @@ export function CalendarSyncPage({ onBack }: { onBack: () => void }) {
   useEffect(() => {
     invoke<Record<string, string>>("load_settings")
       .then((s) => {
-        const savedUrl = s["nectar-caldav-url"] ?? "";
-        setUrl(savedUrl);
-        if (savedUrl.includes("icloud.com")) setProvider("icloud");
-        setUsername(s["nectar-caldav-username"] ?? "");
         setIntervalValue(s["nectar-caldav-interval"] ?? "15");
       })
       .catch(() => {});
@@ -117,7 +113,7 @@ export function CalendarSyncPage({ onBack }: { onBack: () => void }) {
     else if (url === ICLOUD_URL) setUrl("");
   };
 
-  const sources = (state.account ? 1 : 0) + state.links.length;
+  const sources = state.accounts.length + state.links.length;
   const status = sources
     ? t("calsync.status", {
         sources: t(sources === 1 ? "calsync.sourceOne" : "calsync.sourceMany", { count: sources }),
@@ -257,29 +253,32 @@ export function CalendarSyncPage({ onBack }: { onBack: () => void }) {
 
       <div className="setting-group-label setting-group-label--spaced">{t("calsync.account.group")}</div>
       <div className="setting-group">
-        <SettingRow
-          icon={CloudCog}
-          label={t("calsync.account")}
-          desc={
-            state.account
-              ? t("calsync.account.desc", {
-                  calendars: t(state.account.calendars === 1 ? "calsync.calendarOne" : "calsync.calendarMany", { count: state.account.calendars }),
-                  events: state.account.events,
-                  ago: timeAgo(state.account.syncedAt, t),
-                })
-              : t("calsync.account.empty")
-          }
-          divider={!state.account}
-        >
-          {state.account && (
-            <button className="caldav-btn danger" disabled={busy !== null} onClick={() => run("disconnect", "caldav_disconnect")}>
-              <Unplug size={11} /> {t("calsync.disconnect")}
-            </button>
-          )}
-        </SettingRow>
-        {state.account?.error && <div className="caldav-error">{state.account.error}</div>}
+        {state.accounts.length === 0 && (
+          <SettingRow icon={CloudCog} label={t("calsync.account")} desc={t("calsync.account.empty")} />
+        )}
+        {state.accounts.map((account) => (
+          <div key={account.id}>
+            <SettingRow
+              icon={CloudCog}
+              label={account.host}
+              desc={t("calsync.account.desc", {
+                calendars: t(account.calendars === 1 ? "calsync.calendarOne" : "calsync.calendarMany", { count: account.calendars }),
+                events: account.events,
+                ago: timeAgo(account.syncedAt, t),
+              })}
+            >
+              <button
+                className="caldav-btn danger"
+                disabled={busy !== null}
+                onClick={() => run(`rm-${account.id}`, "caldav_disconnect", { id: account.id })}
+              >
+                <Unplug size={11} /> {t("calsync.disconnect")}
+              </button>
+            </SettingRow>
+            {account.error && <div className="caldav-error">{account.error}</div>}
+          </div>
+        ))}
 
-        {!state.account && (
           <div className="caldav-form">
             <div className="unit-toggle-minimal wide caldav-providers">
               {ACCOUNT_PROVIDERS.map((key) => (
@@ -319,13 +318,18 @@ export function CalendarSyncPage({ onBack }: { onBack: () => void }) {
               <button
                 className="caldav-btn primary"
                 disabled={busy !== null || !url.trim() || !username.trim() || !password}
-                onClick={() => run("connect", "caldav_connect", { url, username, password }, () => setPassword(""))}
+                onClick={() =>
+                  run("connect", "caldav_connect", { url, username, password }, () => {
+                    setUrl(provider === "icloud" ? ICLOUD_URL : "");
+                    setUsername("");
+                    setPassword("");
+                  })
+                }
               >
                 <Link2 size={11} /> {busy === "connect" ? t("calsync.connecting") : t("calsync.connect")}
               </button>
             </div>
           </div>
-        )}
       </div>
     </>
   );

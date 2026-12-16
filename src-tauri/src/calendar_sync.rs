@@ -56,6 +56,8 @@ struct Store {
 #[derive(Clone, Serialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AccountView {
+    pub id: String,
+    pub host: String,
     pub calendars: usize,
     pub events: usize,
     pub synced_at: Option<i64>,
@@ -78,7 +80,7 @@ pub struct LinkView {
 pub struct CalendarState {
     pub connected: bool,
     pub synced_at: Option<i64>,
-    pub account: Option<AccountView>,
+    pub accounts: Vec<AccountView>,
     pub links: Vec<LinkView>,
     pub calendars: Vec<CalInfo>,
     pub events: Vec<CalEvent>,
@@ -126,18 +128,23 @@ fn state_from(app: &AppHandle, store: &Store) -> CalendarState {
     let mut latest: Option<i64> = None;
     let mut note = |synced: Option<i64>| latest = latest.max(synced);
 
-    let account = crate::caldav::is_connected(app).then(|| {
-        let data = store.sources.get(ACCOUNT_KEY).cloned().unwrap_or_default();
-        events.extend(data.events.iter().cloned());
-        calendars.extend(data.calendars.iter().cloned());
-        note(data.synced_at);
-        AccountView {
-            calendars: data.calendars.len(),
-            events: data.events.len(),
-            synced_at: data.synced_at,
-            error: data.error,
-        }
-    });
+    let accounts = crate::caldav::list_accounts(app)
+        .into_iter()
+        .map(|account| {
+            let data = store.sources.get(&account.id).cloned().unwrap_or_default();
+            events.extend(data.events.iter().cloned());
+            calendars.extend(data.calendars.iter().cloned());
+            note(data.synced_at);
+            AccountView {
+                host: account.host(),
+                id: account.id,
+                calendars: data.calendars.len(),
+                events: data.events.len(),
+                synced_at: data.synced_at,
+                error: data.error,
+            }
+        })
+        .collect::<Vec<_>>();
 
     let links = crate::ics::list_links(app)
         .into_iter()
@@ -166,9 +173,9 @@ fn state_from(app: &AppHandle, store: &Store) -> CalendarState {
 
     events.sort_by_key(|e| e.start);
     CalendarState {
-        connected: account.is_some() || !links.is_empty() || has_local,
+        connected: !accounts.is_empty() || !links.is_empty() || has_local,
         synced_at: latest,
-        account,
+        accounts,
         links,
         calendars,
         events,
@@ -212,9 +219,9 @@ fn record(store: &mut Store, key: String, result: Result<(Vec<CalInfo>, Vec<CalE
 }
 
 async fn sync(app: &AppHandle, background: bool) -> Result<CalendarState, String> {
-    let creds = crate::caldav::stored_credentials(app);
+    let accounts = crate::caldav::list_accounts(app);
     let links = crate::ics::list_links(app);
-    if creds.is_none() && links.is_empty() {
+    if accounts.is_empty() && links.is_empty() {
         return Err("Connect a calendar account or add a calendar link first.".to_string());
     }
     if SYNCING.swap(true, Ordering::SeqCst) {
@@ -224,15 +231,16 @@ async fn sync(app: &AppHandle, background: bool) -> Result<CalendarState, String
 
     let mut store = read_store(app);
 
-    if let Some(creds) = creds {
+    for account in &accounts {
+        let Some(creds) = crate::caldav::stored_credentials(account) else { continue };
         let auth_failed = store
             .sources
-            .get(ACCOUNT_KEY)
+            .get(&account.id)
             .and_then(|s| s.error.as_deref())
             == Some(crate::caldav::AUTH_ERROR);
         if !(background && auth_failed) {
             let result = crate::caldav::fetch_all(&creds).await;
-            record(&mut store, ACCOUNT_KEY.to_string(), result);
+            record(&mut store, account.id.clone(), result);
         }
     }
 
@@ -241,10 +249,12 @@ async fn sync(app: &AppHandle, background: bool) -> Result<CalendarState, String
         record(&mut store, link_key(&link.id), result);
     }
 
-    let wanted: Vec<String> = links.iter().map(|l| link_key(&l.id)).collect();
-    store
-        .sources
-        .retain(|key, _| key == ACCOUNT_KEY || wanted.contains(key));
+    let wanted: Vec<String> = crate::caldav::list_accounts(app)
+        .into_iter()
+        .map(|a| a.id)
+        .chain(links.iter().map(|l| link_key(&l.id)))
+        .collect();
+    store.sources.retain(|key, _| wanted.contains(key));
 
     SYNCING.store(false, Ordering::SeqCst);
     write_store(app, &store);
@@ -265,7 +275,7 @@ pub fn start_background_sync(app: AppHandle) {
         if crate::state::RELAUNCHED.load(Ordering::Relaxed) {
             tokio::time::sleep(Duration::from_secs(5)).await;
             for _ in 0..6 {
-                let has_source = crate::caldav::is_connected(&app) || !crate::ics::list_links(&app).is_empty();
+                let has_source = !crate::caldav::list_accounts(&app).is_empty() || !crate::ics::list_links(&app).is_empty();
                 if !has_source {
                     break;
                 }
@@ -278,7 +288,7 @@ pub fn start_background_sync(app: AppHandle) {
         }
         tokio::time::sleep(Duration::from_secs(20)).await;
         loop {
-            let has_source = crate::caldav::is_connected(&app) || !crate::ics::list_links(&app).is_empty();
+            let has_source = !crate::caldav::list_accounts(&app).is_empty() || !crate::ics::list_links(&app).is_empty();
             if has_source {
                 let store = read_store(&app);
                 let last = store

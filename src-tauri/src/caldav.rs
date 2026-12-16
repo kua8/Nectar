@@ -1,8 +1,10 @@
+use std::path::PathBuf;
 use std::time::Duration;
 
 use chrono::{Duration as Days, Local, NaiveDate, NaiveDateTime, TimeZone, Utc};
 use reqwest::Url;
-use tauri::AppHandle;
+use serde::{Deserialize, Serialize};
+use tauri::{AppHandle, Manager};
 
 use crate::calendar_sync::{
     self, CalEvent, CalInfo, SourceData, ACCOUNT_KEY, LOOKAHEAD_DAYS, LOOKBACK_DAYS,
@@ -22,25 +24,60 @@ fn entry(username: &str) -> Result<keyring::Entry, String> {
     keyring::Entry::new(KEYRING_SERVICE, username).map_err(|e| e.to_string())
 }
 
-fn load_password(username: &str) -> Option<String> {
-    entry(username).ok()?.get_password().ok()
+const ACCOUNTS_FILE: &str = "calendar_accounts.json";
+const MAX_ACCOUNTS: usize = 6;
+
+#[derive(Clone, Serialize, Deserialize)]
+pub struct Account {
+    pub id: String,
+    pub url: String,
+    pub username: String,
 }
 
-fn configured(app: &AppHandle) -> Option<(String, String)> {
-    let enabled = crate::utils::get_setting_str(app, "nectar-caldav-enabled").as_deref() == Some("true");
-    let url = crate::utils::get_setting_str(app, "nectar-caldav-url").filter(|s| !s.is_empty())?;
-    let username = crate::utils::get_setting_str(app, "nectar-caldav-username").filter(|s| !s.is_empty())?;
-    enabled.then_some((url, username))
+impl Account {
+    /// The single account of older versions filed its password under the username.
+    fn key_name(&self) -> &str {
+        if self.id == ACCOUNT_KEY { &self.username } else { &self.id }
+    }
+
+    pub fn host(&self) -> String {
+        normalized(&self.url)
+            .ok()
+            .and_then(|u| u.host_str().map(str::to_string))
+            .unwrap_or_else(|| self.url.clone())
+    }
 }
 
-pub fn stored_credentials(app: &AppHandle) -> Option<Creds> {
-    let (url, username) = configured(app)?;
-    let password = load_password(&username)?;
-    Some(Creds { url, username, password })
+fn accounts_path(app: &AppHandle) -> Option<PathBuf> {
+    app.path().app_config_dir().ok().map(|p| p.join(ACCOUNTS_FILE))
 }
 
-pub fn is_connected(app: &AppHandle) -> bool {
-    configured(app).map(|(_, user)| load_password(&user).is_some()).unwrap_or(false)
+pub fn list_accounts(app: &AppHandle) -> Vec<Account> {
+    if let Some(saved) = accounts_path(app).and_then(|p| std::fs::read_to_string(p).ok()) {
+        return serde_json::from_str(&saved).unwrap_or_default();
+    }
+    let setting = |key: &str| crate::utils::get_setting_str(app, key).filter(|s| !s.is_empty());
+    if setting("nectar-caldav-enabled").as_deref() != Some("true") {
+        return Vec::new();
+    }
+    match (setting("nectar-caldav-url"), setting("nectar-caldav-username")) {
+        (Some(url), Some(username)) => vec![Account { id: ACCOUNT_KEY.to_string(), url, username }],
+        _ => Vec::new(),
+    }
+}
+
+fn save_accounts(app: &AppHandle, accounts: &[Account]) -> Result<(), String> {
+    let path = accounts_path(app).ok_or("Couldn't find the settings folder.")?;
+    if let Some(parent) = path.parent() {
+        std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+    }
+    let json = serde_json::to_string_pretty(accounts).map_err(|e| e.to_string())?;
+    std::fs::write(path, json).map_err(|e| e.to_string())
+}
+
+pub fn stored_credentials(account: &Account) -> Option<Creds> {
+    let password = entry(account.key_name()).ok()?.get_password().ok()?;
+    Some(Creds { url: account.url.clone(), username: account.username.clone(), password })
 }
 
 pub fn error_chain(e: &dyn std::error::Error) -> String {
@@ -56,12 +93,16 @@ pub fn error_chain(e: &dyn std::error::Error) -> String {
 /// A bare server address doesn't say where calendars live: Nextcloud and OpenCloud differ.
 const DAV_PATHS: [&str; 3] = ["/remote.php/dav/", "/caldav/", "/"];
 
-fn candidate_bases(raw: &str) -> Result<Vec<Url>, String> {
+fn normalized(raw: &str) -> Result<Url, String> {
     let mut s = raw.trim().to_string();
     if !s.contains("://") {
         s = format!("https://{}", s);
     }
-    let mut url = Url::parse(&s).map_err(|_| "That server address isn't valid.".to_string())?;
+    Url::parse(&s).map_err(|_| "That server address isn't valid.".to_string())
+}
+
+fn candidate_bases(raw: &str) -> Result<Vec<Url>, String> {
+    let url = normalized(raw)?;
     if !url.path().is_empty() && url.path() != "/" {
         return Ok(vec![url]);
     }
@@ -423,28 +464,31 @@ pub async fn caldav_connect(
     })
     .await?;
 
-    if let Some(previous) = crate::utils::get_setting_str(&app, "nectar-caldav-username") {
-        if previous != username {
-            if let Ok(old) = entry(&previous) {
-                let _ = old.delete_credential();
+    // Signing in to the same account again only replaces its password.
+    let mut accounts = list_accounts(&app);
+    let wanted = normalized(&url)?;
+    let known = accounts
+        .iter()
+        .position(|a| a.username == username && normalized(&a.url).ok().as_ref() == Some(&wanted));
+    let account = match known {
+        Some(i) => accounts[i].clone(),
+        None => {
+            if accounts.len() >= MAX_ACCOUNTS {
+                return Err(format!("You can add up to {} calendar accounts.", MAX_ACCOUNTS));
             }
+            let account = Account { id: format!("caldav:{:x}", calendar_sync::now_ms()), url, username };
+            accounts.push(account.clone());
+            account
         }
-    }
-    entry(&username)?
+    };
+    entry(account.key_name())?
         .set_password(&password)
         .map_err(|e| format!("Couldn't save the password to Windows Credential Manager: {}", e))?;
-
-    for (key, value) in [
-        ("nectar-caldav-url", url),
-        ("nectar-caldav-username", username),
-        ("nectar-caldav-enabled", "true".to_string()),
-    ] {
-        crate::commands::save_setting(app.clone(), key.to_string(), serde_json::Value::String(value))?;
-    }
+    save_accounts(&app, &accounts)?;
 
     calendar_sync::put_source(
         &app,
-        ACCOUNT_KEY,
+        &account.id,
         SourceData {
             synced_at: Some(calendar_sync::now_ms()),
             error: None,
@@ -456,18 +500,19 @@ pub async fn caldav_connect(
 }
 
 #[tauri::command]
-pub fn caldav_disconnect(app: AppHandle) -> Result<calendar_sync::CalendarState, String> {
-    if let Some(username) = crate::utils::get_setting_str(&app, "nectar-caldav-username") {
-        if let Ok(e) = entry(&username) {
-            let _ = e.delete_credential();
+pub fn caldav_disconnect(app: AppHandle, id: String) -> Result<calendar_sync::CalendarState, String> {
+    let mut accounts = list_accounts(&app);
+    if let Some(i) = accounts.iter().position(|a| a.id == id) {
+        let account = accounts.remove(i);
+        let name = account.key_name();
+        if !accounts.iter().any(|a| a.key_name() == name) {
+            if let Ok(e) = entry(name) {
+                let _ = e.delete_credential();
+            }
         }
+        save_accounts(&app, &accounts)?;
     }
-    calendar_sync::drop_source(&app, ACCOUNT_KEY);
-    crate::commands::save_setting(
-        app.clone(),
-        "nectar-caldav-enabled".to_string(),
-        serde_json::Value::String("false".to_string()),
-    )?;
+    calendar_sync::drop_source(&app, &id);
     Ok(calendar_sync::emit_state(&app))
 }
 

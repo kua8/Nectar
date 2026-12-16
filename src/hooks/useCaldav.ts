@@ -14,6 +14,8 @@ export interface CalEvent {
 }
 
 export interface AccountView {
+  id: string;
+  host: string;
   calendars: number;
   events: number;
   syncedAt: number | null;
@@ -32,13 +34,13 @@ export interface LinkView {
 export interface CaldavState {
   connected: boolean;
   syncedAt: number | null;
-  account: AccountView | null;
+  accounts: AccountView[];
   links: LinkView[];
   calendars: { name: string; color: string | null }[];
   events: CalEvent[];
 }
 
-const EMPTY: CaldavState = { connected: false, syncedAt: null, account: null, links: [], calendars: [], events: [] };
+const EMPTY: CaldavState = { connected: false, syncedAt: null, accounts: [], links: [], calendars: [], events: [] };
 
 export function useCaldav(): CaldavState {
   const [state, setState] = useState<CaldavState>(EMPTY);

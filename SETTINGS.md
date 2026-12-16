@@ -144,9 +144,9 @@ Read-only sync of your calendars into the notch calendar. Open Settings › Notc
 
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
-| `nectar-caldav-enabled` | `"true"` / `"false"` | `"false"` | Whether calendar sync is active. Set to `"true"` when you connect and `"false"` when you disconnect. |
-| `nectar-caldav-url` | string | `""` | Server address, for example `cloud.example.com`. A bare host is expanded to `/remote.php/dav/`; you can also give a full CalDAV URL. iCloud uses `https://caldav.icloud.com` (filled in for you) with an app-specific password. |
-| `nectar-caldav-username` | string | `""` | Account username. |
+| `nectar-caldav-enabled` | `"true"` / `"false"` | `"false"` | Whether calendar sync is active. Set to `"true"` when you connect and `"false"` when you disconnect. Read only to carry over an account from 1.13.0 or older; accounts are now kept in `calendar_accounts.json`, up to 6. |
+| `nectar-caldav-url` | string | `""` | Server address, for example `cloud.example.com`. A bare host is expanded to `/remote.php/dav/`; you can also give a full CalDAV URL. iCloud uses `https://caldav.icloud.com` (filled in for you) with an app-specific password. Read only to carry over an account from 1.13.0 or older; accounts are now kept in `calendar_accounts.json`, up to 6. |
+| `nectar-caldav-username` | string | `""` | Account username. Read only to carry over an account from 1.13.0 or older; accounts are now kept in `calendar_accounts.json`, up to 6. |
 | `nectar-caldav-interval` | number string | `"15"` | Minutes between background syncs. Minimum `5`. |
 
 `nectar-caldav-interval` applies to every source, links included. After Nectar restarts or crashes it syncs right away instead of waiting out the interval, and retries a few times if the network isn't back yet.
