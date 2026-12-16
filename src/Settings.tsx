@@ -39,7 +39,7 @@ const TABS: { id: SettingsTab; labelKey: string; icon: typeof Settings }[] = [
 
 function SettingsApp() {
   const t = useT();
-  const [activeTab, setActiveTab] = useState<SettingsTab>("general");
+  const [activeTab, setActiveTab] = useState<SettingsTab>(() => (localStorage.getItem("settings-goto") === "calendar-sync" ? "calendar-sync" : "general"));
   const [query, setQuery] = useState("");
   const [pending, setPending] = useState<string | null>(null);
   const settings = useSettings();
@@ -80,7 +80,9 @@ function SettingsApp() {
   }, []);
 
   useEffect(() => {
+    localStorage.removeItem("settings-goto");
     const unlisten = listen<string>("settings-navigate", (e) => {
+      localStorage.removeItem("settings-goto");
       if (e.payload === "calendar-sync") setActiveTab("calendar-sync");
     });
     return () => {

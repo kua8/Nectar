@@ -133,6 +133,8 @@ function CalendarWindow() {
   };
 
   const manageSources = async () => {
+    // A Settings window that is only now being created misses the event.
+    localStorage.setItem("settings-goto", "calendar-sync");
     await invoke("open_settings_window");
     await emit("settings-navigate", "calendar-sync");
   };
