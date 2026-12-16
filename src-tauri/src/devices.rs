@@ -38,6 +38,7 @@ fn start(app: tauri::AppHandle) -> windows::core::Result<()> {
                 map.insert(id, name.clone());
             }
             if added_ready.load(Ordering::Relaxed) {
+                crate::diagnostics::log(&format!("device connected: {name}"));
                 let _ = added_app.emit("device-changed", DeviceChange { name, connected: true });
             }
         }
@@ -47,11 +48,14 @@ fn start(app: tauri::AppHandle) -> windows::core::Result<()> {
         if let Some(update) = update.as_ref() {
             let id = update.Id()?.to_string();
             if let Some(name) = names.lock().ok().and_then(|mut map| map.remove(&id)) {
+                crate::diagnostics::log(&format!("device disconnected: {name}"));
                 let _ = app.emit("device-changed", DeviceChange { name, connected: false });
             }
         }
         Ok(())
     }))?;
+    // Windows stops reporting changes unless updates are listened for too.
+    watcher.Updated(&TypedEventHandler::<DeviceWatcher, DeviceInformationUpdate>::new(|_, _| Ok(())))?;
     watcher.EnumerationCompleted(&TypedEventHandler::new(move |_, _| {
         ready.store(true, Ordering::Relaxed);
         Ok(())

@@ -1335,9 +1335,39 @@ pub(crate) fn browser_web_app_id_from_aumid(id: &str) -> Option<String> {
     if let Some(idx) = id.find("_crx_") {
         if let Some(segment) = id[idx + 5..].split('.').next() {
             if is_web_app_id(segment) { return Some(segment.to_string()); }
+            return full_web_app_id(segment);
         }
     }
     None
+}
+
+/// Chrome drops the middle of the id to fit the AUMID, so match both ends against the installed apps.
+fn full_web_app_id(short: &str) -> Option<String> {
+    static FOUND: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+    let mut found = FOUND.lock().ok()?;
+    if let Some(id) = found.iter().find(|id| is_shortened(short, id)) {
+        return Some(id.clone());
+    }
+    let local = std::env::var("LOCALAPPDATA").ok()?;
+    for browser in ["Google\\Chrome", "Microsoft\\Edge", "BraveSoftware\\Brave-Browser"] {
+        let Ok(profiles) = std::fs::read_dir(format!("{local}\\{browser}\\User Data")) else { continue };
+        for profile in profiles.flatten() {
+            let Ok(apps) = std::fs::read_dir(profile.path().join("Web Applications")) else { continue };
+            for app in apps.flatten() {
+                let name = app.file_name().to_string_lossy().to_string();
+                if let Some(id) = name.strip_prefix("_crx_").filter(|id| is_shortened(short, id)) {
+                    found.push(id.to_string());
+                    return Some(id.to_string());
+                }
+            }
+        }
+    }
+    None
+}
+
+fn is_shortened(short: &str, full: &str) -> bool {
+    full.len() == 32 && (16..32).contains(&short.len()) && short.is_ascii()
+        && (4..short.len() - 4).any(|cut| full.starts_with(&short[..cut]) && full.ends_with(&short[cut..]))
 }
 
 /// True if an AUMID belongs to a browser-hosted app (PWA) and not the browser itself.
@@ -1671,7 +1701,9 @@ pub async fn get_app_icon(app: AppHandle, path: String, name: Option<String>, hw
                 .and_then(|h| window_profile(HWND(h as *mut _), &path_owned))
                 .and_then(|profile| profile.icon)
                 .and_then(|location| icon_from_resource(&location))
-                .or_else(|| name_owned.and_then(|n| crate::taskbar_pins::icon_for_named_pin(&path_owned, &n)));
+                .or_else(|| name_owned.and_then(|n| crate::taskbar_pins::icon_for_named_pin(&path_owned, &n)))
+                // Ahead of the cache, which may hold the browser's icon for this web app.
+                .or_else(|| hwnd.and_then(|h| pwa_icon_for_window(HWND(h as *mut _), &path_owned)));
             if com { windows::Win32::System::Com::CoUninitialize(); }
             icon
         }).await.unwrap_or(None);
@@ -4076,6 +4108,8 @@ mod pwa_icon_tests {
 
     #[test]
     fn command_line_arg_parsing() {
+        assert!(is_shortened("agimnkijcamfeangaknmldooml", "agimnkijcaahngcdmfeangaknmldooml"));
+        assert!(!is_shortened("agimnkijcamfeangaknmldooml", "cinhimbnkkaeohfgghhklpknlkffjgod"));
         let args = "--profile-directory=\"Profile 1\" --app-id=abcdef --ip-aumid=Package_Pub!App";
         assert_eq!(extract_arg(args, "--app-id="), Some("abcdef".into()));
         assert_eq!(extract_arg(args, "--profile-directory="), Some("Profile 1".into()));

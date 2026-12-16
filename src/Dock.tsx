@@ -2112,7 +2112,6 @@ const Dock = memo(function Dock() {
                   <div className="menu-item" onClick={() => { closeMenu(); invoke('open_app', { appName: 'quicklinks' }); }}>
                     {t("dockmenu.quickActions")}
                   </div>
-                  <div className="menu-divider" />
                 </>
               )}
               {contextMenu.app.is_running && contextMenu.app.path !== 'start' && (
