@@ -1321,6 +1321,34 @@ input:checked + .slider:before {
   color: var(--nectar-text-muted, rgba(255, 255, 255, 0.35));
 }
 
+.caldav-account {
+  border-bottom: 1px solid rgba(128, 128, 128, 0.18);
+}
+
+.caldav-account-calendars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: -4px 14px 12px 54px;
+}
+
+.caldav-account-calendars span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(128, 128, 128, 0.25);
+  font-size: 10px;
+  color: var(--nectar-text-muted, rgba(255, 255, 255, 0.55));
+}
+
+.caldav-account-calendars i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+
 .caldav-error {
   margin: 0 14px 10px 54px;
   font-size: 11px;

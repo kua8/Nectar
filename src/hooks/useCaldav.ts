@@ -16,6 +16,8 @@ export interface CalEvent {
 export interface AccountView {
   id: string;
   host: string;
+  username: string;
+  names: { name: string; color: string | null }[];
   calendars: number;
   events: number;
   syncedAt: number | null;

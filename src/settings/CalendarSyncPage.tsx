@@ -41,6 +41,9 @@ const ICLOUD_URL = "https://caldav.icloud.com";
 const ACCOUNT_PROVIDERS: Provider[] = ["nextcloud", "icloud", "other"];
 const ACCOUNT_BRANDS: Partial<Record<Provider, string>> = { nextcloud: "Nextcloud", icloud: "iCloud" };
 
+/** OpenCloud usernames are long IDs; the start is enough to tell accounts apart. */
+const shortUser = (name: string) => (/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(name) ? `${name.slice(0, 8)}…` : name);
+
 interface Detection {
   provider: string;
   label: string;
@@ -257,10 +260,11 @@ export function CalendarSyncPage({ onBack }: { onBack: () => void }) {
           <SettingRow icon={CloudCog} label={t("calsync.account")} desc={t("calsync.account.empty")} />
         )}
         {state.accounts.map((account) => (
-          <div key={account.id}>
+          <div key={account.id} className="caldav-account">
             <SettingRow
               icon={CloudCog}
-              label={account.host}
+              divider={false}
+              label={`${shortUser(account.username)} @ ${account.host}`}
               desc={t("calsync.account.desc", {
                 calendars: t(account.calendars === 1 ? "calsync.calendarOne" : "calsync.calendarMany", { count: account.calendars }),
                 events: account.events,
@@ -275,6 +279,16 @@ export function CalendarSyncPage({ onBack }: { onBack: () => void }) {
                 <Unplug size={11} /> {t("calsync.disconnect")}
               </button>
             </SettingRow>
+            {account.names.length > 0 && (
+              <div className="caldav-account-calendars">
+                {account.names.map((calendar, i) => (
+                  <span key={i}>
+                    <i style={{ background: calendar.color ?? "currentColor" }} />
+                    {calendar.name}
+                  </span>
+                ))}
+              </div>
+            )}
             {account.error && <div className="caldav-error">{account.error}</div>}
           </div>
         ))}

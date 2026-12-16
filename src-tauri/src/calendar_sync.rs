@@ -58,6 +58,8 @@ struct Store {
 pub struct AccountView {
     pub id: String,
     pub host: String,
+    pub username: String,
+    pub names: Vec<CalInfo>,
     pub calendars: usize,
     pub events: usize,
     pub synced_at: Option<i64>,
@@ -138,6 +140,8 @@ fn state_from(app: &AppHandle, store: &Store) -> CalendarState {
             AccountView {
                 host: account.host(),
                 id: account.id,
+                username: account.username,
+                names: data.calendars.clone(),
                 calendars: data.calendars.len(),
                 events: data.events.len(),
                 synced_at: data.synced_at,
