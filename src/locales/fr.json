@@ -695,6 +695,7 @@
   "cc.layout.bluetooth": "Bluetooth",
   "cc.layout.notch-mode": "Mode du notch",
   "cc.layout.dnd": "Ne pas déranger",
+  "cc.layout.night-light": "Éclairage nocturne",
   "cc.layout.battery-saver": "Économiseur",
   "cc.layout.tray": "Zone de notif.",
   "cc.layout.notifications": "Notifications",

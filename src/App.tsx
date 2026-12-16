@@ -20,6 +20,7 @@ import { MediaSourceButton, type MediaSession } from "./components/MediaSourceBu
 import { ConnectionsView } from "./components/ConnectionsView";
 import { NotchTour, TOUR_STEPS } from "./components/NotchTour";
 import { useStopwatch } from "./hooks/useStopwatch";
+import { isLinux } from "./platform";
 import { dateLocale, t as translate, useT } from "./i18n";
 import { NotchShelf, useShelf } from "./components/NotchShelf";
 import { parseCcLayout, parsePanelOrder, resolveCcLayout, type CcKind } from "./panelOrder";
@@ -63,7 +64,7 @@ import { BellRing, Headphones,
   PanelTop,
   Bell,
   RotateCw,
-  BatteryCharging,
+  BatteryCharging, Sunset
 } from "lucide-react";
 import { setVisibleInterval } from "./hooks/visibleInterval";
 
@@ -1589,6 +1590,16 @@ function App() {
     return () => clearInterval(interval);
   }, [nectarMode, refreshWifiStatus]);
 
+  const [nightLight, setNightLight] = useState(false);
+  useEffect(() => {
+    if (nectarMode === 'command-center' && isHovered) invoke<boolean>("get_night_light").then(setNightLight).catch(() => { });
+  }, [nectarMode, isHovered]);
+  const toggleNightLight = () => {
+    const next = !nightLight;
+    setNightLight(next);
+    invoke("set_night_light", { on: next }).catch(() => setNightLight(!next));
+  };
+
   // Load bluetooth/volume/brightness state on mount
   useEffect(() => {
     invoke<boolean>("get_bluetooth_state").then(setBluetoothEnabled).catch(() => { });
@@ -2891,6 +2902,16 @@ function App() {
                       >
                         <MoonIcon />
                       </button>
+                      {!isLinux && (
+                        <button
+                          className={`cc-circular-btn ${nightLight ? 'active' : ''}`}
+                          style={ccStyle("buttons", "night-light")}
+                          {...tip(t("cc.layout.night-light"))}
+                          onClick={(e) => { e.stopPropagation(); toggleNightLight(); }}
+                        >
+                          <Sunset size={16} strokeWidth={2} />
+                        </button>
+                      )}
                       <button
                         className={`cc-circular-btn ${batterySaverEnabled ? 'active' : ''}`}
                         style={ccStyle("buttons", "battery-saver")}

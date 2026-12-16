@@ -695,6 +695,7 @@
   "cc.layout.bluetooth": "蓝牙",
   "cc.layout.notch-mode": "刘海模式",
   "cc.layout.dnd": "勿扰模式",
+  "cc.layout.night-light": "夜间模式",
   "cc.layout.battery-saver": "节电模式",
   "cc.layout.tray": "托盘",
   "cc.layout.notifications": "通知",
