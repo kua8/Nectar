@@ -140,6 +140,7 @@ fn main() {
             get_installed_apps,
             save_pinned_apps,
             load_pinned_apps,
+            taskbar_pin_list,
             clear_icon_cache,
             set_custom_icon,
             remove_custom_icon,

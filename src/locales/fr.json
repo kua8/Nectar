@@ -143,7 +143,7 @@
   "dock.splitProfiles": "Séparer les profils de navigateur",
   "dock.splitProfiles.desc": "Chaque profil Chrome, Edge ou Brave a sa propre icône dans le dock, avec le badge du profil.",
   "dock.followTaskbar": "Suivre la barre des tâches",
-  "dock.followTaskbar.desc": "Le dock affiche les applis épinglées à la barre des tâches de Windows et suit ses changements. Désactivez pour retrouver vos épingles.",
+  "dock.followTaskbar.desc": "Le dock affiche ce qui est épinglé à la barre des tâches Windows et se met à jour avec elle, plus ce que vous épinglez dans le dock. Vos épingles reviennent si vous désactivez cette option.",
   "dock.perMonitorApps": "Applis de cet écran seulement",
   "dock.perMonitorApps.desc": "Le dock de chaque écran affiche les applis ouvertes qui y ont une fenêtre. Les applis épinglées restent sur tous les docks.",
   "dock.console": "Fenêtres de console",

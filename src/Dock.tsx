@@ -974,11 +974,15 @@ const Dock = memo(function Dock() {
     };
   }, [isDragging, perMonitorApps]);
 
+  const [taskbarKeys, setTaskbarKeys] = useState<Set<string>>(new Set());
+
   // Reloads the pins when following is switched and whenever the taskbar's own list changes.
   const followedOnce = useRef(followTaskbar);
   useEffect(() => {
     const reload = async () => {
       const pinned = await invoke<AppInfo[]>('load_pinned_apps');
+      const taskbar = followTaskbar ? await invoke<AppInfo[]>('taskbar_pin_list') : [];
+      setTaskbarKeys(new Set(taskbar.map(itemKey)));
       setPinnedApps(pinned.map(a => ({ ...a, is_pinned: true })));
       pinned.forEach(app => fetchIcon(app.path, isBrowserHost(app.path) ? app.name : undefined));
     };
@@ -1125,7 +1129,6 @@ const Dock = memo(function Dock() {
   };
 
   const togglePin = async (app: AppInfo) => {
-    if (followTaskbar) return;
     let newPinned;
     if (app.is_pinned) {
       newPinned = pinnedApps.filter(a => itemKey(a) !== itemKey(app));
@@ -2122,7 +2125,7 @@ const Dock = memo(function Dock() {
                   <div className="menu-divider" />
                 </>
               )}
-              {!followTaskbar && contextMenu.app.path !== 'start' && <div className="menu-item" onClick={() => togglePin(contextMenu.app!)}>
+              {contextMenu.app.path !== 'start' && !(contextMenu.app.is_pinned && taskbarKeys.has(itemKey(contextMenu.app))) && <div className="menu-item" onClick={() => togglePin(contextMenu.app!)}>
                 {contextMenu.app.is_pinned ? t("dockmenu.unpin") : t("dockmenu.pin")}
               </div>}
               {(contextMenu.app.is_pinned || contextMenu.app.is_running) && contextMenu.app.path !== 'start' && (
@@ -2164,9 +2167,9 @@ const Dock = memo(function Dock() {
                 </div>
               )}
               <div className="menu-divider" />
-              {!followTaskbar && <div className="menu-item" onClick={() => { setShowAddPopup(true); closeMenu(); }}>
+              <div className="menu-item" onClick={() => { setShowAddPopup(true); closeMenu(); }}>
                 {t("dockmenu.addApp")}
-              </div>}
+              </div>
               {nectarOptionsMenu()}
               {contextMenu.app.is_running && (
                 <>
@@ -2187,9 +2190,9 @@ const Dock = memo(function Dock() {
             </>
           ) : (
             <>
-              {!followTaskbar && <div className="menu-item" onClick={() => { setShowAddPopup(true); closeMenu(); }}>
+              <div className="menu-item" onClick={() => { setShowAddPopup(true); closeMenu(); }}>
                 {t("dockmenu.addApp")}
-              </div>}
+              </div>
               {nectarOptionsMenu()}
             </>
           )}

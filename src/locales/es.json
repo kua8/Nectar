@@ -143,7 +143,7 @@
   "dock.splitProfiles": "Separar perfiles del navegador",
   "dock.splitProfiles.desc": "Cada perfil de Chrome, Edge o Brave tiene su propio icono en el dock, con la insignia del perfil.",
   "dock.followTaskbar": "Seguir los anclados de Windows",
-  "dock.followTaskbar.desc": "El dock muestra lo anclado en la barra de tareas de Windows y se actualiza con ella. Al desactivarlo vuelven tus anclados del dock.",
+  "dock.followTaskbar.desc": "El dock muestra lo anclado a la barra de tareas de Windows y se actualiza con ella, además de lo que ancles en el dock. Tus propios anclajes vuelven al desactivarlo.",
   "dock.perMonitorApps": "Solo las apps de este monitor",
   "dock.perMonitorApps.desc": "El dock de cada monitor muestra las apps abiertas que tienen una ventana en él. Las apps ancladas siguen en todos los docks.",
   "dock.console": "Ventanas de consola",

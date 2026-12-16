@@ -143,7 +143,7 @@
   "dock.splitProfiles": "Separate browser profiles",
   "dock.splitProfiles.desc": "Give each Chrome, Edge or Brave profile its own dock icon, with the profile's badge.",
   "dock.followTaskbar": "Follow Windows taskbar pins",
-  "dock.followTaskbar.desc": "The dock shows what is pinned to the Windows taskbar and updates with it. Your own dock pins come back when you turn this off.",
+  "dock.followTaskbar.desc": "The dock shows what is pinned to the Windows taskbar and updates with it, plus anything you pin in the dock. Your own dock pins come back when you turn this off.",
   "dock.perMonitorApps": "Only this monitor's apps",
   "dock.perMonitorApps.desc": "Each monitor's dock lists the running apps that have a window on it. Pinned apps stay on every dock.",
   "dock.console": "Console windows",

@@ -1998,15 +1998,33 @@ pub async fn get_app_icon(app: AppHandle, path: String, name: Option<String>, hw
 
 #[tauri::command]
 pub fn save_pinned_apps(app: AppHandle, apps: Vec<AppInfo>) -> Result<(), String> {
-    // The dock's own list stays as it was while the taskbar's is shown.
-    if follows_taskbar(&app) {
-        return Ok(());
-    }
-    let path = app.path().app_config_dir().map_err(|e| e.to_string())?.join("pinned_apps.json");
+    let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
+    // While following the taskbar, only the pins added in the dock are kept, apart from its own list.
+    let (file, apps) = if follows_taskbar(&app) {
+        let taskbar = TASKBAR_PINS.lock().map_err(|e| e.to_string())?;
+        let Some(taskbar) = taskbar.as_ref() else { return Ok(()) };
+        (OWN_PINS, apps.into_iter().filter(|a| !taskbar.iter().any(|t| same_pin(t, a))).collect())
+    } else {
+        ("pinned_apps.json", apps)
+    };
+    let path = dir.join(file);
     if let Some(parent) = path.parent() { let _ = std::fs::create_dir_all(parent); }
     let content = serde_json::to_string(&apps).map_err(|e| e.to_string())?;
     std::fs::write(path, content).map_err(|e| e.to_string())?;
     Ok(())
+}
+
+const OWN_PINS: &str = "nectar_pins.json";
+static TASKBAR_PINS: std::sync::Mutex<Option<Vec<AppInfo>>> = std::sync::Mutex::new(None);
+
+fn same_pin(a: &AppInfo, b: &AppInfo) -> bool {
+    a.path.eq_ignore_ascii_case(&b.path) && a.args == b.args
+}
+
+/// What the Windows taskbar has pinned, as last shown in the dock.
+#[tauri::command]
+pub fn taskbar_pin_list() -> Vec<AppInfo> {
+    TASKBAR_PINS.lock().ok().and_then(|p| p.clone()).unwrap_or_default()
 }
 
 fn follows_taskbar(app: &AppHandle) -> bool {
@@ -2016,7 +2034,19 @@ fn follows_taskbar(app: &AppHandle) -> bool {
 #[tauri::command]
 pub async fn load_pinned_apps(app: AppHandle) -> Vec<AppInfo> {
     if follows_taskbar(&app) {
-        if let Some(pins) = tauri::async_runtime::spawn_blocking(import_taskbar_pins).await.ok().flatten() {
+        if let Some(mut pins) = tauri::async_runtime::spawn_blocking(import_taskbar_pins).await.ok().flatten() {
+            if let Ok(mut taskbar) = TASKBAR_PINS.lock() {
+                *taskbar = Some(pins.clone());
+            }
+            let own = app.path().app_config_dir().ok()
+                .and_then(|dir| std::fs::read_to_string(dir.join(OWN_PINS)).ok())
+                .and_then(|content| serde_json::from_str::<Vec<AppInfo>>(&content).ok())
+                .unwrap_or_default();
+            for app in own {
+                if !pins.iter().any(|p| same_pin(p, &app)) {
+                    pins.push(app);
+                }
+            }
             return pins;
         }
     }
