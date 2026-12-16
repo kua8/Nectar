@@ -423,6 +423,41 @@ img {
     color: var(--nectar-text, rgba(255, 255, 255, 0.9));
 }
 
+.passive-feature.clickable {
+    cursor: pointer;
+}
+
+.forecast-strip {
+    position: absolute;
+    top: 38px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    justify-content: space-between;
+    animation: widget-tip-in 0.2s ease-out 0.12s backwards;
+}
+
+.forecast-strip > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 44px;
+    color: var(--nectar-text, rgba(255, 255, 255, 0.9));
+}
+
+.forecast-strip span,
+.forecast-strip small {
+    font-size: 10px;
+    opacity: 0.6;
+}
+
+.forecast-strip b {
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+}
+
 .passive-feature .label {
     font-size: 11px;
     font-weight: 500;

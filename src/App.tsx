@@ -20,7 +20,7 @@ import { MediaSourceButton, type MediaSession } from "./components/MediaSourceBu
 import { ConnectionsView } from "./components/ConnectionsView";
 import { NotchTour, TOUR_STEPS } from "./components/NotchTour";
 import { useStopwatch } from "./hooks/useStopwatch";
-import { t as translate, useT } from "./i18n";
+import { dateLocale, t as translate, useT } from "./i18n";
 import { NotchShelf, useShelf } from "./components/NotchShelf";
 import { parseCcLayout, parsePanelOrder, resolveCcLayout, type CcKind } from "./panelOrder";
 import { NotchProgressBorder } from "./components/NotchProgressBorder";
@@ -798,7 +798,8 @@ function App() {
   }, [albumArtUrl, settingsArtworkTheme]);
 
   // Weather hook
-  const { temperature, weatherCondition, weatherIcon: WeatherIcon, cityName, tempUnit } = useWeather(settingsWeatherEnabled);
+  const { temperature, weatherCondition, weatherIcon: WeatherIcon, cityName, tempUnit, forecast } = useWeather(settingsWeatherEnabled);
+  const [forecastOpen, setForecastOpen] = useState(false);
 
   const refreshNotchMode = () => {
     invoke<string>('get_notch_mode_for_window').then(setNotchMode).catch(() => {});
@@ -1954,7 +1955,11 @@ function App() {
       case "weather":
         if (!settingsWeatherEnabled || temperature === null) return null;
         return (
-          <div className="passive-feature" key="weather" {...tip(cityName ? `${conditionLabel(weatherCondition)} — ${cityName}` : conditionLabel(weatherCondition))}>
+          <div
+            className={`passive-feature ${nectarMode === 'status' && forecast.length > 0 ? 'clickable' : ''}`}
+            key="weather"
+            onClick={(e) => { e.stopPropagation(); if (nectarMode === 'status') setForecastOpen((open) => !open); }}
+            {...tip(cityName ? `${conditionLabel(weatherCondition)} — ${cityName}` : conditionLabel(weatherCondition))}>
             <WeatherIcon size={12} strokeWidth={2.2} />
             <span className="label">{temperature}°{tempUnit === "fahrenheit" ? "F" : "C"}</span>
           </div>
@@ -2126,6 +2131,11 @@ function App() {
   const agentNeedsYou = !!agentActivity && isNotchWindow && (agentActivity.state === 'needs_input' || agentActivity.state === 'error');
   const agentWings = !!agentActivity && isNotchWindow && !isHovered && (nectarMode === 'status' || isMusicMode);
 
+  const showForecast = forecastOpen && isHovered && nectarMode === 'status' && settingsWeatherEnabled && forecast.length > 0;
+  useEffect(() => {
+    if (!isHovered || nectarMode !== 'status') setForecastOpen(false);
+  }, [isHovered, nectarMode]);
+
   const getDynamicWidth = () => {
     const widgetsRowWidth = isHovered && statusWidgets.left.length + statusWidgets.right.length > 0
       ? Math.min(200 + Math.max(statusWidgets.left.length, statusWidgets.right.length) * 2 * 65, 530) + dualClockExtra
@@ -2139,7 +2149,7 @@ function App() {
     }
     if (nectarMode === 'status' && isHovered) {
       const totalWidgets = Math.max(statusWidgets.left.length, statusWidgets.right.length) * 2;
-      return Math.min(200 + totalWidgets * 65, 530) + dualClockExtra;
+      return Math.max(showForecast ? 330 : 0, Math.min(200 + totalWidgets * 65, 530) + dualClockExtra);
     }
     if (isMusicMode && isHovered) return mediaLayout === 'compact' ? 300 : 340;
     if (notchToast && !isHovered) return 360;
@@ -2182,7 +2192,7 @@ function App() {
       const slidersH = ccResolved.sliders.length ? ccResolved.sliders.length * 22 + (ccResolved.sliders.length - 1) * 12 + 14 : 0;
       return 46 + tilesH + buttonsH + slidersH;
     }
-    if (nectarMode === 'status') return 36;
+    if (nectarMode === 'status') return showForecast ? 122 : 36;
     if (isMusicMode && isHovered) {
       const hasProgressBar = (mediaInfo.duration_ms ?? 0) > 0;
       let h = mediaLayout === 'compact' ? (hasProgressBar ? 132 : 116) : 120;
@@ -2304,6 +2314,18 @@ function App() {
           default: { type: "spring", stiffness: 500, damping: 30, mass: 1 }
         }}
       >
+        {showForecast && (
+          <div className="forecast-strip">
+            {forecast.map((day) => (
+              <div key={day.date} {...tip(conditionLabel(day.condition))}>
+                <span>{new Date(`${day.date}T12:00`).toLocaleDateString(dateLocale(), { weekday: "short" })}</span>
+                <day.icon size={16} strokeWidth={2} />
+                <b>{day.high}°</b>
+                <small>{day.low}°</small>
+              </div>
+            ))}
+          </div>
+        )}
         {widgetTip && isHovered && <div className="widget-tip">{widgetTip}</div>}
 
         <AnimatePresence mode="wait">

@@ -56,7 +56,16 @@ const WMO_CODES: Record<number, string> = {
 
 const REFRESH_INTERVAL_MS = 30 * 60 * 1000; // 30 minutes
 
+export interface ForecastDay {
+  date: string;
+  condition: string;
+  icon: ComponentType<LucideProps>;
+  high: number;
+  low: number;
+}
+
 interface WeatherState {
+  forecast: ForecastDay[];
   temperature: number | null;
   weatherCondition: string;
   weatherIcon: ComponentType<LucideProps>;
@@ -105,7 +114,7 @@ async function fetchWeatherForCoords(
 ): Promise<WeatherState> {
   const unitParam = unit === "fahrenheit" ? "&temperature_unit=fahrenheit" : "";
   const response = await fetch(
-    `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code,is_day&timezone=auto${unitParam}`,
+    `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto${unitParam}`,
   );
 
   if (!response.ok) {
@@ -123,7 +132,19 @@ async function fetchWeatherForCoords(
   const condition = WMO_CODES[code] || "Unknown";
   const isDay = data.current.is_day === 1;
 
+  const forecast: ForecastDay[] = (data.daily?.time ?? []).map((date: string, i: number) => {
+    const dayCondition = WMO_CODES[data.daily.weather_code[i]] || "Unknown";
+    return {
+      date,
+      condition: dayCondition,
+      icon: getWeatherIcon(dayCondition),
+      high: Math.round(data.daily.temperature_2m_max[i]),
+      low: Math.round(data.daily.temperature_2m_min[i]),
+    };
+  });
+
   return {
+    forecast,
     temperature: temp,
     weatherCondition: condition,
     weatherIcon: getWeatherIcon(condition, isDay),
@@ -252,6 +273,7 @@ export function useWeather(enabled: boolean) {
   const [weatherIcon, setWeatherIcon] = useState<ComponentType<LucideProps>>(
     () => Thermometer,
   );
+  const [forecast, setForecast] = useState<ForecastDay[]>([]);
   const [cityName, setCityName] = useState<string>(
     () => localStorage.getItem("nectar-weather-city") || "",
   );
@@ -282,6 +304,7 @@ export function useWeather(enabled: boolean) {
         setTemperature(result.temperature);
         setWeatherCondition(result.weatherCondition);
         setWeatherIcon(() => result.weatherIcon);
+        setForecast(result.forecast);
         persistWeather(result.temperature, result.weatherCondition);
 
         // Update city name if resolved from IP geolocation
@@ -429,5 +452,6 @@ export function useWeather(enabled: boolean) {
     weatherIcon,
     cityName,
     tempUnit,
+    forecast,
   };
 }
