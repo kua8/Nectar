@@ -958,7 +958,8 @@ body {
 }
 
 .popup-browse-row {
-  padding: 10px 14px;
+  /* The extra room at the bottom is the part tucked behind the dock */
+  padding: 10px 14px 24px;
   text-align: center;
   font-size: 12px;
   font-weight: 500;

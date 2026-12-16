@@ -660,8 +660,9 @@ const Dock = memo(function Dock() {
   // so the seam stays fused even if the measurement is slightly off.
   useEffect(() => {
     if (popupOpen) {
-      const h = dockRef.current?.getBoundingClientRect().height ?? 0;
-      if (h > 0) setPopupBottom(h / (scale || 1) - 14);
+      // From the dock's top edge, so a floating dock's gap counts too.
+      const rect = dockRef.current?.getBoundingClientRect();
+      if (rect && rect.height > 0) setPopupBottom((window.innerHeight - rect.top) / (scale || 1) - 14);
     }
   }, [popupOpen, scale]);
 
@@ -2488,7 +2489,8 @@ function AddAppPopup({
   // shifting. Boxes are fixed size and images fade in.
   useEffect(() => {
     let active = true;
-    const targets = flat.slice(0, 25).filter((a) => !listIcons[a.path]);
+    // A batch at a time until every row has one. Failures are kept as "" so they aren't retried.
+    const targets = flat.filter((a) => listIcons[a.path] === undefined).slice(0, 25);
     if (targets.length === 0) return;
     Promise.all(
       targets.map(async (app) => {
@@ -2503,8 +2505,8 @@ function AddAppPopup({
     ).then((pairs) => {
       if (!active) return;
       const batch: Record<string, string> = {};
-      for (const [path, icon] of pairs) if (icon) batch[path] = icon;
-      if (Object.keys(batch).length > 0) setListIcons((prev) => ({ ...prev, ...batch }));
+      for (const [path, icon] of pairs) batch[path] = icon ?? "";
+      setListIcons((prev) => ({ ...prev, ...batch }));
     });
     return () => {
       active = false;

@@ -110,6 +110,10 @@
     background: #24436e !important;
 }
 
+:root.winter .popup-browse-row {
+    padding-bottom: 30px;
+}
+
 :root.winter .winter-icicles {
     display: block;
     top: calc(100% - 1px);
