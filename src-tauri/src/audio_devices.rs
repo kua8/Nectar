@@ -29,7 +29,7 @@ unsafe fn device_id(device: &IMMDevice) -> Option<String> {
     Some(id)
 }
 
-unsafe fn device_name(device: &IMMDevice) -> String {
+pub(crate) unsafe fn device_name(device: &IMMDevice) -> String {
     let Ok(store) = device.OpenPropertyStore(STGM_READ) else { return "Audio device".into() };
     let Ok(mut value) = store.GetValue(&PKEY_DEVICE_FRIENDLY_NAME) else { return "Audio device".into() };
     let name = PropVariantToStringAlloc(&value)

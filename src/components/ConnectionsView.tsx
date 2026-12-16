@@ -174,6 +174,12 @@ export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () 
     }
   };
 
+  const connectDevice = (device: BluetoothDeviceInfo, connected: boolean) =>
+    void run(device.id, async () => {
+      const handled = await invoke<boolean>("bluetooth_set_connected", { name: device.name, connected });
+      if (!handled) throw t("connections.selfConnects");
+    });
+
   const joinNetwork = (network: WifiNetwork) => {
     if (network.connected) return;
     if (network.secured && !network.known) {
@@ -284,19 +290,28 @@ export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () 
         )}
 
         {kind === "bluetooth" && devices?.map((d) => (
-          <div key={d.id} className={`cv-row${d.connected ? " connected" : ""}`}>
+          <div
+            key={d.id}
+            className={`cv-row${d.connected ? " connected" : ""}${busy === d.id ? " busy" : ""}`}
+            onClick={() => { if (!d.connected && !isLinux && confirmRemove !== d.id) connectDevice(d, true); }}
+          >
             <Bluetooth size={13} className="cv-bt-icon" />
             <span className="cv-name">{d.name}</span>
-            <span className="cv-status">{d.connected ? t("connections.connected") : t("connections.paired")}</span>
+            <span className="cv-status">{busy === d.id ? t("connections.connecting") : d.connected ? t("connections.connected") : t("connections.paired")}</span>
+            {d.connected && !isLinux && (
+              <button className="cv-action" onClick={(e) => { e.stopPropagation(); connectDevice(d, false); }}>
+                {t("connections.disconnect")}
+              </button>
+            )}
             {confirmRemove === d.id ? (
               <button
                 className="cv-action danger"
-                onClick={() => { setConfirmRemove(null); void run(d.id, () => invoke("bluetooth_unpair", { id: d.id })); }}
+                onClick={(e) => { e.stopPropagation(); setConfirmRemove(null); void run(d.id, () => invoke("bluetooth_unpair", { id: d.id })); }}
               >
                 {t("connections.removeConfirm")}
               </button>
             ) : (
-              <button className="cv-icon-btn" {...tip(t("connections.removeDevice"))} onClick={() => setConfirmRemove(d.id)}>
+              <button className="cv-icon-btn" {...tip(t("connections.removeDevice"))} onClick={(e) => { e.stopPropagation(); setConfirmRemove(d.id); }}>
                 <X size={12} />
               </button>
             )}

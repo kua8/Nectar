@@ -420,6 +420,7 @@
   "common.back": "返回",
   "connections.signIn": "登录此网络",
   "connections.addDevice": "添加设备",
+  "connections.selfConnects": "此设备会自行连接。请在电脑附近打开它。",
   "connections.windowsSettings": "Windows 设置",
   "connections.scanning": "正在扫描…",
   "connections.loading": "正在加载…",

@@ -149,6 +149,7 @@ fn main() {
             set_window_keyboard_focus,
             get_drives,
             open_dock_extra,
+            bluetooth_audio::bluetooth_set_connected,
             night_light::get_night_light,
             night_light::set_night_light,
             audio_devices::get_audio_devices,

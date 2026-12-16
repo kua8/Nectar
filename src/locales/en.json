@@ -420,6 +420,7 @@
   "common.back": "Back",
   "connections.signIn": "Sign in to this network",
   "connections.addDevice": "Add a device",
+  "connections.selfConnects": "This device connects by itself. Turn it on near your PC.",
   "connections.windowsSettings": "Windows settings",
   "connections.scanning": "Scanning…",
   "connections.loading": "Loading…",

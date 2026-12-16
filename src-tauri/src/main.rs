@@ -28,6 +28,7 @@ mod i18n;
 #[cfg(windows)] mod taskbar_pins;
 #[cfg(windows)] mod devices;
 #[cfg(windows)] mod night_light;
+#[cfg(windows)] mod bluetooth_audio;
 #[cfg(windows)] mod tray_icons;
 #[cfg(windows)] mod active_look;
 #[cfg(windows)] mod attention;

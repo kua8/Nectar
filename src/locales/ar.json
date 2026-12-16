@@ -420,6 +420,7 @@
   "common.back": "رجوع",
   "connections.signIn": "تسجيل الدخول إلى هذه الشبكة",
   "connections.addDevice": "إضافة جهاز",
+  "connections.selfConnects": "هذا الجهاز يتصل من تلقاء نفسه. شغّله بالقرب من الكمبيوتر.",
   "connections.windowsSettings": "إعدادات ويندوز",
   "connections.scanning": "جارٍ البحث…",
   "connections.loading": "جارٍ التحميل…",

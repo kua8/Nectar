@@ -420,6 +420,7 @@
   "common.back": "Wstecz",
   "connections.signIn": "Zaloguj się do tej sieci",
   "connections.addDevice": "Dodaj urządzenie",
+  "connections.selfConnects": "To urządzenie łączy się samo. Włącz je w pobliżu komputera.",
   "connections.windowsSettings": "Ustawienia Windows",
   "connections.scanning": "Skanowanie…",
   "connections.loading": "Ładowanie…",

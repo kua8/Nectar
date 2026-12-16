@@ -370,6 +370,7 @@
   "common.back": "Geri",
   "connections.signIn": "Bu ağda oturum aç",
   "connections.addDevice": "Cihaz ekle",
+  "connections.selfConnects": "Bu cihaz kendiliğinden bağlanır. Bilgisayarın yakınında aç.",
   "connections.windowsSettings": "Windows ayarları",
   "connections.scanning": "Taranıyor…",
   "connections.loading": "Yükleniyor…",
