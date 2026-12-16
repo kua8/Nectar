@@ -122,6 +122,15 @@ body {
   background: transparent;
 }
 
+.preview-tooltip.morphing {
+  overflow: hidden;
+  align-items: center;
+}
+
+.preview-tooltip.morphing > * {
+  flex-shrink: 0;
+}
+
 .preview-tooltip.multi {
   min-width: auto;
 }

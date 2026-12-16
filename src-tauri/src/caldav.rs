@@ -53,16 +53,45 @@ pub fn error_chain(e: &dyn std::error::Error) -> String {
     parts.join(": ")
 }
 
-fn normalize_base(raw: &str) -> Result<Url, String> {
+/// A bare server address doesn't say where calendars live: Nextcloud and OpenCloud differ.
+const DAV_PATHS: [&str; 3] = ["/remote.php/dav/", "/caldav/", "/"];
+
+fn candidate_bases(raw: &str) -> Result<Vec<Url>, String> {
     let mut s = raw.trim().to_string();
     if !s.contains("://") {
         s = format!("https://{}", s);
     }
     let mut url = Url::parse(&s).map_err(|_| "That server address isn't valid.".to_string())?;
-    if url.path().is_empty() || url.path() == "/" {
-        url.set_path("/remote.php/dav/");
+    if !url.path().is_empty() && url.path() != "/" {
+        return Ok(vec![url]);
     }
-    Ok(url)
+    Ok(DAV_PATHS
+        .iter()
+        .map(|path| {
+            let mut base = url.clone();
+            base.set_path(path);
+            base
+        })
+        .collect())
+}
+
+async fn find_calendars(client: &reqwest::Client, creds: &Creds) -> Result<Vec<RemoteCalendar>, String> {
+    let mut first_error = None;
+    for base in candidate_bases(&creds.url)? {
+        let found = match discover_home(client, creds, &base).await {
+            Ok(home) => list_calendars(client, creds, &home).await,
+            Err(e) => Err(e),
+        };
+        match found {
+            Ok(calendars) if !calendars.is_empty() => return Ok(calendars),
+            Err(e) if e == AUTH_ERROR => return Err(e),
+            Err(e) => {
+                first_error.get_or_insert(e);
+            }
+            Ok(_) => {}
+        }
+    }
+    Err(first_error.unwrap_or_else(|| "No calendars were found at this address.".to_string()))
 }
 
 async fn dav(
@@ -346,12 +375,7 @@ pub async fn fetch_all(creds: &Creds) -> Result<(Vec<CalInfo>, Vec<CalEvent>), S
         .user_agent("Nectar")
         .build()
         .map_err(|e| e.to_string())?;
-    let base = normalize_base(&creds.url)?;
-    let home = discover_home(&client, creds, &base).await?;
-    let calendars = list_calendars(&client, creds, &home).await?;
-    if calendars.is_empty() {
-        return Err("No calendars were found at this address.".to_string());
-    }
+    let calendars = find_calendars(&client, creds).await?;
 
     let now = Local::now();
     let fmt = |t: chrono::DateTime<Local>| t.with_timezone(&Utc).format("%Y%m%dT%H%M%SZ").to_string();
@@ -471,11 +495,19 @@ mod tests {
     }
 
     #[test]
-    fn normalizes_server_addresses() {
-        assert_eq!(normalize_base("cloud.example.com").unwrap().as_str(), "https://cloud.example.com/remote.php/dav/");
+    fn tries_known_paths_only_for_a_bare_address() {
+        let bases = |raw: &str| candidate_bases(raw).unwrap().iter().map(|u| u.to_string()).collect::<Vec<_>>();
         assert_eq!(
-            normalize_base(" https://cloud.example.com/remote.php/dav ").unwrap().as_str(),
-            "https://cloud.example.com/remote.php/dav"
+            bases("cloud.example.com"),
+            [
+                "https://cloud.example.com/remote.php/dav/",
+                "https://cloud.example.com/caldav/",
+                "https://cloud.example.com/"
+            ]
+        );
+        assert_eq!(
+            bases(" https://cloud.example.com/remote.php/dav "),
+            ["https://cloud.example.com/remote.php/dav"]
         );
     }
 

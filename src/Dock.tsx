@@ -386,13 +386,26 @@ function DockPreviewTooltip({
       if (!to.width) return;
       const px = card.offsetWidth / to.width;
       const dx = (from.left + from.width / 2 - to.left - to.width / 2) * px;
-      card.animate(
+      // The frame changes size; what's inside keeps its final size and fades in.
+      const parts = [...card.children] as HTMLElement[];
+      const widths = parts.map((el) => el.offsetWidth);
+      parts.forEach((el, i) => {
+        el.style.width = `${widths[i]}px`;
+        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: MORPH_MS, easing: 'ease-in' });
+      });
+      card.classList.add('morphing');
+      const size = { minWidth: 0, opacity: 1 };
+      const glide = card.animate(
         [
-          { translate: `${dx}px 0`, width: `${from.width * px}px`, height: `${from.height * px}px`, minWidth: 0, overflow: 'hidden', opacity: 1 },
-          { translate: '0 0', width: `${card.offsetWidth}px`, height: `${card.offsetHeight}px`, minWidth: 0, overflow: 'hidden', opacity: 1 },
+          { ...size, translate: `${dx}px 0`, width: `${from.width * px}px`, height: `${from.height * px}px` },
+          { ...size, translate: '0 0', width: `${card.offsetWidth}px`, height: `${card.offsetHeight}px` },
         ],
         { duration: MORPH_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
       );
+      glide.onfinish = () => {
+        card.classList.remove('morphing');
+        parts.forEach((el) => { el.style.width = ''; });
+      };
     });
     return () => cancelAnimationFrame(frame);
   }, []);

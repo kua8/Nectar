@@ -141,6 +141,10 @@ fn problem_with(url: &Url) -> Option<String> {
 #[tauri::command]
 pub fn ics_detect(url: String) -> Option<Detection> {
     let parsed = normalize_link(&url).ok()?;
+    // A site's front page is never a calendar file.
+    if parsed.path() == "/" && parsed.query().is_none() {
+        return None;
+    }
     let (provider, label) = detect(&parsed);
     Some(Detection {
         provider: provider.to_string(),
