@@ -2149,7 +2149,7 @@ function App() {
     }
     if (nectarMode === 'status' && isHovered) {
       const totalWidgets = Math.max(statusWidgets.left.length, statusWidgets.right.length) * 2;
-      return Math.max(showForecast ? 330 : 0, Math.min(200 + totalWidgets * 65, 530) + dualClockExtra);
+      return Math.max(showForecast ? 380 : 0, Math.min(200 + totalWidgets * 65, 530) + dualClockExtra);
     }
     if (isMusicMode && isHovered) return mediaLayout === 'compact' ? 300 : 340;
     if (notchToast && !isHovered) return 360;
@@ -2192,7 +2192,7 @@ function App() {
       const slidersH = ccResolved.sliders.length ? ccResolved.sliders.length * 22 + (ccResolved.sliders.length - 1) * 12 + 14 : 0;
       return 46 + tilesH + buttonsH + slidersH;
     }
-    if (nectarMode === 'status') return showForecast ? 184 : 36;
+    if (nectarMode === 'status') return showForecast ? 104 : 36;
     if (isMusicMode && isHovered) {
       const hasProgressBar = (mediaInfo.duration_ms ?? 0) > 0;
       let h = mediaLayout === 'compact' ? (hasProgressBar ? 132 : 116) : 120;
@@ -2314,27 +2314,26 @@ function App() {
           default: { type: "spring", stiffness: 500, damping: 30, mass: 1 }
         }}
       >
-        {showForecast && (() => {
-          const coldest = Math.min(...forecast.map((d) => d.low));
-          const span = Math.max(1, Math.max(...forecast.map((d) => d.high)) - coldest);
-          return (
-            <div className="forecast-strip">
-              <div className="forecast-head">{[cityName, conditionLabel(weatherCondition)].filter(Boolean).join(" · ")}</div>
-              <div className="forecast-days">
-                {forecast.map((day) => (
-                  <div key={day.date} data-sky={day.condition.split(" ")[0].toLowerCase()} {...tip(conditionLabel(day.condition))}>
-                    <span>{new Date(`${day.date}T12:00`).toLocaleDateString(dateLocale(), { weekday: "short" })}</span>
-                    <day.icon size={18} strokeWidth={2} />
-                    <em>{day.rain >= 20 ? `${day.rain}%` : ""}</em>
-                    <b>{day.high}°</b>
-                    <i><i style={{ left: `${((day.low - coldest) / span) * 100}%`, right: `${100 - ((day.high - coldest) / span) * 100}%` }} /></i>
-                    <small>{day.low}°</small>
-                  </div>
-                ))}
+        {showForecast && (
+          <div className="forecast-strip">
+            <div className="forecast-now">
+              <b>{temperature}°</b>
+              <div>
+                <span>{conditionLabel(weatherCondition)}</span>
+                <small>{[cityName, `${forecast[0].high}° / ${forecast[0].low}°`].filter(Boolean).join(" · ")}</small>
               </div>
             </div>
-          );
-        })()}
+            <div className="forecast-days">
+              {forecast.slice(1).map((day) => (
+                <div key={day.date} {...tip(conditionLabel(day.condition))}>
+                  <span>{new Date(`${day.date}T12:00`).toLocaleDateString(dateLocale(), { weekday: "short" })}</span>
+                  <day.icon size={17} strokeWidth={1.8} />
+                  <b>{day.high}°</b>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {widgetTip && isHovered && <div className="widget-tip">{widgetTip}</div>}
 
         <AnimatePresence mode="wait">

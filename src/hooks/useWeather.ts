@@ -62,7 +62,6 @@ export interface ForecastDay {
   icon: ComponentType<LucideProps>;
   high: number;
   low: number;
-  rain: number;
 }
 
 interface WeatherState {
@@ -115,7 +114,7 @@ async function fetchWeatherForCoords(
 ): Promise<WeatherState> {
   const unitParam = unit === "fahrenheit" ? "&temperature_unit=fahrenheit" : "";
   const response = await fetch(
-    `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=5&timezone=auto${unitParam}`,
+    `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=5&timezone=auto${unitParam}`,
   );
 
   if (!response.ok) {
@@ -141,7 +140,6 @@ async function fetchWeatherForCoords(
       icon: getWeatherIcon(dayCondition),
       high: Math.round(data.daily.temperature_2m_max[i]),
       low: Math.round(data.daily.temperature_2m_min[i]),
-      rain: Math.round(data.daily.precipitation_probability_max?.[i] ?? 0),
     };
   });
 
