@@ -11,7 +11,7 @@
 
 <p><strong>A notch and a dock for Windows.<br />Physics-animated, reactive, and built to replace your taskbar.</strong></p>
 
-[![Latest release](https://shieldcn.dev/badge/release-v1.13.0.svg?logo=lu:Tag)](https://github.com/kua8/Nectar/releases/latest)
+[![Latest release](https://shieldcn.dev/badge/release-v1.14.0.svg?logo=lu:Tag)](https://github.com/kua8/Nectar/releases/latest)
 [![Downloads](https://badges.kua8.lol/downloads.svg)](https://github.com/kua8/Nectar/releases)
 [![License](https://shieldcn.dev/github/license/kua8/Nectar.svg?logo=lu:Scale)](LICENSE)
 [![Platform](https://shieldcn.dev/badge/platform-Windows.svg?logo=ri:FaWindows)](https://www.microsoft.com/windows)
@@ -45,7 +45,7 @@
 | What you get | How |
 | --- | --- |
 | **A notch that does things** | Music, a Control Center you arrange yourself, status, a calendar and a file shelf in one spring-animated island. |
-| **A dock that replaces your taskbar** | Mirrors your real taskbar, same pinned apps and order, and can keep following it. Real icons and names, a dot on apps that want your attention, and on several monitors each dock can list only its own apps. |
+| **A dock that replaces your taskbar** | Mirrors your real taskbar, same pinned apps and order, and can keep following it while holding extra pins of its own. Real icons and names, a dot on apps that want your attention, and on several monitors each dock can list only its own apps. |
 | **Native where it counts** | The tray opens the real Windows flyout, and Quit ends an app like Task Manager's End task. |
 | **Out of your way** | Fixed, Smart or Peek modes, and both stay hidden over fullscreen games, with a game mode that also removes the input hooks. |
 | **Made for your setup** | Every monitor, one monitor, or a specific one. Solid, glass or Material You styles with your own accent color, and an optional winter theme. English, Turkish, German, Spanish, French, Polish, Arabic and Simplified Chinese. Every option lives in a plain `settings.json`. |
@@ -99,11 +99,13 @@ Nectar also runs on X11 desktops such as Cinnamon (Linux Mint), MATE, Xfce and G
 
 | Panel | What it does |
 | --- | --- |
-| **Music** | Album art, track info, playback controls, a visualizer, and a switch between several playing apps. |
+| **Music** | Album art, track info, playback controls, a visualizer, a switch between several playing apps, and a click on the song title to open the player. |
 | **Control Center** | Wi-Fi (with sign-in for networks that need a login page), Bluetooth, Do Not Disturb, volume and brightness, and a volume slider and mute button for each app. Drag tiles, buttons and sliders into your own layout. |
 | **Status** | Battery (hidden on desktops without one) and weather, in a layout you choose. |
-| **Calendar** | Day, week, month and agenda views, your own events and a to-do list, a countdown timer with presets and a stopwatch. |
+| **Calendar** | Day, week, month and agenda views, your own events and a to-do list, a countdown timer with presets, a stopwatch, an optional Pomodoro timer, and calendar links or several CalDAV accounts. |
 | **Shelf** | Drop files or text on the notch and drag them out later. |
+
+**Notch pop-ups.** Optionally, the notch can show the new song when the track changes and say when an audio device connects or disconnects.
 
 **AI agents.** Turn on Settings > Notch > AI agents and the notch shows what an agent is doing, with a mascot and Allow or Deny buttons. Claude Code works out of the box. To connect your own tool, see the [agent guide](docs/agents.md).
 
@@ -191,6 +193,7 @@ These are ideas under consideration, not promises. Requests come from [issues](h
 - [ ] A quick-ask box in the notch that runs a command you set up yourself
 
 **Done recently**
+- [x] A Pomodoro tab, notch pop-ups, several CalDAV accounts, dock pins alongside the taskbar's and the dock's quick actions menu
 - [x] A winter theme, following the taskbar's pins, per-monitor app lists and a fix for the dock flickering on hover
 - [x] Notch options (open on click, position, panel shortcut), separate dock icons per browser profile, a game mode and a mute button per app
 - [x] A fixed dock that can float over windows, window previews that fit the screen and a Wi-Fi sign-in button
