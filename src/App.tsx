@@ -2130,7 +2130,7 @@ function App() {
       return Math.min(200 + totalWidgets * 65, 530) + dualClockExtra;
     }
     if (isMusicMode && isHovered) return mediaLayout === 'compact' ? 300 : 340;
-    if (notchToast && !isHovered) return 300;
+    if (notchToast && !isHovered) return 360;
     if ((showPowerPulse || showLowBatteryPulse || showUpdatePulse) && !isHovered) return 200;
 
     let w = 140 + dualClockExtra + (agentWings ? (isMusicMode ? 24 : 56) : 0);
