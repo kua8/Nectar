@@ -504,6 +504,7 @@
   "dockmenu.pin": "Dock'a Sabitle",
   "dockmenu.changeIcon": "Simgeyi Değiştir...",
   "dockmenu.resetIcon": "Simgeyi Sıfırla",
+  "dockmenu.quickActions": "Hızlı eylemler (Win+X)",
   "dockmenu.addApp": "Dock'a Uygulama Ekle...",
   "dockmenu.options": "Nectar Seçenekleri",
   "dockmenu.openCalendar": "Takvimi Aç",

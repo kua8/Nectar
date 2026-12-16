@@ -554,6 +554,7 @@
   "dockmenu.pin": "An Dock anheften",
   "dockmenu.changeIcon": "Symbol ändern …",
   "dockmenu.resetIcon": "Symbol zurücksetzen",
+  "dockmenu.quickActions": "Schnellzugriffe (Win+X)",
   "dockmenu.addApp": "App zum Dock hinzufügen …",
   "dockmenu.options": "Nectar-Optionen",
   "dockmenu.openCalendar": "Kalender öffnen",

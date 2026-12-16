@@ -550,6 +550,7 @@
   "dockmenu.pin": "Pin to Dock",
   "dockmenu.changeIcon": "Change Icon...",
   "dockmenu.resetIcon": "Reset Icon",
+  "dockmenu.quickActions": "Quick actions (Win+X)",
   "dockmenu.addApp": "Add App to Dock...",
   "dockmenu.options": "Nectar Options",
   "dockmenu.openCalendar": "Open Calendar",

@@ -607,6 +607,11 @@ pub async fn open_app(app: AppHandle, window: Window, app_name: String, args: Op
         return;
     }
 
+    if app_name == "quicklinks" {
+        tauri::async_runtime::spawn_blocking(|| send_win_chord(windows::Win32::UI::Input::KeyboardAndMouse::VK_X));
+        return;
+    }
+
     if app_name == "taskmgr" {
         tauri::async_runtime::spawn_blocking(|| {
             let root = std::env::var("SystemRoot").unwrap_or_else(|_| "C:\\Windows".to_string());

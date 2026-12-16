@@ -550,6 +550,7 @@
   "dockmenu.pin": "固定到程序坞",
   "dockmenu.changeIcon": "更改图标...",
   "dockmenu.resetIcon": "重置图标",
+  "dockmenu.quickActions": "快捷操作 (Win+X)",
   "dockmenu.addApp": "添加应用到程序坞...",
   "dockmenu.options": "Nectar 选项",
   "dockmenu.openCalendar": "打开日历",

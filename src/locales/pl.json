@@ -550,6 +550,7 @@
   "dockmenu.pin": "Przypnij do docka",
   "dockmenu.changeIcon": "Zmień ikonę...",
   "dockmenu.resetIcon": "Przywróć ikonę",
+  "dockmenu.quickActions": "Szybkie akcje (Win+X)",
   "dockmenu.addApp": "Dodaj aplikację do docka...",
   "dockmenu.options": "Opcje Nectar",
   "dockmenu.openCalendar": "Otwórz Kalendarz",

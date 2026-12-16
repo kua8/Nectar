@@ -2107,6 +2107,14 @@ const Dock = memo(function Dock() {
         >
           {contextMenu.app ? (
             <>
+              {contextMenu.app.path === 'start' && (
+                <>
+                  <div className="menu-item" onClick={() => { closeMenu(); invoke('open_app', { appName: 'quicklinks' }); }}>
+                    {t("dockmenu.quickActions")}
+                  </div>
+                  <div className="menu-divider" />
+                </>
+              )}
               {contextMenu.app.is_running && contextMenu.app.path !== 'start' && (
                 <>
                   <div className="menu-item" onClick={() => { handleNewInstance(contextMenu.app!); closeMenu(); }}>
@@ -2115,7 +2123,7 @@ const Dock = memo(function Dock() {
                   <div className="menu-divider" />
                 </>
               )}
-              {!followTaskbar && <div className="menu-item" onClick={() => togglePin(contextMenu.app!)}>
+              {!followTaskbar && contextMenu.app.path !== 'start' && <div className="menu-item" onClick={() => togglePin(contextMenu.app!)}>
                 {contextMenu.app.is_pinned ? t("dockmenu.unpin") : t("dockmenu.pin")}
               </div>}
               {(contextMenu.app.is_pinned || contextMenu.app.is_running) && contextMenu.app.path !== 'start' && (
