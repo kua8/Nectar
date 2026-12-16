@@ -150,6 +150,8 @@ fn main() {
             get_drives,
             open_dock_extra,
             bluetooth_audio::bluetooth_set_connected,
+            tray_apps::tray_apps,
+            tray_apps::open_tray_app,
             night_light::get_night_light,
             night_light::set_night_light,
             audio_devices::get_audio_devices,

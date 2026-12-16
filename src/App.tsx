@@ -491,7 +491,7 @@ function App() {
   const wifiConnected = wifiStatus?.connected ?? false;
   const [bluetoothEnabled, setBluetoothEnabled] = useState(true);
   const [settingsLegacyMode, setSettingsLegacyMode] = useState(() => localStorage.getItem("nectar-legacy-mode") === "true");
-  const [ccView, setCcView] = useState<'main' | 'wifi' | 'bluetooth' | 'audio'>('main');
+  const [ccView, setCcView] = useState<'main' | 'wifi' | 'bluetooth' | 'audio' | 'tray'>('main');
   const showConnections = !settingsLegacyMode && ccView !== 'main';
   const [lanStatus, setLanStatus] = useState<{ present: boolean; connected: boolean; name: string } | null>(null);
   const showLan = !settingsLegacyMode && !!lanStatus?.connected && !(wifiStatus?.enabled && wifiStatus.connected);
@@ -2811,7 +2811,7 @@ function App() {
                       <ConnectionsView
                         kind={ccView}
                         onBack={() => setCcView('main')}
-                        onOpenWindowsSettings={() => { invoke(ccView === 'wifi' ? 'open_wifi_settings' : ccView === 'audio' ? 'open_sound_settings' : 'open_bluetooth_settings'); }}
+                        onOpenWindowsSettings={() => { invoke(ccView === 'tray' ? 'open_tray_window' : ccView === 'wifi' ? 'open_wifi_settings' : ccView === 'audio' ? 'open_sound_settings' : 'open_bluetooth_settings'); }}
                         tip={tip}
                       />
                     )}
@@ -2912,19 +2912,25 @@ function App() {
                           <Sunset size={16} strokeWidth={2} />
                         </button>
                       )}
-                      <button
-                        className={`cc-circular-btn ${batterySaverEnabled ? 'active' : ''}`}
-                        style={ccStyle("buttons", "battery-saver")}
-                        {...tip(t("cc.batterySaver"))}
-                        onClick={(e) => { e.stopPropagation(); openBatterySaverSettings(); }}
-                      >
-                        <BatterySaverIcon />
-                      </button>
+                      {hasBattery && (
+                        <button
+                          className={`cc-circular-btn ${batterySaverEnabled ? 'active' : ''}`}
+                          style={ccStyle("buttons", "battery-saver")}
+                          {...tip(t("cc.batterySaver"))}
+                          onClick={(e) => { e.stopPropagation(); openBatterySaverSettings(); }}
+                        >
+                          <BatterySaverIcon />
+                        </button>
+                      )}
                       <button
                         className="cc-circular-btn"
                         style={ccStyle("buttons", "tray")}
                         {...tip(t("cc.tray"))}
-                        onClick={(e) => { e.stopPropagation(); invoke("open_tray_window"); }}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!isLinux && !settingsLegacyMode && localStorage.getItem("nectar-notch-tray-apps") === "true") setCcView('tray');
+                          else invoke("open_tray_window");
+                        }}
                       >
                         <TrayIcon />
                       </button>

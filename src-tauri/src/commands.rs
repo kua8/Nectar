@@ -2536,7 +2536,7 @@ pub fn open_media_source_app() {
 pub fn set_volume(volume: f32) { if let Some(sender) = COMMAND_SENDER.get() { let _ = sender.send(crate::types::SystemCommand::SetVolume(volume)); } }
 
 /// Full path of a process, None if we can't open it.
-unsafe fn process_image_path(pid: u32) -> Option<String> {
+pub(crate) unsafe fn process_image_path(pid: u32) -> Option<String> {
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::Threading::{
         OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32,
@@ -2559,7 +2559,7 @@ unsafe fn process_image_path(pid: u32) -> Option<String> {
 
 /// Friendly exe name from version info (FileDescription), else the file stem.
 /// Cached because the mixer polls.
-unsafe fn friendly_process_name(path: &str) -> String {
+pub(crate) unsafe fn friendly_process_name(path: &str) -> String {
     let cache = PROCESS_NAME_CACHE.get_or_init(|| std::sync::Mutex::new(HashMap::new()));
     if let Ok(guard) = cache.lock() {
         if let Some(name) = guard.get(path) {

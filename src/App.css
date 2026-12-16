@@ -2952,3 +2952,35 @@ img {
     margin-right: 6px;
     color: var(--nectar-text-muted, rgba(255, 255, 255, 0.6));
 }
+
+.cv-list.cv-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-content: start;
+    gap: 4px;
+}
+
+.cv-grid > .cv-hint {
+    grid-column: 1 / -1;
+}
+
+.cv-row.cv-tray {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    min-width: 0;
+    padding: 8px 2px 7px;
+}
+
+.cv-row.cv-tray .cv-name {
+    flex: none;
+    width: 100%;
+    text-align: center;
+    font-size: 10px;
+}
+
+.cv-tray-icon {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+}

@@ -26,8 +26,14 @@ interface OutputDevice {
   is_default: boolean;
 }
 
+interface TrayApp {
+  path: string;
+  name: string;
+  icon: string | null;
+}
+
 interface Props {
-  kind: "wifi" | "bluetooth" | "audio";
+  kind: "wifi" | "bluetooth" | "audio" | "tray";
   onBack: () => void;
   onOpenWindowsSettings: () => void;
   tip?: (text: string | undefined) => Record<string, unknown>;
@@ -121,6 +127,7 @@ function AppVolumes() {
 export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () => ({}) }: Props) {
   const [networks, setNetworks] = useState<WifiNetwork[] | null>(null);
   const [devices, setDevices] = useState<BluetoothDeviceInfo[] | null>(null);
+  const [trayApps, setTrayApps] = useState<TrayApp[] | null>(null);
   const [outputs, setOutputs] = useState<OutputDevice[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
@@ -143,12 +150,14 @@ export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () 
         invoke<boolean>("wifi_needs_sign_in").then(setNeedsSignIn).catch(() => {});
         setNetworks(await invoke<WifiNetwork[]>("wifi_scan"));
       }
+      else if (kind === "tray") setTrayApps(await invoke<TrayApp[]>("tray_apps"));
       else if (kind === "audio") setOutputs(await invoke<OutputDevice[]>("get_audio_devices"));
       else setDevices(await invoke<BluetoothDeviceInfo[]>("bluetooth_devices"));
       setError("");
     } catch (e) {
       setError(String(e));
       if (kind === "wifi") setNetworks((prev) => prev ?? []);
+      else if (kind === "tray") setTrayApps((prev) => prev ?? []);
       else if (kind === "audio") setOutputs((prev) => prev ?? []);
       else setDevices((prev) => prev ?? []);
     }
@@ -200,11 +209,11 @@ export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () 
     void run(ssid, () => invoke("wifi_connect", { ssid, password: key }));
   };
 
-  const list = kind === "wifi" ? networks : kind === "audio" ? outputs : devices;
+  const list = kind === "wifi" ? networks : kind === "audio" ? outputs : kind === "tray" ? trayApps : devices;
   const loading = list === null;
   const empty = list?.length === 0;
-  const title = t(kind === "wifi" ? "connections.wifi.title" : kind === "audio" ? "connections.audio.title" : "connections.bluetooth.title");
-  const emptyText = t(kind === "wifi" ? "connections.wifi.empty" : kind === "audio" ? "connections.audio.empty" : "connections.bluetooth.empty");
+  const title = t(kind === "wifi" ? "connections.wifi.title" : kind === "audio" ? "connections.audio.title" : kind === "tray" ? "cc.tray" : "connections.bluetooth.title");
+  const emptyText = t(kind === "wifi" ? "connections.wifi.empty" : kind === "audio" ? "connections.audio.empty" : kind === "tray" ? "connections.tray.empty" : "connections.bluetooth.empty");
 
   return (
     <div className="cv-root" onClick={(e) => e.stopPropagation()}>
@@ -213,10 +222,10 @@ export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () 
           <ChevronLeft size={16} />
         </button>
         <span className="cv-title">{title}</span>
-        <button className="cv-link" onClick={onOpenWindowsSettings}>{t("connections.windowsSettings")}</button>
+        <button className="cv-link" onClick={onOpenWindowsSettings}>{t(kind === "tray" ? "connections.tray.native" : "connections.windowsSettings")}</button>
       </div>
 
-      <div className="cv-list">
+      <div className={`cv-list${kind === "tray" ? " cv-grid" : ""}`}>
         {loading && <div className="cv-hint">{kind === "wifi" ? t("connections.scanning") : t("connections.loading")}</div>}
         {!loading && empty && !error && <div className="cv-hint">{emptyText}</div>}
 
@@ -233,6 +242,13 @@ export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () 
         ))}
 
         {kind === "audio" && <AppVolumes />}
+
+        {kind === "tray" && trayApps?.map((app) => (
+          <div key={app.path} className="cv-row cv-tray" {...tip(app.name)} onClick={() => void run(app.path, () => invoke("open_tray_app", { path: app.path }))}>
+            {app.icon ? <img className="cv-tray-icon" src={app.icon} alt="" /> : <span className="cv-tray-icon" />}
+            <span className="cv-name">{app.name}</span>
+          </div>
+        ))}
 
         {kind === "wifi" && needsSignIn && (
           <div className="cv-row" onClick={() => void run("sign-in", () => invoke("wifi_open_sign_in"))}>
