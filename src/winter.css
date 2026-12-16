@@ -101,6 +101,15 @@
     background: var(--winter-cap-mid) left top / 128px 18px round no-repeat;
 }
 
+:root.winter .dock-icon-wrapper:hover {
+    z-index: 5;
+}
+
+/* The tile is see-through, so the snow would show through it */
+:root.winter .dock-icon-wrapper:hover .dock-icon {
+    background: #24436e !important;
+}
+
 :root.winter .winter-icicles {
     display: block;
     top: calc(100% - 1px);
