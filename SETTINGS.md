@@ -22,6 +22,8 @@ Edit `settings.json` with any text editor while Nectar is running. Changes are a
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `nectar-dock-enabled` | `"true"` / `"false"` | `"true"` | Show or hide the Nectar Dock (taskbar replacement). |
+| `nectar-notch-track-popup` | `"true"` / `"false"` | `"false"` | Show the song and artist in the closed notch when the track changes. |
+| `nectar-notch-device-alerts` | `"true"` / `"false"` | `"false"` | Show in the notch when headphones or speakers connect or disconnect. |
 | `nectar-notch-enabled` | `"true"` / `"false"` | `"true"` | Show or hide the notch. The dock and the hotkeys keep working. |
 | `nectar-dock-mode` | `"fixed"` / `"smart"` / `"peek"` | `"smart"` | Dock visibility behavior. **fixed** = always visible as AppBar. **smart** = auto-hide when overlapped by another window or a fullscreen app. **peek** = hidden until cursor approaches bottom edge. Smart/peek still reveal on hover and are clickable even over a fullscreen app — only a thin pre-emptive strip right at the screen edge stays click-through, so other apps' own edge-hugging UI (e.g. a Snipping Tool selection) is never intercepted. |
 | `nectar-dock-preview-enabled` | `"true"` / `"false"` | `"true"` | Show window thumbnail previews when hovering dock icons. |

@@ -120,6 +120,23 @@ img {
     position: relative;
 }
 
+.notch-toast {
+    max-width: 100%;
+    padding: 0 12px;
+}
+
+.notch-toast .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.notch-toast svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+}
+
 .power-pulse-content {
     display: flex;
     align-items: center;

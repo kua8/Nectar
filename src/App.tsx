@@ -45,7 +45,7 @@ import {
   type NotchDateFormat,
   type NotchDatePosition,
 } from "./notchDate";
-import {
+import { Headphones,
   ChevronRight,
   Cpu,
   MemoryStick,
@@ -447,6 +447,24 @@ function App() {
       lowBatteryPulseShownRef.current = false;
     }
   }, [batteryLevel, isCharging, lowBatteryThreshold, isReady, notchMode, triggerEventPeek, hasBattery]);
+
+  // A short line in the closed notch: the new track, or a device that came or went.
+  const [notchToast, setNotchToast] = useState<{ device: boolean; text: string } | null>(null);
+  const toastTimeoutRef = useRef<any>(null);
+  const showNotchToast = useCallback((device: boolean, text: string) => {
+    setNotchToast({ device, text });
+    if (toastTimeoutRef.current) clearTimeout(toastTimeoutRef.current);
+    toastTimeoutRef.current = setTimeout(() => setNotchToast(null), 3500);
+    triggerEventPeek(3500);
+  }, [triggerEventPeek]);
+
+  useEffect(() => {
+    const unlisten = listen<{ name: string; connected: boolean }>("device-changed", ({ payload }) => {
+      if (localStorage.getItem("nectar-notch-device-alerts") !== "true") return;
+      showNotchToast(true, t(payload.connected ? "device.connected" : "device.disconnected", { name: payload.name }));
+    });
+    return () => { unlisten.then(f => f()); };
+  }, [showNotchToast, t]);
 
   // Weather state (managed by useWeather hook)
 
@@ -1270,7 +1288,11 @@ function App() {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
+  // The break that follows a focus session.
+  const breakRef = useRef(0);
+
   const startTimerSeconds = (seconds: number) => {
+    breakRef.current = 0;
     // Unlock audio on this click so the chime can play later.
     getTimerChimeCtx();
     setTimerTotalSeconds(seconds);
@@ -1288,7 +1310,13 @@ function App() {
     }
     setIsTimerRunning(!isTimerRunning);
   };
+  const startFocus = (work: number, rest: number) => {
+    startTimerSeconds(work);
+    breakRef.current = rest;
+  };
+
   const resetTimer = () => {
+    breakRef.current = 0;
     setIsTimerRunning(false);
     setTimerSeconds(0);
     setTimerTotalSeconds(0);
@@ -1339,7 +1367,7 @@ function App() {
 
   useEffect(() => {
     if (!isTimerFinished) return;
-    const dismiss = setTimeout(resetTimer, 6000);
+    const dismiss = setTimeout(() => breakRef.current ? startTimerSeconds(breakRef.current) : resetTimer(), 6000);
     return () => clearTimeout(dismiss);
   }, [isTimerFinished]);
 
@@ -1362,6 +1390,11 @@ function App() {
         && nectarMode === 'status' && !isHovered && (isNewTrackWhilePlaying || justStartedPlaying)) {
       manualMusicRef.current = false;
       setNectarMode('music');
+    }
+
+    if (isNewTrackWhilePlaying && lastTrackRef.current !== null && mediaInfo.title && !isHovered
+        && localStorage.getItem("nectar-notch-track-popup") === "true") {
+      showNotchToast(false, [mediaInfo.title, mediaInfo.artist].filter(Boolean).join(" • "));
     }
 
     lastTrackRef.current = mediaInfo.title;
@@ -2097,6 +2130,7 @@ function App() {
       return Math.min(200 + totalWidgets * 65, 530) + dualClockExtra;
     }
     if (isMusicMode && isHovered) return mediaLayout === 'compact' ? 300 : 340;
+    if (notchToast && !isHovered) return 300;
     if ((showPowerPulse || showLowBatteryPulse || showUpdatePulse) && !isHovered) return 200;
 
     let w = 140 + dualClockExtra + (agentWings ? (isMusicMode ? 24 : 56) : 0);
@@ -2351,7 +2385,7 @@ function App() {
 
                       <div className="metadata-controls-section-middle">
                         <div className="track-header-row">
-                          <div className="track-info-middle">
+                          <div className="track-info-middle" style={{ cursor: "pointer" }} {...tip(t("media.openApp"))} onClick={(e) => { e.stopPropagation(); invoke("open_media_source_app").catch(() => { }); }}>
                             <TitleMarquee title={mediaInfo.title} />
                             <span className="premium-artist">{mediaInfo.artist}</span>
                           </div>
@@ -2461,7 +2495,18 @@ function App() {
                   >
                     <div className="main-row">
                       <AnimatePresence mode="wait">
-                        {(showPowerPulse || showLowBatteryPulse || showUpdatePulse) && !isHovered ? (
+                        {notchToast && !isHovered ? (
+                          <motion.div
+                            key="toast-view"
+                            initial={{ opacity: 0, scale: 0.95, filter: "blur(4px)" }}
+                            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
+                            exit={{ opacity: 0, scale: 1.05, filter: "blur(4px)" }}
+                            className="power-pulse-content notch-toast"
+                          >
+                            {notchToast.device ? <Headphones size={16} /> : <MusicNoteIcon className="music-placeholder-svg-small" />}
+                            <span className="label">{notchToast.text}</span>
+                          </motion.div>
+                        ) : (showPowerPulse || showLowBatteryPulse || showUpdatePulse) && !isHovered ? (
                           showUpdatePulse ? (
                             <motion.div
                               key="update-pulse-view"
@@ -3008,6 +3053,7 @@ function App() {
                         isTimerRunning={isTimerRunning}
                         formatTimerTime={formatTimerTime}
                         onStartTimer={startTimerSeconds}
+                        onStartFocus={startFocus}
                         onToggleTimer={toggleTimer}
                         onResetTimer={resetTimer}
                         stopwatch={stopwatch}

@@ -1,3 +1,4 @@
+import { NotchAlerts } from "./NotchAlerts";
 import { AgentSounds } from "./AgentSounds";
 import { AgentIntro } from "./AgentIntro";
 import { NotchEdgeDelay } from "./NotchEdgeDelay";
@@ -435,6 +436,7 @@ export function NotchTab({
       </SettingSection>
 
       <SettingSection id="notch-music" title={t("notch.section.music")}>
+        <NotchAlerts />
         <SettingRow icon={Music} label={t("notch.musicMode")} desc={t("notch.musicMode.desc")}>
           <label className="toggle-switch">
             <input type="checkbox" checked={musicModeEnabled} onChange={toggleMusicMode} />

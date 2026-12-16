@@ -9,6 +9,7 @@ type Tab = "timer" | "stopwatch";
 
 const TAB_KEY = "nectar-clock-tab";
 const PRESETS = [5, 15, 25, 50];
+const FOCUS = [[25, 5], [50, 10]];
 
 export function StopwatchReadout({ base, startedAt, precise }: { base: number; startedAt: number | null; precise: boolean }) {
   const [now, setNow] = useState(() => Date.now());
@@ -47,6 +48,7 @@ interface Props {
   isTimerRunning: boolean;
   formatTimerTime: (seconds: number) => string;
   onStartTimer: (seconds: number) => void;
+  onStartFocus: (work: number, rest: number) => void;
   onToggleTimer: () => void;
   onResetTimer: () => void;
   stopwatch: Stopwatch;
@@ -60,6 +62,7 @@ export function NotchClock({
   isTimerRunning,
   formatTimerTime,
   onStartTimer,
+  onStartFocus,
   onToggleTimer,
   onResetTimer,
   stopwatch,
@@ -136,6 +139,11 @@ export function NotchClock({
               {PRESETS.map((mins) => (
                 <button key={mins} onClick={() => onStartTimer(mins * 60)} className="preset-btn-small">
                   {mins}m
+                </button>
+              ))}
+              {FOCUS.map(([work, rest]) => (
+                <button key={`${work}-${rest}`} onClick={() => onStartFocus(work * 60, rest * 60)} className="preset-btn-small" title={t("clock.focus", { work, rest })}>
+                  {work}/{rest}
                 </button>
               ))}
             </div>

@@ -222,7 +222,7 @@ export function CompactMediaPlayer({
             )}
           </AnimatePresence>
         </div>
-        <div className="cmp-track">
+        <div className="cmp-track" style={{ cursor: "pointer" }} title={t("media.openApp")} onClick={(e) => { e.stopPropagation(); invoke("open_media_source_app").catch(() => { }); }}>
           <TitleMarquee title={mediaInfo.title} />
           <span className="cmp-artist">{mediaInfo.artist}</span>
         </div>
