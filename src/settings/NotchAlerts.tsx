@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { Headphones, ListMusic, type LucideIcon } from "lucide-react";
+import { Headphones, Hourglass, ListMusic, type LucideIcon } from "lucide-react";
 import { SettingRow } from "./SettingRow";
 import { useT } from "../i18n";
 
-function Switch({ icon, id, label }: { icon: LucideIcon; id: string; label: "notch.trackPopup" | "notch.deviceAlerts" }) {
+function Switch({ icon, id, label }: { icon: LucideIcon; id: string; label: "notch.trackPopup" | "notch.deviceAlerts" | "notch.pomodoro" }) {
   const t = useT();
   const [on, setOn] = useState(() => localStorage.getItem(id) === "true");
 
@@ -23,6 +23,10 @@ function Switch({ icon, id, label }: { icon: LucideIcon; id: string; label: "not
       </label>
     </SettingRow>
   );
+}
+
+export function NotchPomodoro() {
+  return <Switch icon={Hourglass} id="nectar-notch-pomodoro" label="notch.pomodoro" />;
 }
 
 export function NotchAlerts() {

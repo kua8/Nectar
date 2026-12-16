@@ -22,6 +22,7 @@ Edit `settings.json` with any text editor while Nectar is running. Changes are a
 | Key | Type | Default | Description |
 |-----|------|---------|-------------|
 | `nectar-dock-enabled` | `"true"` / `"false"` | `"true"` | Show or hide the Nectar Dock (taskbar replacement). |
+| `nectar-notch-pomodoro` | `"true"` / `"false"` | `"false"` | A Pomodoro tab next to the countdown timer. |
 | `nectar-notch-track-popup` | `"true"` / `"false"` | `"false"` | Show the song and artist in the closed notch when the track changes. |
 | `nectar-notch-device-alerts` | `"true"` / `"false"` | `"false"` | Show in the notch when headphones or speakers connect or disconnect. |
 | `nectar-notch-enabled` | `"true"` / `"false"` | `"true"` | Show or hide the notch. The dock and the hotkeys keep working. |

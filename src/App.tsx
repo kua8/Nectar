@@ -45,7 +45,7 @@ import {
   type NotchDateFormat,
   type NotchDatePosition,
 } from "./notchDate";
-import { Headphones,
+import { BellRing, Headphones,
   ChevronRight,
   Cpu,
   MemoryStick,
@@ -738,7 +738,8 @@ function App() {
   const [settingsStopwatchEnabled, setSettingsStopwatchEnabled] = useState(
     () => (localStorage.getItem("nectar-stopwatch-enabled") ?? localStorage.getItem("nectar-calendar-enabled")) !== "false",
   );
-  const showClockColumn = settingsTimerEnabled || settingsStopwatchEnabled;
+  const [settingsPomodoroEnabled, setSettingsPomodoroEnabled] = useState(() => localStorage.getItem("nectar-notch-pomodoro") === "true");
+  const showClockColumn = settingsTimerEnabled || settingsStopwatchEnabled || settingsPomodoroEnabled;
   const [settingsDualClockEnabled, setSettingsDualClockEnabled] = useState(() => localStorage.getItem("nectar-dual-clock-enabled") === "true");
   const [dualClockZone, setDualClockZone] = useState(() => localStorage.getItem("nectar-dual-clock-zone") || DEFAULT_DUAL_CLOCK_ZONE);
   const [dualClockLabel, setDualClockLabel] = useState(() => localStorage.getItem("nectar-dual-clock-label") || DEFAULT_DUAL_CLOCK_ZONE);
@@ -829,6 +830,7 @@ function App() {
       setSettingsTimerEnabled((getVal("nectar-timer-enabled") ?? getVal("nectar-calendar-enabled", "true")) !== "false");
       setSettingsTimerSoundEnabled(getVal("nectar-timer-sound-enabled", "true") !== "false");
       setSettingsStopwatchEnabled((getVal("nectar-stopwatch-enabled") ?? getVal("nectar-calendar-enabled", "true")) !== "false");
+      setSettingsPomodoroEnabled(getVal("nectar-notch-pomodoro", "false") === "true");
       setSettingsDualClockEnabled(getVal("nectar-dual-clock-enabled", "false") === "true");
       setDualClockZone(getVal("nectar-dual-clock-zone") || DEFAULT_DUAL_CLOCK_ZONE);
       setDualClockLabel(getVal("nectar-dual-clock-label") || DEFAULT_DUAL_CLOCK_ZONE);
@@ -995,6 +997,7 @@ function App() {
       "nectar-timer-sound-enabled": setSettingsTimerSoundEnabled,
       "nectar-notch-timer-progress": setSettingsTimerProgressEnabled,
       "nectar-stopwatch-enabled": setSettingsStopwatchEnabled,
+      "nectar-notch-pomodoro": setSettingsPomodoroEnabled,
       "nectar-dual-clock-enabled": setSettingsDualClockEnabled,
       "nectar-dual-clock-zone": (value) => setDualClockZone(String(value)),
       "nectar-dual-clock-label": (value) => setDualClockLabel(String(value)),
@@ -1288,17 +1291,26 @@ function App() {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // The break that follows a focus session.
-  const breakRef = useRef(0);
+  // A running Pomodoro swaps between focus and break until it is reset.
+  const [pomodoro, setPomodoro] = useState<{ work: number; rest: number; onBreak: boolean } | null>(null);
 
-  const startTimerSeconds = (seconds: number) => {
-    breakRef.current = 0;
+  const runCountdown = (seconds: number) => {
     // Unlock audio on this click so the chime can play later.
     getTimerChimeCtx();
     setTimerTotalSeconds(seconds);
     setTimerSeconds(seconds);
     setIsTimerRunning(true);
     setIsTimerFinished(false);
+  };
+
+  const startTimerSeconds = (seconds: number) => {
+    setPomodoro(null);
+    runCountdown(seconds);
+  };
+
+  const startFocus = (work: number, rest: number) => {
+    setPomodoro({ work, rest, onBreak: false });
+    runCountdown(work);
   };
 
   const toggleTimer = () => {
@@ -1310,13 +1322,8 @@ function App() {
     }
     setIsTimerRunning(!isTimerRunning);
   };
-  const startFocus = (work: number, rest: number) => {
-    startTimerSeconds(work);
-    breakRef.current = rest;
-  };
-
   const resetTimer = () => {
-    breakRef.current = 0;
+    setPomodoro(null);
     setIsTimerRunning(false);
     setTimerSeconds(0);
     setTimerTotalSeconds(0);
@@ -1327,15 +1334,15 @@ function App() {
     ? Math.min(1, Math.max(0, (timerTotalSeconds - timerSeconds) / timerTotalSeconds))
     : (isTimerFinished ? 1 : 0);
   const timerProgressPercent = Math.round(timerProgressRatio * 1000) / 10;
-  const showTimerProgressBar = settingsTimerProgressEnabled && settingsTimerEnabled && (
+  const showTimerProgressBar = settingsTimerProgressEnabled && (settingsTimerEnabled || settingsPomodoroEnabled) && (
     (timerTotalSeconds > 0 && (isTimerRunning || timerSeconds > 0)) || isTimerFinished
   );
 
   const stopwatch = useStopwatch();
 
   useEffect(() => {
-    if (!settingsTimerEnabled) resetTimer();
-  }, [settingsTimerEnabled]);
+    if (pomodoro ? !settingsPomodoroEnabled : !settingsTimerEnabled) resetTimer();
+  }, [settingsTimerEnabled, settingsPomodoroEnabled]);
 
   useEffect(() => {
     if (!settingsStopwatchEnabled) stopwatch.reset();
@@ -1367,7 +1374,12 @@ function App() {
 
   useEffect(() => {
     if (!isTimerFinished) return;
-    const dismiss = setTimeout(() => breakRef.current ? startTimerSeconds(breakRef.current) : resetTimer(), 6000);
+    const dismiss = setTimeout(() => {
+      if (!pomodoro) return resetTimer();
+      const onBreak = !pomodoro.onBreak;
+      setPomodoro({ ...pomodoro, onBreak });
+      runCountdown(onBreak ? pomodoro.rest : pomodoro.work);
+    }, 6000);
     return () => clearTimeout(dismiss);
   }, [isTimerFinished]);
 
@@ -2593,7 +2605,7 @@ function App() {
                               <div
                                 className="time-flip-container"
                                 onClick={cycleNotchMode}
-                                style={batteryLow ? { minWidth: Math.max(96, Math.ceil(t("battery.low").length * 10), dualClockSize?.main ?? 0) } : dualClockSize ? { minWidth: dualClockSize.main } : undefined}
+                                style={batteryLow || isTimerFinished ? { minWidth: Math.max(96, Math.ceil(t(batteryLow ? "battery.low" : "clock.done").length * 10), dualClockSize?.main ?? 0) } : dualClockSize ? { minWidth: dualClockSize.main } : undefined}
                               >
                                 <AnimatePresence initial={false}>
                                   {isCompactTimerVisible || isTimerFinished ? (
@@ -2605,7 +2617,9 @@ function App() {
                                       exit={{ rotateX: 90, opacity: 0 }}
                                       transition={{ type: "spring", stiffness: 600, damping: 30 }}
                                     >
-                                      {isTimerRunning || isTimerFinished
+                                      {isTimerFinished ? (
+                                        <><BellRing size={13} />{t(!pomodoro ? "clock.done" : pomodoro.onBreak ? "clock.focusPhase" : "clock.breakPhase")}</>
+                                      ) : isTimerRunning
                                         ? formatTimerTime(timerSeconds)
                                         : <StopwatchReadout base={stopwatch.base} startedAt={stopwatch.startedAt} precise={false} />}
                                     </motion.span>
@@ -3048,6 +3062,8 @@ function App() {
                       <NotchClock
                         timerEnabled={settingsTimerEnabled}
                         stopwatchEnabled={settingsStopwatchEnabled}
+                        pomodoroEnabled={settingsPomodoroEnabled}
+                        pomodoro={pomodoro}
                         solo={!settingsCalendarEnabled}
                         timerSeconds={timerSeconds}
                         isTimerRunning={isTimerRunning}

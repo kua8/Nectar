@@ -1,4 +1,4 @@
-import { NotchAlerts } from "./NotchAlerts";
+import { NotchAlerts, NotchPomodoro } from "./NotchAlerts";
 import { AgentSounds } from "./AgentSounds";
 import { AgentIntro } from "./AgentIntro";
 import { NotchEdgeDelay } from "./NotchEdgeDelay";
@@ -367,6 +367,7 @@ export function NotchTab({
           </SettingRow>
         )}
 
+        <NotchPomodoro />
         <SettingRow icon={Timer} label={t("notch.stopwatch")} desc={t("notch.stopwatch.desc")}>
           <label className="toggle-switch">
             <input type="checkbox" checked={stopwatchEnabled} onChange={toggleStopwatchEnabled} />

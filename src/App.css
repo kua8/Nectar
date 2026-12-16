@@ -370,13 +370,23 @@ img {
 }
 
 .timer-finished {
-    color: #32d74b !important;
-    animation: timer-pulse 1.2s ease-in-out 3;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    color: var(--nectar-highlight, var(--nectar-text, white)) !important;
 }
 
-@keyframes timer-pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.45; }
+.timer-finished svg {
+    transform-origin: 50% 10%;
+    animation: timer-ring 1.2s ease-in-out 3;
+}
+
+@keyframes timer-ring {
+    0%, 60%, 100% { transform: rotate(0); }
+    10%, 30% { transform: rotate(16deg); }
+    20%, 40% { transform: rotate(-16deg); }
+    50% { transform: rotate(6deg); }
 }
 
 /* Side content containers */
@@ -2446,15 +2456,15 @@ img {
 }
 
 .notch-progress.finished .notch-progress-fill {
-    stroke: #32d74b;
+    stroke: var(--nectar-highlight, var(--nectar-text, white));
+    filter: drop-shadow(0 0 3px var(--nectar-highlight, var(--nectar-text, white)));
     transition: none;
     animation: timer-progress-done 3.6s ease-in-out forwards;
 }
 
 @keyframes timer-progress-done {
     0% { opacity: 0.7; }
-    17%, 50%, 83% { opacity: 1; }
-    33%, 67% { opacity: 0.35; }
+    15%, 80% { opacity: 1; }
     100% { opacity: 0; }
 }
 

@@ -5,7 +5,7 @@
     --winter-cap-left: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='18' viewBox='0 0 24 18'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.25' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23c4def7'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M24 4C13 3 3 7 1.5 14C1 17 4.5 17.5 6 14.5C8 10.5 14 9 24 9.5Z'/%3E%3C/svg%3E");
     --winter-cap-mid: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='18' viewBox='0 0 128 18' preserveAspectRatio='none'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.25' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23c4def7'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M0 4C14 1.5 26 6 42 4.2S74 1 92 3.6S116 6 128 4V9.5C121 9 119 9.5 117 13S110 16.5 108 12.5S104 9 96 9.6S84 8 74 8.6S66 9 64 11.5S58 13.5 56 11S50 8.6 40 9.4S28 10 26 13.5S20 15 19 11.5S12 8.8 0 9.5Z'/%3E%3C/svg%3E");
     --winter-cap-right: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='18' viewBox='0 0 24 18'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='.25' stop-color='%23ffffff'/%3E%3Cstop offset='1' stop-color='%23c4def7'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23g)' d='M0 4C11 3 21 7 22.5 14C23 17 19.5 17.5 18 14.5C16 10.5 10 9 0 9.5Z'/%3E%3C/svg%3E");
-    --winter-icicles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='118' height='15' viewBox='0 0 118 15'%3E%3ClinearGradient id='i' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f4fbff'/%3E%3Cstop offset='1' stop-color='%238fcbff' stop-opacity='.55'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23i)' d='M2 0h7L5.9 9q-0.4 1 -0.8 0ZM9 0h4L11.2 5q-0.2 1 -0.5 0ZM24 0h5L26.8 13q-0.3 1 -0.6 0ZM29 0h6L32.4 7q-0.4 1 -0.7 0ZM47 0h4L49.2 6q-0.2 1 -0.5 0ZM61 0h8L65.5 11q-0.5 1 -1.0 0ZM69 0h4L71.2 4.5q-0.2 1 -0.5 0ZM83 0h5L85.8 14.5q-0.3 1 -0.6 0ZM88 0h5L90.8 8q-0.3 1 -0.6 0ZM104 0h6L107.4 6q-0.4 1 -0.7 0ZM110 0h4L112.2 10q-0.2 1 -0.5 0Z'/%3E%3C/svg%3E");
+    --winter-icicles: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='16' viewBox='0 0 120 16' preserveAspectRatio='none'%3E%3ClinearGradient id='i' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffffff'/%3E%3Cstop offset='.3' stop-color='%23d6efff'/%3E%3Cstop offset='1' stop-color='%2386c4ff' stop-opacity='.75'/%3E%3C/linearGradient%3E%3Cpath fill='url(%23i)' d='M0 0H120V2L115 2C112.2 2.6 112.2 3.9 111.8 6Q111 7.6 110.2 6C109.8 3.9 109.8 2.6 107 2L104 2C100.5 2.6 100.2 5.5 99.8 9Q99 10.6 98.2 9C97.8 5.5 97.5 2.6 94 2L91 2C88.9 2.6 89.2 2.5 88.8 3.5Q88 5.1 87.2 3.5C86.8 2.5 87.1 2.6 85 2L80 2C75.8 2.6 75.2 8 74.8 13.5Q74 15.1 73.2 13.5C72.8 8 72.2 2.6 68 2L63 2C60.2 2.6 60.2 4.4 59.8 7Q59 8.6 58.2 7C57.8 4.4 57.8 2.6 55 2L50 2C47.9 2.6 48.2 3.3 47.8 5Q47 6.6 46.2 5C45.8 3.3 46.1 2.6 44 2L39 2C34.8 2.6 34.2 7.2 33.8 12Q33 13.6 32.2 12C31.8 7.2 31.2 2.6 27 2L23 2C20.9 2.6 21.2 2.8 20.8 4Q20 5.6 19.2 4C18.8 2.8 19.1 2.6 17 2L13 2C9.5 2.6 9.2 5 8.8 8Q8 9.6 7.2 8C6.8 5 6.5 2.6 3 2L0 2Z'/%3E%3C/svg%3E");
     --winter-flakes-near: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='190' height='130' viewBox='0 0 190 130'%3E%3Cpath d='M22 24l3.40 0.00M22 24l-3.40 0.00M22 24l1.70 2.96M22 24l-1.70 2.96M22 24l1.70 -2.96M22 24l-1.70 -2.96' stroke='%23fff' stroke-width='.8' stroke-linecap='round' opacity='0.95'/%3E%3Cpath d='M132 71l2.70 0.00M132 71l-2.70 0.00M132 71l1.35 2.35M132 71l-1.35 2.35M132 71l1.35 -2.35M132 71l-1.35 -2.35' stroke='%23fff' stroke-width='.8' stroke-linecap='round' opacity='0.8'/%3E%3Cpath d='M78 112l3.00 0.00M78 112l-3.00 0.00M78 112l1.50 2.61M78 112l-1.50 2.61M78 112l1.50 -2.61M78 112l-1.50 -2.61' stroke='%23fff' stroke-width='.8' stroke-linecap='round' opacity='0.85'/%3E%3Ccircle cx='68' cy='12' r='1.3' fill='%23fff' opacity='0.8'/%3E%3Ccircle cx='166' cy='34' r='1.8' fill='%23fff' opacity='0.85'/%3E%3Ccircle cx='46' cy='70' r='1.2' fill='%23fff' opacity='0.7'/%3E%3Ccircle cx='108' cy='44' r='1.6' fill='%23fff' opacity='0.75'/%3E%3Ccircle cx='178' cy='104' r='1.4' fill='%23fff' opacity='0.65'/%3E%3Ccircle cx='14' cy='100' r='1' fill='%23fff' opacity='0.6'/%3E%3C/svg%3E");
     --winter-flakes-far: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='110' height='90' viewBox='0 0 110 90'%3E%3Ccircle cx='9' cy='40' r='0.8' fill='%23cde9ff' opacity='0.6'/%3E%3Ccircle cx='38' cy='12' r='0.6' fill='%23cde9ff' opacity='0.5'/%3E%3Ccircle cx='63' cy='55' r='0.9' fill='%23cde9ff' opacity='0.45'/%3E%3Ccircle cx='91' cy='23' r='0.7' fill='%23cde9ff' opacity='0.6'/%3E%3Ccircle cx='82' cy='78' r='0.6' fill='%23cde9ff' opacity='0.5'/%3E%3Ccircle cx='29' cy='74' r='0.7' fill='%23cde9ff' opacity='0.4'/%3E%3Ccircle cx='52' cy='33' r='0.5' fill='%23cde9ff' opacity='0.35'/%3E%3Ccircle cx='104' cy='58' r='0.8' fill='%23cde9ff' opacity='0.4'/%3E%3C/svg%3E");
 }
@@ -114,14 +114,20 @@
     padding-bottom: 30px;
 }
 
+:root.winter .dock-icon-wrapper:has(.attention-badge) {
+    z-index: 5;
+}
+
 :root.winter .winter-icicles {
     display: block;
     top: calc(100% - 1px);
     left: 18px;
     right: 18px;
-    height: 15px;
+    height: 16px;
     z-index: 2;
-    background: var(--winter-icicles) repeat-x center top;
+    background: var(--winter-icicles) left top / 120px 16px round no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
     filter: drop-shadow(0 0 3px rgba(150, 210, 255, 0.55));
 }
 
