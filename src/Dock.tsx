@@ -379,6 +379,8 @@ function DockPreviewTooltip({
     const old = [...document.querySelectorAll<HTMLElement>('.preview-tooltip')].find((e) => e !== card);
     if (!old) return;
     morphedRef.current = true;
+    // The old card's live picture would otherwise stay behind at its old spot.
+    invoke('clear_live_thumbnails').catch(() => {});
     const from = old.getBoundingClientRect();
     // A frame later, once the card has been clamped to the screen.
     const frame = requestAnimationFrame(() => {
@@ -386,26 +388,11 @@ function DockPreviewTooltip({
       if (!to.width) return;
       const px = card.offsetWidth / to.width;
       const dx = (from.left + from.width / 2 - to.left - to.width / 2) * px;
-      // The frame changes size; what's inside keeps its final size and fades in.
-      const parts = [...card.children] as HTMLElement[];
-      const widths = parts.map((el) => el.offsetWidth);
-      parts.forEach((el, i) => {
-        el.style.width = `${widths[i]}px`;
-        el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: MORPH_MS, easing: 'ease-in' });
-      });
-      card.classList.add('morphing');
-      const size = { minWidth: 0, opacity: 1 };
-      const glide = card.animate(
-        [
-          { ...size, translate: `${dx}px 0`, width: `${from.width * px}px`, height: `${from.height * px}px` },
-          { ...size, translate: '0 0', width: `${card.offsetWidth}px`, height: `${card.offsetHeight}px` },
-        ],
+      // The card and its picture move as one piece.
+      card.animate(
+        [{ translate: `${dx}px 0`, opacity: 1 }, { translate: '0 0', opacity: 1 }],
         { duration: MORPH_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
       );
-      glide.onfinish = () => {
-        card.classList.remove('morphing');
-        parts.forEach((el) => { el.style.width = ''; });
-      };
     });
     return () => cancelAnimationFrame(frame);
   }, []);
