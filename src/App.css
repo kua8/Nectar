@@ -429,34 +429,101 @@ img {
 
 .forecast-strip {
     position: absolute;
-    top: 38px;
-    left: 14px;
-    right: 14px;
-    display: flex;
-    justify-content: space-between;
+    top: 36px;
+    left: 10px;
+    right: 10px;
+    color: var(--nectar-text, rgba(255, 255, 255, 0.9));
     animation: widget-tip-in 0.2s ease-out 0.12s backwards;
 }
 
-.forecast-strip > div {
+.forecast-head {
+    padding: 2px 6px 8px;
+    border-bottom: 1px solid var(--nectar-border, rgba(255, 255, 255, 0.12));
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+    opacity: 0.7;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.forecast-days {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    padding-top: 6px;
+}
+
+.forecast-days > div {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    min-width: 44px;
-    color: var(--nectar-text, rgba(255, 255, 255, 0.9));
+    padding: 6px 0 7px;
+    border-radius: 12px;
 }
 
-.forecast-strip span,
-.forecast-strip small {
+.forecast-days > div:first-child,
+.forecast-days > div:hover {
+    background: var(--nectar-group-bg, rgba(255, 255, 255, 0.09));
+}
+
+.forecast-days span {
     font-size: 10px;
-    opacity: 0.6;
+    font-weight: 600;
+    opacity: 0.7;
 }
 
-.forecast-strip b {
-    font-size: 12px;
+.forecast-days em {
+    height: 10px;
+    font-size: 9px;
+    font-style: normal;
+    font-weight: 700;
+    line-height: 10px;
+    color: #64b5f6;
+}
+
+.forecast-days b {
+    font-size: 13px;
     font-weight: 600;
     line-height: 1;
 }
+
+.forecast-days small {
+    font-size: 11px;
+    line-height: 1;
+    opacity: 0.55;
+}
+
+.forecast-days > div > i {
+    position: relative;
+    width: 70%;
+    height: 4px;
+    border-radius: 2px;
+    background: rgba(128, 128, 128, 0.28);
+}
+
+.forecast-days > div > i > i {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    min-width: 4px;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #64b5f6, #ffb74d);
+}
+
+.forecast-days svg { color: #cbd5e1; }
+.forecast-days [data-sky="clear"] svg,
+.forecast-days [data-sky="mostly"] svg { color: #ffd60a; }
+.forecast-days [data-sky="drizzle"] svg,
+.forecast-days [data-sky="rainy"] svg,
+.forecast-days [data-sky="rain"] svg,
+.forecast-days [data-sky="freezing"] svg { color: #64b5f6; }
+.forecast-days [data-sky="snowy"] svg,
+.forecast-days [data-sky="snow"] svg { color: #bfe6ff; }
+.forecast-days [data-sky="stormy"] svg { color: #c4a1ff; }
+.light-mode .forecast-days [data-sky] svg { filter: brightness(0.7); }
 
 .passive-feature .label {
     font-size: 11px;

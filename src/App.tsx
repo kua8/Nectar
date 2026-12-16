@@ -2192,7 +2192,7 @@ function App() {
       const slidersH = ccResolved.sliders.length ? ccResolved.sliders.length * 22 + (ccResolved.sliders.length - 1) * 12 + 14 : 0;
       return 46 + tilesH + buttonsH + slidersH;
     }
-    if (nectarMode === 'status') return showForecast ? 122 : 36;
+    if (nectarMode === 'status') return showForecast ? 184 : 36;
     if (isMusicMode && isHovered) {
       const hasProgressBar = (mediaInfo.duration_ms ?? 0) > 0;
       let h = mediaLayout === 'compact' ? (hasProgressBar ? 132 : 116) : 120;
@@ -2314,18 +2314,27 @@ function App() {
           default: { type: "spring", stiffness: 500, damping: 30, mass: 1 }
         }}
       >
-        {showForecast && (
-          <div className="forecast-strip">
-            {forecast.map((day) => (
-              <div key={day.date} {...tip(conditionLabel(day.condition))}>
-                <span>{new Date(`${day.date}T12:00`).toLocaleDateString(dateLocale(), { weekday: "short" })}</span>
-                <day.icon size={16} strokeWidth={2} />
-                <b>{day.high}°</b>
-                <small>{day.low}°</small>
+        {showForecast && (() => {
+          const coldest = Math.min(...forecast.map((d) => d.low));
+          const span = Math.max(1, Math.max(...forecast.map((d) => d.high)) - coldest);
+          return (
+            <div className="forecast-strip">
+              <div className="forecast-head">{[cityName, conditionLabel(weatherCondition)].filter(Boolean).join(" · ")}</div>
+              <div className="forecast-days">
+                {forecast.map((day) => (
+                  <div key={day.date} data-sky={day.condition.split(" ")[0].toLowerCase()} {...tip(conditionLabel(day.condition))}>
+                    <span>{new Date(`${day.date}T12:00`).toLocaleDateString(dateLocale(), { weekday: "short" })}</span>
+                    <day.icon size={18} strokeWidth={2} />
+                    <em>{day.rain >= 20 ? `${day.rain}%` : ""}</em>
+                    <b>{day.high}°</b>
+                    <i><i style={{ left: `${((day.low - coldest) / span) * 100}%`, right: `${100 - ((day.high - coldest) / span) * 100}%` }} /></i>
+                    <small>{day.low}°</small>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-        )}
+            </div>
+          );
+        })()}
         {widgetTip && isHovered && <div className="widget-tip">{widgetTip}</div>}
 
         <AnimatePresence mode="wait">
