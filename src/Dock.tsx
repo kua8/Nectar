@@ -338,6 +338,8 @@ interface DockPreviewTooltipProps {
   zoom: number;
 }
 
+const MORPH_MS = 220;
+
 function DockPreviewTooltip({
   app,
   previews,
@@ -348,6 +350,7 @@ function DockPreviewTooltip({
   zoom,
 }: DockPreviewTooltipProps) {
   const t = useT();
+  const morphedRef = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const [shift, setShift] = useState(0);
   const isPresent = useIsPresent();
@@ -369,6 +372,31 @@ function DockPreviewTooltip({
   const fit = Math.min(1, (maxItemsWidth - gaps) / itemsWidth);
   const surfaceRefs = useRef<Map<number, HTMLDivElement>>(new Map());
 
+  // Coming from another app's card, start at its place and size and glide to this one.
+  useLayoutEffect(() => {
+    const card = rootRef.current;
+    if (!card) return;
+    const old = [...document.querySelectorAll<HTMLElement>('.preview-tooltip')].find((e) => e !== card);
+    if (!old) return;
+    morphedRef.current = true;
+    const from = old.getBoundingClientRect();
+    // A frame later, once the card has been clamped to the screen.
+    const frame = requestAnimationFrame(() => {
+      const to = card.getBoundingClientRect();
+      if (!to.width) return;
+      const px = card.offsetWidth / to.width;
+      const dx = (from.left + from.width / 2 - to.left - to.width / 2) * px;
+      card.animate(
+        [
+          { translate: `${dx}px 0`, width: `${from.width * px}px`, height: `${from.height * px}px`, minWidth: 0, overflow: 'hidden', opacity: 1 },
+          { translate: '0 0', width: `${card.offsetWidth}px`, height: `${card.offsetHeight}px`, minWidth: 0, overflow: 'hidden', opacity: 1 },
+        ],
+        { duration: MORPH_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' },
+      );
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   useLayoutEffect(() => {
     const generation = ++liveThumbnailGeneration;
     let cancelled = false;
@@ -386,12 +414,14 @@ function DockPreviewTooltip({
         if (el) {
           const r = el.getBoundingClientRect();
           if (r.width > 0 && r.height > 0) {
+            // Windows draws these with sharp corners, so they sit just inside the rounded frame.
+            const inset = 2;
             targets.push({
               hwnd: p.hwnd,
-              x: Math.round(r.left * dpr),
-              y: Math.round(r.top * dpr),
-              width: Math.round(r.width * dpr),
-              height: Math.round(r.height * dpr),
+              x: Math.round((r.left + inset) * dpr),
+              y: Math.round((r.top + inset) * dpr),
+              width: Math.round((r.width - inset * 2) * dpr),
+              height: Math.round((r.height - inset * 2) * dpr),
             });
           }
         }
@@ -407,14 +437,18 @@ function DockPreviewTooltip({
       }
     };
 
-    rafId = requestAnimationFrame(() => {
-      syncThumbnails();
-      t1 = setTimeout(syncThumbnails, 75);
-      t2 = setTimeout(syncThumbnails, 160);
-    });
+    // Live thumbnails are drawn by Windows and can't follow a card that is still moving.
+    const wait = setTimeout(() => {
+      rafId = requestAnimationFrame(() => {
+        syncThumbnails();
+        t1 = setTimeout(syncThumbnails, 75);
+        t2 = setTimeout(syncThumbnails, 160);
+      });
+    }, morphedRef.current ? MORPH_MS : 0);
 
     return () => {
       cancelled = true;
+      clearTimeout(wait);
       if (rafId) cancelAnimationFrame(rafId);
       if (t1) clearTimeout(t1);
       if (t2) clearTimeout(t2);
@@ -437,6 +471,11 @@ function DockPreviewTooltip({
     if (isPresent) {
       ramp(0, 255);
       return () => cancelAnimationFrame(raf);
+    }
+    // Replaced by another app's card: it takes over at once, and owns the thumbnails now.
+    if (document.querySelectorAll('.preview-tooltip').length > 1) {
+      if (rootRef.current) rootRef.current.style.visibility = 'hidden';
+      return;
     }
     ramp(255, 0, () => {
       setLiveHwnds(new Set());
@@ -1533,7 +1572,8 @@ const Dock = memo(function Dock() {
             console.error("Failed to capture thumbnails:", e);
             setPreviewData(null);
           }
-        }, previewDelay);
+        // Moving on from an open preview doesn't wait again.
+        }, document.querySelector('.preview-tooltip') ? 30 : previewDelay);
       } else {
         setPreviewData(null);
       }
@@ -1861,7 +1901,7 @@ const Dock = memo(function Dock() {
                       onMouseLeave={() => { if (!isPreviewHoveredRef.current) { setHoveredApp(null); setPressedApp(null); } }}
                     >
                 <AnimatePresence>
-                  {dockPreviewEnabled && previewData && previewData.id === itemKey(app) && hoveredApp === itemKey(app) && (
+                  {dockPreviewEnabled && previewData && previewData.id === itemKey(app) && hoveredApp !== null && (
                     <DockPreviewTooltip
                       app={app}
                       previews={previewData.previews}
@@ -1948,7 +1988,7 @@ const Dock = memo(function Dock() {
                       onMouseLeave={() => { if (!isPreviewHoveredRef.current) { setHoveredApp(null); setPressedApp(null); } }}
                     >
                       <AnimatePresence>
-                        {dockPreviewEnabled && previewData && previewData.id === itemKey(app) && hoveredApp === itemKey(app) && (
+                        {dockPreviewEnabled && previewData && previewData.id === itemKey(app) && hoveredApp !== null && (
                           <DockPreviewTooltip
                             app={app}
                             previews={previewData.previews}
@@ -2028,7 +2068,7 @@ const Dock = memo(function Dock() {
                       onMouseLeave={() => { if (!isPreviewHoveredRef.current) { setHoveredApp(null); setPressedApp(null); } }}
                     >
                       <AnimatePresence>
-                        {dockPreviewEnabled && previewData && previewData.id === itemKey(app) && hoveredApp === itemKey(app) && (
+                        {dockPreviewEnabled && previewData && previewData.id === itemKey(app) && hoveredApp !== null && (
                           <DockPreviewTooltip
                             app={app}
                             previews={previewData.previews}
