@@ -12,7 +12,15 @@ use crate::services::{register_appbar, register_dock_appbar, sync_overlays, unre
 use std::collections::HashMap;
 
 #[tauri::command]
-pub async fn set_menu_open(open: bool, rect: Option<IntRect>) {
+pub async fn set_menu_open(window: Window, open: bool, rect: Option<IntRect>) {
+    // Each monitor has its own dock, and an idle one must not close another's menu.
+    static OWNER: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
+    let Ok(mut owner) = OWNER.lock() else { return };
+    if open {
+        *owner = window.label().to_string();
+    } else if *owner != window.label() && window.app_handle().get_webview_window(&owner).is_some() {
+        return;
+    }
     MENU_IS_OPEN.store(open, Ordering::Relaxed);
     if let Ok(mut r) = MENU_RECT.lock() {
         *r = rect;
