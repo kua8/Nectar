@@ -609,6 +609,7 @@
   "widgets.cpu.tip": "استخدام المعالج",
   "widgets.ram.tip": "استخدام الذاكرة",
   "widgets.disk.tip": "المساحة الحرة على القرص",
+  "widgets.disk.free": "{size} متاح",
   "widgets.net.tip": "سرعة الشبكة",
   "widgets.net.wifi": "Wi-Fi متصل",
   "widgets.net.ethernet": "إيثرنت متصل",

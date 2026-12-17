@@ -609,6 +609,7 @@
   "widgets.cpu.tip": "CPU 使用率",
   "widgets.ram.tip": "内存使用率",
   "widgets.disk.tip": "可用磁盘空间",
+  "widgets.disk.free": "可用 {size}",
   "widgets.net.tip": "网速",
   "widgets.net.wifi": "已连接 Wi-Fi",
   "widgets.net.ethernet": "已连接以太网",

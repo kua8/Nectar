@@ -2008,7 +2008,7 @@ function App() {
         return (
           <div className="passive-feature" key="disk" {...tip(t("widgets.disk.tip"))}>
             <HardDrive size={12} strokeWidth={2} />
-            <span className="label">{diskSpace}GB</span>
+            <span className="label">{t("widgets.disk.free").replace("{size}", `${diskSpace}GB`)}</span>
           </div>
         );
       case "net": {

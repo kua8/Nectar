@@ -609,6 +609,7 @@
   "widgets.cpu.tip": "Uso de CPU",
   "widgets.ram.tip": "Uso de RAM",
   "widgets.disk.tip": "Espacio libre en disco",
+  "widgets.disk.free": "{size} libres",
   "widgets.net.tip": "Velocidad de red",
   "widgets.net.wifi": "Wi-Fi conectado",
   "widgets.net.ethernet": "Ethernet conectado",
