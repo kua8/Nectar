@@ -2811,6 +2811,7 @@ function App() {
                       <ConnectionsView
                         kind={ccView}
                         onBack={() => setCcView('main')}
+                        onBluetoothOn={() => setBluetoothEnabled(true)}
                         onOpenWindowsSettings={() => { invoke(ccView === 'tray' ? 'open_tray_window' : ccView === 'wifi' ? 'open_wifi_settings' : ccView === 'audio' ? 'open_sound_settings' : 'open_bluetooth_settings'); }}
                         tip={tip}
                       />

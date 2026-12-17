@@ -423,6 +423,7 @@
   "connections.tray.native": "Bandeja de Windows",
   "connections.tray.empty": "No hay programas en la bandeja",
   "connections.selfConnects": "Este dispositivo se conecta solo. Enciéndelo cerca del PC.",
+  "connections.connectFailed": "No se pudo conectar. Comprueba que esté encendido y cerca.",
   "connections.windowsSettings": "Ajustes de Windows",
   "connections.scanning": "Buscando…",
   "connections.loading": "Cargando…",

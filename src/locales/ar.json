@@ -423,6 +423,7 @@
   "connections.tray.native": "علبة Windows",
   "connections.tray.empty": "لا توجد برامج في علبة النظام",
   "connections.selfConnects": "هذا الجهاز يتصل من تلقاء نفسه. شغّله بالقرب من الكمبيوتر.",
+  "connections.connectFailed": "تعذّر الاتصال. تأكد من أن الجهاز مشغّل وقريب.",
   "connections.windowsSettings": "إعدادات ويندوز",
   "connections.scanning": "جارٍ البحث…",
   "connections.loading": "جارٍ التحميل…",

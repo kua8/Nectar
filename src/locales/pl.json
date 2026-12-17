@@ -423,6 +423,7 @@
   "connections.tray.native": "Zasobnik Windows",
   "connections.tray.empty": "Brak programów w zasobniku",
   "connections.selfConnects": "To urządzenie łączy się samo. Włącz je w pobliżu komputera.",
+  "connections.connectFailed": "Nie udało się połączyć. Sprawdź, czy urządzenie jest włączone i blisko.",
   "connections.windowsSettings": "Ustawienia Windows",
   "connections.scanning": "Skanowanie…",
   "connections.loading": "Ładowanie…",

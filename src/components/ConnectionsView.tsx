@@ -36,6 +36,7 @@ interface Props {
   kind: "wifi" | "bluetooth" | "audio" | "tray";
   onBack: () => void;
   onOpenWindowsSettings: () => void;
+  onBluetoothOn?: () => void;
   tip?: (text: string | undefined) => Record<string, unknown>;
 }
 
@@ -124,12 +125,13 @@ function AppVolumes() {
   );
 }
 
-export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () => ({}) }: Props) {
+export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, onBluetoothOn, tip = () => ({}) }: Props) {
   const [networks, setNetworks] = useState<WifiNetwork[] | null>(null);
   const [devices, setDevices] = useState<BluetoothDeviceInfo[] | null>(null);
   const [trayApps, setTrayApps] = useState<TrayApp[] | null>(null);
   const [outputs, setOutputs] = useState<OutputDevice[] | null>(null);
   const [error, setError] = useState("");
+  const [actionError, setActionError] = useState("");
   const [busy, setBusy] = useState("");
   const [passwordFor, setPasswordFor] = useState<string | null>(null);
   const [password, setPassword] = useState("");
@@ -172,11 +174,11 @@ export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () 
   const t = useT();
   const run = async (label: string, action: () => Promise<unknown>) => {
     setBusy(label);
-    setError("");
+    setActionError("");
     try {
       await action();
     } catch (e) {
-      setError(String(e));
+      setActionError(String(e));
     } finally {
       setBusy("");
       setTimeout(() => void refresh(), 1200);
@@ -185,8 +187,23 @@ export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () 
 
   const connectDevice = (device: BluetoothDeviceInfo, connected: boolean) =>
     void run(device.id, async () => {
-      const handled = await invoke<boolean>("bluetooth_set_connected", { name: device.name, connected });
-      if (!handled) throw t("connections.selfConnects");
+      const send = () => invoke<boolean>("bluetooth_set_connected", { name: device.name, connected });
+      if (!connected) {
+        if (!(await send())) throw t("connections.selfConnects");
+        return;
+      }
+      if (!(await invoke<boolean>("get_bluetooth_state"))) {
+        await invoke("set_bluetooth_state", { enabled: true });
+        onBluetoothOn?.();
+      }
+      let handled = false;
+      for (let attempt = 0; attempt < 5; attempt++) {
+        handled = (await send()) || handled;
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+        const paired = await invoke<BluetoothDeviceInfo[]>("bluetooth_devices");
+        if (paired.some((d) => d.id === device.id && d.connected)) return;
+      }
+      throw t(handled ? "connections.connectFailed" : "connections.selfConnects");
     });
 
   const joinNetwork = (network: WifiNetwork) => {
@@ -335,7 +352,7 @@ export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, tip = () 
         ))}
       </div>
 
-      {error && <div className="cv-error">{error}</div>}
+      {(actionError || error) && <div className="cv-error">{actionError || error}</div>}
     </div>
   );
 }

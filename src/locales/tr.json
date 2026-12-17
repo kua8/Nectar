@@ -373,6 +373,7 @@
   "connections.tray.native": "Windows tepsisi",
   "connections.tray.empty": "Tepside çalışan program yok",
   "connections.selfConnects": "Bu cihaz kendiliğinden bağlanır. Bilgisayarın yakınında aç.",
+  "connections.connectFailed": "Bağlanılamadı. Açık ve yakında olduğundan emin ol.",
   "connections.windowsSettings": "Windows ayarları",
   "connections.scanning": "Taranıyor…",
   "connections.loading": "Yükleniyor…",

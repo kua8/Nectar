@@ -423,6 +423,7 @@
   "connections.tray.native": "Zone de Windows",
   "connections.tray.empty": "Aucun programme en arrière-plan",
   "connections.selfConnects": "Cet appareil se connecte tout seul. Allumez-le près du PC.",
+  "connections.connectFailed": "Connexion impossible. Vérifiez qu’il est allumé et à proximité.",
   "connections.windowsSettings": "Paramètres Windows",
   "connections.scanning": "Recherche…",
   "connections.loading": "Chargement…",

@@ -423,6 +423,7 @@
   "connections.tray.native": "Windows 托盘",
   "connections.tray.empty": "没有正在运行的托盘程序",
   "connections.selfConnects": "此设备会自行连接。请在电脑附近打开它。",
+  "connections.connectFailed": "无法连接。请确认设备已开启并在附近。",
   "connections.windowsSettings": "Windows 设置",
   "connections.scanning": "正在扫描…",
   "connections.loading": "正在加载…",

@@ -423,6 +423,7 @@
   "connections.tray.native": "Windows-Infobereich",
   "connections.tray.empty": "Keine Programme im Infobereich",
   "connections.selfConnects": "Dieses Gerät verbindet sich selbst. Schalte es in der Nähe des PCs ein.",
+  "connections.connectFailed": "Keine Verbindung. Ist das Gerät an und in der Nähe?",
   "connections.windowsSettings": "Windows-Einstellungen",
   "connections.scanning": "Suche …",
   "connections.loading": "Lädt …",
