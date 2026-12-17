@@ -25,6 +25,7 @@ import {
   MemoryStick,
   Activity,
   HardDrive,
+  Keyboard,
   ArrowUpDown,
   X,
   ArrowLeftRight,
@@ -33,6 +34,7 @@ import {
 } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import { useT } from "../i18n";
+import { isLinux } from "../platform";
 
 export interface WidgetConfig {
   left: string[];
@@ -53,6 +55,7 @@ const WIDGET_DEFS: WidgetDef[] = [
   { id: "disk", icon: HardDrive, color: "#38bdf8" },
   { id: "net", icon: ArrowUpDown, color: "#2dd4bf" },
   { id: "ping", icon: Activity, color: "#facc15" },
+  ...(isLinux ? [] : [{ id: "keyboard", icon: Keyboard, color: "#f472b6" }]),
 ];
 
 const DEFAULT_CONFIG: WidgetConfig = {

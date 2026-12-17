@@ -398,6 +398,8 @@
   "widgets.cpu": "İşlemci (CPU)",
   "widgets.ram": "Bellek (RAM)",
   "widgets.disk": "Disk",
+  "widgets.keyboard": "Klavye dili",
+  "widgets.keyboard.tip": "Geçerli klavye dili",
   "widgets.net": "Ağ (Net)",
   "clock.timer": "Zamanlayıcı",
   "clock.stopwatch": "Kronometre",

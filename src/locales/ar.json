@@ -448,6 +448,8 @@
   "widgets.cpu": "المعالج",
   "widgets.ram": "الذاكرة",
   "widgets.disk": "القرص",
+  "widgets.keyboard": "لغة لوحة المفاتيح",
+  "widgets.keyboard.tip": "لغة لوحة المفاتيح الحالية",
   "widgets.net": "الشبكة",
   "clock.timer": "المؤقت",
   "clock.stopwatch": "ساعة الإيقاف",

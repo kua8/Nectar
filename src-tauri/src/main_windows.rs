@@ -222,6 +222,7 @@ fn main() {
             get_cpu_usage,
             get_ram_usage,
             get_disk_space,
+            keyboard_language::get_keyboard_language,
             get_network_speed,
             get_ping_ms,
             get_running_processes,

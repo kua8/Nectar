@@ -448,6 +448,8 @@
   "widgets.cpu": "CPU",
   "widgets.ram": "RAM",
   "widgets.disk": "Disk",
+  "widgets.keyboard": "Keyboard language",
+  "widgets.keyboard.tip": "Current keyboard language",
   "widgets.net": "Net",
   "clock.timer": "Timer",
   "clock.stopwatch": "Stopwatch",

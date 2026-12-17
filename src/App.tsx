@@ -51,7 +51,7 @@ import { BellRing, Headphones,
   Cpu,
   MemoryStick,
   Activity,
-  HardDrive,
+  Keyboard, HardDrive,
   ArrowUpDown,
   Wifi,
   WifiOff,
@@ -1652,6 +1652,16 @@ function App() {
     return () => clearInterval(interval);
   }, [pingActive]);
 
+  const [keyboardLanguage, setKeyboardLanguage] = useState<string | null>(null);
+  const keyboardActive = statusWidgets.left.includes("keyboard") || statusWidgets.right.includes("keyboard");
+  useEffect(() => {
+    if (!keyboardActive || isLinux) return;
+    const read = () => invoke<string | null>("get_keyboard_language").then(setKeyboardLanguage).catch(() => { });
+    read();
+    const interval = setVisibleInterval(read, 700);
+    return () => clearInterval(interval);
+  }, [keyboardActive]);
+
   // Listen for brightness changes
   useEffect(() => {
     const unlisten = listen<{ brightness: number }>("brightness-change", (event) => {
@@ -2002,6 +2012,13 @@ function App() {
           <div className="passive-feature" key="ping" {...tip(t("widgets.ping.tip"))}>
             <Activity size={12} strokeWidth={2} />
             <span className="label">{pingMs === null ? "—" : `${pingMs}ms`}</span>
+          </div>
+        );
+      case "keyboard":
+        return keyboardLanguage && (
+          <div className="passive-feature" key="keyboard" {...tip(t("widgets.keyboard.tip"))}>
+            <Keyboard size={12} strokeWidth={2} />
+            <span className="label">{keyboardLanguage}</span>
           </div>
         );
       case "disk":

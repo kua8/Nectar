@@ -448,6 +448,8 @@
   "widgets.cpu": "CPU",
   "widgets.ram": "内存",
   "widgets.disk": "磁盘",
+  "widgets.keyboard": "键盘语言",
+  "widgets.keyboard.tip": "当前键盘语言",
   "widgets.net": "网络",
   "clock.timer": "计时器",
   "clock.stopwatch": "秒表",

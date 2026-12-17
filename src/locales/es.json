@@ -448,6 +448,8 @@
   "widgets.cpu": "CPU",
   "widgets.ram": "RAM",
   "widgets.disk": "Disco",
+  "widgets.keyboard": "Idioma del teclado",
+  "widgets.keyboard.tip": "Idioma actual del teclado",
   "widgets.net": "Red",
   "clock.timer": "Temporizador",
   "clock.stopwatch": "Cronómetro",
