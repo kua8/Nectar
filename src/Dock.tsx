@@ -287,20 +287,27 @@ function AttentionBadge({ count }: { count: number }) {
   );
 }
 
+const DOTS_MOTION = {
+  initial: { opacity: 0, scaleX: 0.2 },
+  animate: { opacity: 1, scaleX: 1 },
+  exit: { opacity: 0, scaleX: 0.2 },
+  transition: { duration: 0.25 },
+};
+
 function WindowDots({ count, mode }: { count: number; mode: string }) {
   if (mode === "dots") {
     return (
-      <div className="window-dots dots">
+      <motion.div className="window-dots dots" {...DOTS_MOTION}>
         {Array.from({ length: Math.min(Math.max(count, 1), 4) }, (_, i) => (
           <div key={i} className="window-dot" />
         ))}
-      </div>
+      </motion.div>
     );
   }
   return (
-    <div className={`window-dots${mode === "bar" && count > 1 ? " multi" : ""}`}>
+    <motion.div className={`window-dots${mode === "bar" && count > 1 ? " multi" : ""}`} {...DOTS_MOTION}>
       <div className="active-indicator" />
-    </div>
+    </motion.div>
   );
 }
 
@@ -1855,6 +1862,7 @@ const Dock = memo(function Dock() {
                 onReorder={handleReorder}
                 className="dock-reorder-group"
               >
+                <AnimatePresence initial={false}>
                 {pinnedItems.map((app) => (
                   <Reorder.Item
                     as="div"
@@ -1925,10 +1933,11 @@ const Dock = memo(function Dock() {
                   })()}
                   {attentionBadge(app)}
                 </motion.div>
-                  {app.is_running && <WindowDots count={app.all_hwnds?.length ?? 1} mode={windowIndicator} />}
+                  <AnimatePresence initial={false}>{app.is_running && <WindowDots key="dots" count={app.all_hwnds?.length ?? 1} mode={windowIndicator} />}</AnimatePresence>
                     </motion.div>
                   </Reorder.Item>
                 ))}
+              </AnimatePresence>
               </Reorder.Group>
 
               {pinnedItems.length > 0 && unpinnedItems.length > 0 && (
@@ -1942,6 +1951,7 @@ const Dock = memo(function Dock() {
                 onReorder={handleUnpinnedReorder}
                 className="dock-reorder-group"
               >
+                <AnimatePresence initial={false}>
                 {unpinnedItems.map((app) => (
                   <Reorder.Item
                     as="div"
@@ -2008,10 +2018,11 @@ const Dock = memo(function Dock() {
                         })()}
                         {attentionBadge(app)}
                       </motion.div>
-                      {app.is_running && <WindowDots count={app.all_hwnds?.length ?? 1} mode={windowIndicator} />}
+                      <AnimatePresence initial={false}>{app.is_running && <WindowDots key="dots" count={app.all_hwnds?.length ?? 1} mode={windowIndicator} />}</AnimatePresence>
                     </motion.div>
                   </Reorder.Item>
                 ))}
+              </AnimatePresence>
               </Reorder.Group>
               </>
               ) : (
@@ -2089,7 +2100,7 @@ const Dock = memo(function Dock() {
                         })()}
                         {attentionBadge(app)}
                       </motion.div>
-                      {app.is_running && <WindowDots count={app.all_hwnds?.length ?? 1} mode={windowIndicator} />}
+                      <AnimatePresence initial={false}>{app.is_running && <WindowDots key="dots" count={app.all_hwnds?.length ?? 1} mode={windowIndicator} />}</AnimatePresence>
                     </motion.div>
                   </Reorder.Item>
                 ))}
