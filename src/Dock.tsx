@@ -1869,6 +1869,7 @@ const Dock = memo(function Dock() {
                     key={itemKey(app)}
                     value={itemKey(app)}
                     style={{ position: 'relative' }}
+                    transition={{ layout: DOCK_SPRING }}
                     onDragStart={() => { setIsDragging(true); setHoveredApp(null); setPressedApp(null); }}
                     onDragEnd={handleDragEnd}
                     onContextMenu={(e) => handleContextMenu(e, app)}
@@ -1958,6 +1959,7 @@ const Dock = memo(function Dock() {
                     key={itemKey(app)}
                     value={itemKey(app)}
                     style={{ position: 'relative' }}
+                    transition={{ layout: DOCK_SPRING }}
                     onDragStart={() => { setIsDragging(true); setHoveredApp(null); setPressedApp(null); }}
                     onDragEnd={handleUnpinnedDragEnd}
                     onContextMenu={(e) => handleContextMenu(e, app)}
@@ -2039,6 +2041,7 @@ const Dock = memo(function Dock() {
                     key={itemKey(app)}
                     value={itemKey(app)}
                     style={{ position: 'relative' }}
+                    transition={{ layout: DOCK_SPRING }}
                     onDragStart={() => { setIsDragging(true); setHoveredApp(null); setPressedApp(null); }}
                     onDragEnd={() => handleMixedDragEnd(app)}
                     onContextMenu={(e) => handleContextMenu(e, app)}
