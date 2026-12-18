@@ -28,7 +28,6 @@ mod i18n;
 #[cfg(windows)] mod taskbar_pins;
 #[cfg(windows)] mod devices;
 #[cfg(windows)] mod night_light;
-#[cfg(windows)] mod notch_menu;
 #[cfg(windows)] mod keyboard_language;
 #[cfg(windows)] mod tray_apps;
 #[cfg(windows)] mod bluetooth_audio;

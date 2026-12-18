@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { ChevronLeft, Lock, X, Bluetooth, Check, Speaker, LogIn, Plus } from "lucide-react";
+import { ChevronLeft, Lock, X, Bluetooth, Check, Speaker, LogIn, Plus, Settings, CalendarDays, PanelTop, RotateCw, Power } from "lucide-react";
 import { useT } from "../i18n";
 import { setVisibleInterval } from "../hooks/visibleInterval";
 import { SpeakerIcon } from "../icons";
@@ -33,7 +33,7 @@ interface TrayApp {
 }
 
 interface Props {
-  kind: "wifi" | "bluetooth" | "audio" | "tray";
+  kind: "wifi" | "bluetooth" | "audio" | "tray" | "menu";
   onBack: () => void;
   onOpenWindowsSettings: () => void;
   onBluetoothOn?: () => void;
@@ -125,7 +125,7 @@ function AppVolumes() {
   );
 }
 
-export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, onBluetoothOn, tip = () => ({}) }: Props) {
+function ConnectionsList({ kind, onBack, onOpenWindowsSettings, onBluetoothOn, tip = () => ({}) }: Props & { kind: Exclude<Props["kind"], "menu"> }) {
   const [networks, setNetworks] = useState<WifiNetwork[] | null>(null);
   const [devices, setDevices] = useState<BluetoothDeviceInfo[] | null>(null);
   const [trayApps, setTrayApps] = useState<TrayApp[] | null>(null);
@@ -357,3 +357,57 @@ export function ConnectionsView({ kind, onBack, onOpenWindowsSettings, onBluetoo
   );
 }
 
+const NOTCH_MODES = [["fixed", "common.fixed"], ["smart", "common.smart"], ["peek", "common.peek"]] as const;
+
+function NectarMenu({ onBack }: { onBack: () => void }) {
+  const t = useT();
+  const [mode, setMode] = useState("");
+  useEffect(() => {
+    invoke<string>("get_notch_mode_for_window").then(setMode).catch(() => {});
+  }, []);
+
+  const choose = (next: string) => {
+    setMode(next);
+    invoke("set_notch_mode_for_window", { mode: next }).catch(() => {});
+  };
+
+  return (
+    <div className="cv-root" onClick={(e) => e.stopPropagation()}>
+      <div className="cv-header">
+        <button className="cv-back" onClick={onBack} aria-label={t("common.back")}>
+          <ChevronLeft size={16} />
+        </button>
+        <span className="cv-title">Nectar</span>
+      </div>
+      <div className="cv-list">
+        <div className="cv-row" onClick={() => { void invoke("open_settings_window"); onBack(); }}>
+          <Settings size={13} className="cv-bt-icon" />
+          <span className="cv-name">{t("dockmenu.openSettings")}</span>
+        </div>
+        <div className="cv-row" onClick={() => { void invoke("open_calendar_window"); onBack(); }}>
+          <CalendarDays size={13} className="cv-bt-icon" />
+          <span className="cv-name">{t("dockmenu.openCalendar")}</span>
+        </div>
+        <div className="cv-row cv-mode-row">
+          <PanelTop size={13} className="cv-bt-icon" />
+          <span className="cv-name">{t("cc.layout.notch-mode")}</span>
+          {NOTCH_MODES.map(([id, key]) => (
+            <button key={id} className={`cv-chip${mode === id ? " on" : ""}`} onClick={() => choose(id)}>{t(key)}</button>
+          ))}
+        </div>
+        <div className="cv-row" onClick={() => void invoke("restart_nectar")}>
+          <RotateCw size={13} className="cv-bt-icon" />
+          <span className="cv-name">{t("general.restart")}</span>
+        </div>
+        <div className="cv-row" onClick={() => void invoke("quit_nectar")}>
+          <Power size={13} className="cv-bt-icon" />
+          <span className="cv-name">{t("general.quit")}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function ConnectionsView(props: Props) {
+  return props.kind === "menu" ? <NectarMenu onBack={props.onBack} /> : <ConnectionsList {...props} kind={props.kind} />;
+}

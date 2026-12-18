@@ -849,6 +849,28 @@ fn only_this_monitor(app: &AppHandle, window: &Window) -> Option<isize> {
     Some(monitor_of(window.hwnd().ok()?.0 as isize))
 }
 
+/// Windows on the other monitors, for a dock that only lists its own monitor's apps.
+#[tauri::command]
+pub async fn get_apps_elsewhere(app: AppHandle, window: Window) -> Vec<AppInfo> {
+    let Some(monitor) = only_this_monitor(&app, &window) else { return Vec::new() };
+    tauri::async_runtime::spawn_blocking(move || {
+        use windows::Win32::System::Com::{CoInitializeEx, CoUninitialize, COINIT_MULTITHREADED};
+        let com_initialized = unsafe { CoInitializeEx(None, COINIT_MULTITHREADED).is_ok() };
+        let mut apps: Vec<AppInfo> = Vec::new();
+        unsafe {
+            let _ = EnumWindows(Some(enum_windows_proc), LPARAM(&mut apps as *mut Vec<AppInfo> as isize));
+        }
+        apps.retain(|app| app.hwnd.is_some_and(|h| monitor_of(h) != monitor));
+        for app in &mut apps {
+            app.icon = None;
+        }
+        if com_initialized {
+            unsafe { CoUninitialize() };
+        }
+        apps
+    }).await.unwrap_or_default()
+}
+
 #[tauri::command]
 pub async fn get_active_windows(app: AppHandle, window: Window) -> Vec<AppInfo> {
     let only_monitor = only_this_monitor(&app, &window);

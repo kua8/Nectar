@@ -2984,3 +2984,8 @@ img {
     height: 22px;
     flex-shrink: 0;
 }
+
+.cv-mode-row { cursor: default; }
+.cv-chip { border: 0; border-radius: 6px; padding: 3px 8px; font-size: 10px; cursor: pointer; background: var(--nectar-group-bg, rgba(255, 255, 255, 0.08)); color: var(--nectar-text, rgba(255, 255, 255, 0.75)); }
+.cv-chip:hover { background: var(--nectar-border, rgba(255, 255, 255, 0.16)); }
+.cv-chip.on { background: var(--nectar-text, rgba(255, 255, 255, 0.9)); color: #000; }

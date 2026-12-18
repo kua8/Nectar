@@ -562,6 +562,7 @@ const Dock = memo(function Dock() {
   }, []);
 
   const [pinnedApps, setPinnedApps] = useState<AppInfo[]>([]);
+  const [elsewhereApps, setElsewhereApps] = useState<AppInfo[]>([]);
   const [activeApps, setActiveApps] = useState<AppInfo[]>([]);
   const iconsRef = useRef<Record<string, string>>({});
   const [, setIconsTick] = useState(0); 
@@ -923,9 +924,13 @@ const Dock = memo(function Dock() {
     const poll = async () => {
       if (isDragging) return;
       const seq = ++pollSeq;
-      const running = await invoke<AppInfo[]>('get_active_windows');
+      const [running, elsewhere] = await Promise.all([
+        invoke<AppInfo[]>('get_active_windows'),
+        invoke<AppInfo[]>('get_apps_elsewhere').catch(() => [] as AppInfo[]),
+      ]);
       // Drop out-of-order responses, an old poll must not bring back closed apps.
       if (seq !== pollSeq) return;
+      setElsewhereApps(prev => (prev.length === 0 && elsewhere.length === 0) || JSON.stringify(prev.map(a => a.path)) === JSON.stringify(elsewhere.map(a => a.path)) ? prev : elsewhere);
       setActiveApps(prev => {
         const same = prev.length === running.length && prev.every((p, i) => {
           const r = running[i];
@@ -1302,12 +1307,26 @@ const Dock = memo(function Dock() {
       return undefined;
     };
 
+    const exeName = (a: AppInfo) => (a.executable ?? a.path.split('/').pop()?.split('\\').pop() ?? '').toLowerCase().replace(/\.exe$/, '');
+    // A pin whose app only has windows on another monitor stays off this monitor's dock.
+    const isElsewhere = (p: AppInfo) => {
+      const pinWebApp = webAppId(p.args);
+      const pinFamily = packageFamilyFromAumid(p.path);
+      const pinExe = exeName(p);
+      return elsewhereApps.some(a =>
+        pinWebApp ? webAppId(a.args) === pinWebApp
+          : appIdentity(a.path, a.executable, a.name) === appIdentity(p.path, p.executable, p.name)
+            || (!!pinFamily && (packageFamilyFromAumid(a.path) ?? packageFamilyFromWindowsAppsPath(a.path)) === pinFamily)
+            || (!isBrowserHost(p.path) && !!pinExe && exeName(a) === pinExe));
+    };
+
     const pinned: AppInfo[] = [
       { name: 'Start', path: 'start', icon: null, is_running: false, is_pinned: true, hwnd: undefined, all_hwnds: undefined, executable: undefined },
       ...pinnedApps.map(p => {
         const running = findRunningApp(p);
         return { ...p, is_running: !!running, hwnd: running?.hwnd, all_hwnds: running?.all_hwnds };
       }).filter(p => !hiddenApps.some(h => h.id === appIdentity(p.path, p.executable, p.name)))
+        .filter(p => p.is_running || !isElsewhere(p))
     ];
 
     const unpinned = activeOrder
@@ -1315,7 +1334,7 @@ const Dock = memo(function Dock() {
       .filter((a): a is AppInfo => !!a && !matchedRunningKeys.has(appIdentity(a.path, a.executable, a.name)) && !hiddenApps.some(h => h.id === appIdentity(a.path, a.executable, a.name)));
 
     return [...pinned, ...unpinned];
-  }, [pinnedApps, activeApps, activeOrder, hiddenApps]);
+  }, [pinnedApps, activeApps, activeOrder, hiddenApps, elsewhereApps]);
 
   const nectarOptionsMenu = () => {
     const on = (id: string) => menuItems.includes(id);
