@@ -145,7 +145,7 @@
   "dock.followTaskbar": "Suivre la barre des tâches",
   "dock.followTaskbar.desc": "Le dock affiche ce qui est épinglé à la barre des tâches Windows et se met à jour avec elle, plus ce que vous épinglez dans le dock. Vos épingles reviennent si vous désactivez cette option.",
   "dock.perMonitorApps": "Applis de cet écran seulement",
-  "dock.perMonitorApps.desc": "Le dock de chaque écran affiche les applis ouvertes qui y ont une fenêtre. Les applis épinglées restent sur tous les docks.",
+  "dock.perMonitorApps.desc": "Le dock de chaque écran liste les applis ouvertes qui y ont une fenêtre et garde ses propres applis épinglées.",
   "dock.console": "Fenêtres de console",
   "dock.console.desc": "Affiche les fenêtres d’invite de commandes, de scripts batch et de PowerShell comme des apps en cours",
   "dock.search": "Icône de recherche",

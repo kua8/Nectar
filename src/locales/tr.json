@@ -145,7 +145,7 @@
   "dock.followTaskbar": "Görev çubuğu sabitlemelerini izle",
   "dock.followTaskbar.desc": "Dock, Windows görev çubuğuna sabitlenenleri gösterip onunla birlikte güncellenir; dock'a sabitledikleriniz de eklenir. Kapatınca kendi sabitlemeleriniz geri gelir.",
   "dock.perMonitorApps": "Yalnızca bu monitörün uygulamaları",
-  "dock.perMonitorApps.desc": "Her monitörün dock'u, o monitörde penceresi olan açık uygulamaları gösterir. Sabitlenen uygulamalar tüm dock'larda kalır.",
+  "dock.perMonitorApps.desc": "Her monitörün dock’u üzerinde penceresi olan çalışan uygulamaları listeler ve kendi sabitlenmiş uygulamalarını tutar.",
   "dock.console": "Konsol pencereleri",
   "dock.console.desc": "Komut İstemi, toplu iş komut dosyası ve PowerShell pencerelerini çalışan uygulama olarak göster",
   "dock.search": "Arama Simgesi",

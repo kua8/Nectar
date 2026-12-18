@@ -145,7 +145,7 @@
   "dock.followTaskbar": "Follow Windows taskbar pins",
   "dock.followTaskbar.desc": "The dock shows what is pinned to the Windows taskbar and updates with it, plus anything you pin in the dock. Your own dock pins come back when you turn this off.",
   "dock.perMonitorApps": "Only this monitor's apps",
-  "dock.perMonitorApps.desc": "Each monitor's dock lists the running apps that have a window on it. Pinned apps stay on every dock.",
+  "dock.perMonitorApps.desc": "Each monitor's dock lists the running apps that have a window on it, and keeps its own pinned apps.",
   "dock.console": "Console windows",
   "dock.console.desc": "Show Command Prompt, batch scripts and PowerShell windows as running apps",
   "dock.search": "Search Icon",

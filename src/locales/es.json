@@ -145,7 +145,7 @@
   "dock.followTaskbar": "Seguir los anclados de Windows",
   "dock.followTaskbar.desc": "El dock muestra lo anclado a la barra de tareas de Windows y se actualiza con ella, además de lo que ancles en el dock. Tus propios anclajes vuelven al desactivarlo.",
   "dock.perMonitorApps": "Solo las apps de este monitor",
-  "dock.perMonitorApps.desc": "El dock de cada monitor muestra las apps abiertas que tienen una ventana en él. Las apps ancladas siguen en todos los docks.",
+  "dock.perMonitorApps.desc": "El dock de cada monitor muestra las apps en ejecución con una ventana en él y guarda sus propias apps ancladas.",
   "dock.console": "Ventanas de consola",
   "dock.console.desc": "Muestra las ventanas de Símbolo del sistema, scripts por lotes y PowerShell como apps en ejecución",
   "dock.search": "Icono de búsqueda",

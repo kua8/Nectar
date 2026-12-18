@@ -145,7 +145,7 @@
   "dock.followTaskbar": "Windows-Taskleiste folgen",
   "dock.followTaskbar.desc": "Das Dock zeigt, was an der Windows-Taskleiste angeheftet ist, und dazu alles, was du im Dock anheftest. Deine eigenen Dock-Pins kommen zurück, wenn du dies ausschaltest.",
   "dock.perMonitorApps": "Nur Apps dieses Monitors",
-  "dock.perMonitorApps.desc": "Das Dock jedes Monitors zeigt die laufenden Apps mit einem Fenster darauf. Angeheftete Apps bleiben in jedem Dock.",
+  "dock.perMonitorApps.desc": "Das Dock jedes Monitors zeigt die laufenden Apps mit einem Fenster darauf. Jeder Monitor hat seine eigenen angehefteten Apps.",
   "dock.console": "Konsolenfenster",
   "dock.console.desc": "Eingabeaufforderung, Batch-Skripte und PowerShell-Fenster als laufende Apps zeigen",
   "dock.search": "Suchsymbol",

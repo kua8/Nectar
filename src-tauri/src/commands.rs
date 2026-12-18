@@ -1996,9 +1996,29 @@ pub async fn get_app_icon(app: AppHandle, path: String, name: Option<String>, hw
     Ok(file_icon)
 }
 
+/// With a dock on every monitor and per-monitor apps on, each monitor keeps its own pin file.
+fn pin_file(app: &AppHandle, window: &tauri::WebviewWindow, file: &str) -> std::path::PathBuf {
+    let dir = app.path().app_config_dir().unwrap_or_default();
+    let on = |key: &str, value: &str| crate::utils::get_setting_str(app, key).as_deref() == Some(value);
+    if on("nectar-dock-per-monitor-apps", "true") && on("nectar-dock-monitor-mode", "all") {
+        if let Some(name) = crate::monitors::monitor_for_window_label(app, crate::types::WindowKind::Dock, window.label()).and_then(|m| m.name().cloned()) {
+            let id: String = name.chars().filter(|c| c.is_ascii_alphanumeric()).collect();
+            return dir.join(file.replace(".json", &format!(".{id}.json")));
+        }
+    }
+    dir.join(file)
+}
+
+/// A monitor's own pins, or the shared ones until that monitor has changed its pins.
+fn read_pins(app: &AppHandle, window: &tauri::WebviewWindow, file: &str) -> Option<Vec<AppInfo>> {
+    let dir = app.path().app_config_dir().ok()?;
+    [pin_file(app, window, file), dir.join(file)].iter()
+        .find_map(|path| std::fs::read_to_string(path).ok())
+        .and_then(|content| serde_json::from_str(&content).ok())
+}
+
 #[tauri::command]
-pub fn save_pinned_apps(app: AppHandle, apps: Vec<AppInfo>) -> Result<(), String> {
-    let dir = app.path().app_config_dir().map_err(|e| e.to_string())?;
+pub fn save_pinned_apps(app: AppHandle, window: tauri::WebviewWindow, apps: Vec<AppInfo>) -> Result<(), String> {
     // While following the taskbar, only the pins added in the dock are kept, apart from its own list.
     let (file, apps) = if follows_taskbar(&app) {
         let taskbar = TASKBAR_PINS.lock().map_err(|e| e.to_string())?;
@@ -2007,7 +2027,7 @@ pub fn save_pinned_apps(app: AppHandle, apps: Vec<AppInfo>) -> Result<(), String
     } else {
         ("pinned_apps.json", apps)
     };
-    let path = dir.join(file);
+    let path = pin_file(&app, &window, file);
     if let Some(parent) = path.parent() { let _ = std::fs::create_dir_all(parent); }
     let content = serde_json::to_string(&apps).map_err(|e| e.to_string())?;
     std::fs::write(path, content).map_err(|e| e.to_string())?;
@@ -2032,16 +2052,13 @@ fn follows_taskbar(app: &AppHandle) -> bool {
 }
 
 #[tauri::command]
-pub async fn load_pinned_apps(app: AppHandle) -> Vec<AppInfo> {
+pub async fn load_pinned_apps(app: AppHandle, window: tauri::WebviewWindow) -> Vec<AppInfo> {
     if follows_taskbar(&app) {
         if let Some(mut pins) = tauri::async_runtime::spawn_blocking(import_taskbar_pins).await.ok().flatten() {
             if let Ok(mut taskbar) = TASKBAR_PINS.lock() {
                 *taskbar = Some(pins.clone());
             }
-            let own = app.path().app_config_dir().ok()
-                .and_then(|dir| std::fs::read_to_string(dir.join(OWN_PINS)).ok())
-                .and_then(|content| serde_json::from_str::<Vec<AppInfo>>(&content).ok())
-                .unwrap_or_default();
+            let own = read_pins(&app, &window, OWN_PINS).unwrap_or_default();
             for app in own {
                 if !pins.iter().any(|p| same_pin(p, &app)) {
                     pins.push(app);
@@ -2052,22 +2069,21 @@ pub async fn load_pinned_apps(app: AppHandle) -> Vec<AppInfo> {
     }
 
     let cfg_dir = app.path().app_config_dir().unwrap_or_default();
-    let path = cfg_dir.join("pinned_apps.json");
     let synced_marker = cfg_dir.join("taskbar_pins_synced");
 
     if !synced_marker.exists() {
         let imported = tauri::async_runtime::spawn_blocking(import_taskbar_pins).await.ok().flatten();
         if let Some(imported) = imported {
             if !imported.is_empty() {
-                let _ = save_pinned_apps(app.clone(), imported.clone());
+                let _ = save_pinned_apps(app.clone(), window.clone(), imported.clone());
                 let _ = std::fs::write(&synced_marker, b"1");
                 return imported;
             }
         }
     }
 
-    if let Ok(content) = std::fs::read_to_string(&path) {
-        if let Ok(apps) = serde_json::from_str(&content) { return apps; }
+    if let Some(apps) = read_pins(&app, &window, "pinned_apps.json") {
+        return apps;
     }
 
     vec![

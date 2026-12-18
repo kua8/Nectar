@@ -145,7 +145,7 @@
   "dock.followTaskbar": "跟随 Windows 任务栏固定项",
   "dock.followTaskbar.desc": "程序坞显示固定到 Windows 任务栏的应用并随之更新，同时包含你在程序坞中固定的应用。关闭后，你原来的固定项会恢复。",
   "dock.perMonitorApps": "仅显示本显示器的应用",
-  "dock.perMonitorApps.desc": "每台显示器的程序坞只列出在该显示器上有窗口的运行中应用。固定的应用保留在所有程序坞上。",
+  "dock.perMonitorApps.desc": "每个显示器的程序坞只列出在其上有窗口的运行应用，并保留自己固定的应用。",
   "dock.console": "控制台窗口",
   "dock.console.desc": "将命令提示符、批处理脚本和 PowerShell 窗口显示为运行中的应用",
   "dock.search": "搜索图标",

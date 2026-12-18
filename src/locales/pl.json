@@ -145,7 +145,7 @@
   "dock.followTaskbar": "Przypięcia z paska zadań Windows",
   "dock.followTaskbar.desc": "Dock pokazuje to, co jest przypięte do paska zadań Windows, i aktualizuje się razem z nim, a także to, co przypniesz w docku. Twoje przypięcia wrócą po wyłączeniu.",
   "dock.perMonitorApps": "Tylko aplikacje z tego monitora",
-  "dock.perMonitorApps.desc": "Dok każdego monitora pokazuje uruchomione aplikacje, które mają na nim okno. Przypięte aplikacje zostają na każdym doku.",
+  "dock.perMonitorApps.desc": "Dok każdego monitora pokazuje uruchomione aplikacje z oknem na tym monitorze i ma własne przypięte aplikacje.",
   "dock.console": "Okna konsoli",
   "dock.console.desc": "Pokazuj okna Wiersza polecenia, skryptów wsadowych i PowerShell jako uruchomione aplikacje",
   "dock.search": "Ikona wyszukiwania",
