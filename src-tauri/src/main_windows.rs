@@ -222,6 +222,7 @@ fn main() {
             get_cpu_usage,
             get_ram_usage,
             get_disk_space,
+            notch_menu::show_notch_menu,
             keyboard_language::get_keyboard_language,
             get_network_speed,
             get_ping_ms,
@@ -267,6 +268,7 @@ fn main() {
                 NATIVE_TASKBAR_HIDDEN.store(false, Ordering::Relaxed);
             }
 
+            app.on_menu_event(|app, event| notch_menu::handle(app, event.id().as_ref()));
             agent_api::start(app.handle().clone());
 
             #[cfg(not(debug_assertions))]
