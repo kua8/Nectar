@@ -2294,6 +2294,11 @@ function App() {
           onMouseEnter={() => setIsNotchHovered(true)}
         onMouseLeave={() => setIsNotchHovered(false)}
         onWheel={handleWheel}
+        onContextMenu={(e) => {
+          if ((e.target as HTMLElement).closest('.cc-pill-tile, input, textarea')) return;
+          e.preventDefault();
+          invoke('show_notch_menu').catch(() => { });
+        }}
         initial={{ y: 250, width: 30.6, height: 44.2, borderTopLeftRadius: 18, borderTopRightRadius: 18, borderBottomLeftRadius: 18, borderBottomRightRadius: 18, scaleX: 1, scaleY: 1, opacity: 0 }}
         animate={{
           y: !isReady ? 250 : (isHidden ? -100 : 0),
