@@ -324,6 +324,8 @@
   "about.data.group": "Daten",
   "about.tour": "Rundgang wiederholen",
   "about.tour.desc": "Notch, Kontrollzentrum und Dock noch einmal durchgehen",
+  "about.star": "Nectar auf GitHub mit einem Stern markieren",
+  "about.star.desc": "Ein Stern für das Repo würde mir viel bedeuten :)",
   "about.export.desc": "Einstellungen in einer Datei sichern",
   "about.import.desc": "Einstellungen aus einer Datei laden",
   "about.icons.desc": "App-Symbole neu einlesen, falls eines falsch aussieht oder fehlt",

@@ -324,6 +324,8 @@
   "about.data.group": "数据",
   "about.tour": "重新播放导览",
   "about.tour.desc": "再次浏览刘海、控制中心和程序坞",
+  "about.star": "在 GitHub 上为 Nectar 点星",
+  "about.star.desc": "给仓库点个星对我意义重大 :)",
   "about.export.desc": "将设置保存到文件",
   "about.import.desc": "从文件加载设置",
   "about.icons.desc": "如果某个应用图标显示异常或缺失，请重新读取图标",

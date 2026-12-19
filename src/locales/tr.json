@@ -274,6 +274,8 @@
   "about.data.group": "Veri",
   "about.tour": "Turu Yeniden Oynat",
   "about.tour.desc": "Çentik, Denetim Merkezi ve dock tanıtımını tekrar görün",
+  "about.star": "Nectar'ı GitHub'da yıldızla",
+  "about.star.desc": "Depoyu yıldızlamak benim için çok şey ifade eder :)",
   "about.export.desc": "Ayarları bir dosyaya kaydedin",
   "about.import.desc": "Ayarları bir dosyadan yükleyin",
   "about.icons.desc": "Bir simge yanlış veya eksik görünüyorsa uygulama simgelerini yeniden okuyun",

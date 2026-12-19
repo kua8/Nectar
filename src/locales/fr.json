@@ -324,6 +324,8 @@
   "about.data.group": "Données",
   "about.tour": "Revoir la visite",
   "about.tour.desc": "Reparcourez le notch, le Centre de contrôle et le dock",
+  "about.star": "Mettre une étoile à Nectar sur GitHub",
+  "about.star.desc": "Une étoile sur le dépôt me ferait très plaisir :)",
   "about.export.desc": "Enregistre les paramètres dans un fichier",
   "about.import.desc": "Charge les paramètres depuis un fichier",
   "about.icons.desc": "Relit les icônes si l’une semble incorrecte ou manquante",
