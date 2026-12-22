@@ -1,0 +1,82 @@
+name: Vouch manage
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vouch-manage
+  cancel-in-progress: false
+
+jobs:
+  manage:
+    name: Update the vouched list
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    if: >-
+      github.event.comment.user.type != 'Bot' &&
+      contains(fromJSON('["OWNER", "MEMBER", "COLLABORATOR"]'), github.event.comment.author_association) &&
+      (startsWith(github.event.comment.body, 'vouch') ||
+       startsWith(github.event.comment.body, 'denounce') ||
+       startsWith(github.event.comment.body, 'unvouch'))
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: mitchellh/vouch
+          ref: d66fa29a64600490892131ad87597c30c91fcac4 # v1.5.0
+          path: .vouch
+          persist-credentials: false
+      - uses: hustcer/setup-nu@1b8faed9a8ff673c8ce0beae243e0b72d0787241 # v3.30
+        with:
+          version: "0.117.0"
+      - name: Apply the comment
+        shell: nu {0}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          COMMENT: ${{ github.event.comment.id }}
+          COMMENT_URL: ${{ github.event.comment.html_url }}
+        run: |
+          use "${{ github.workspace }}/.vouch/vouch" *
+          let status = (gh-manage-by-issue ($env.ISSUE | into int) ($env.COMMENT | into int)
+            --repo $env.REPO
+            --vouched-file .github/VOUCHED.td
+            --roles [admin maintain write triage]
+            --commit-message $"chore: update the vouched list\n\n($env.COMMENT_URL)"
+            --dry-run=false)
+          print $"vouch: ($status)"
+      - name: Take the unverified label off
+        if: startsWith(github.event.comment.body, 'vouch')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          BODY: ${{ github.event.comment.body }}
+          ISSUE_AUTHOR: ${{ github.event.issue.user.login }}
+        run: |
+          set -euo pipefail
+          line=$(head -n1 <<<"$BODY")
+          shopt -s nocasematch
+          [[ "$line" =~ ^[[:space:]]*vouch([[:space:]]+@([^[:space:]]+))?([[:space:]].*)?$ ]] || exit 0
+          shopt -u nocasematch
+          login=${BASH_REMATCH[2]:-$ISSUE_AUTHOR}
+          [[ "$login" =~ ^[A-Za-z0-9-]+$ ]] || { echo "::warning::Not a login: $login"; exit 0; }
+          status=$(bash .github/vouch/status.sh "$login" NONE User)
+          echo "$login: $status"
+          [ "$status" = vouched ] || exit 0
+          gh pr list -R "$REPO" --state open --author "$login" --label unverified \
+            --json number --jq '.[].number' |
+            while read -r number; do
+              echo "Unverified off #$number"
+              gh pr edit "$number" -R "$REPO" --remove-label unverified
+            done

@@ -1,0 +1,63 @@
+name: Vouch label
+
+on:
+  issues:
+    types: [opened]
+  pull_request_target:
+    types: [opened]
+
+permissions:
+  contents: read
+  issues: write
+  pull-requests: write
+
+jobs:
+  label:
+    name: Label
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: Mark a pull request unverified, or close it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          KIND: ${{ github.event_name == 'issues' && 'issue' || 'pr' }}
+          NUMBER: ${{ github.event.issue.number || github.event.pull_request.number }}
+          AUTHOR: ${{ github.event.issue.user.login || github.event.pull_request.user.login }}
+          AUTHOR_TYPE: ${{ github.event.issue.user.type || github.event.pull_request.user.type }}
+          ASSOCIATION: ${{ github.event.issue.author_association || github.event.pull_request.author_association }}
+        run: |
+          set -euo pipefail
+          status=$(bash .github/vouch/status.sh "$AUTHOR" "$ASSOCIATION" "$AUTHOR_TYPE")
+          echo "$AUTHOR: $status"
+          note() {
+            local text
+            text=$(<".github/vouch/$1.md")
+            text=${text//\{author\}/$AUTHOR}
+            printf '%s\n' "${text//\{repo\}/$REPO}"
+          }
+          case "$status" in
+            denounced)
+              gh "$KIND" comment "$NUMBER" -R "$REPO" --body "$(note denounced)"
+              if [ "$KIND" = issue ]; then
+                gh issue close "$NUMBER" -R "$REPO" --reason "not planned"
+              else
+                gh pr close "$NUMBER" -R "$REPO"
+              fi
+              ;;
+            unvouched)
+              [ "$KIND" = pr ] || exit 0
+              gh "$KIND" edit "$NUMBER" -R "$REPO" --add-label unverified
+              body=$(note unverified-pr)
+              said=$(gh api "repos/$REPO/issues/$NUMBER/comments" --paginate \
+                --jq '.[] | select(.user.login == "github-actions[bot]") | .body')
+              if [[ "$said" != *"$body"* ]]; then
+                gh "$KIND" comment "$NUMBER" -R "$REPO" --body "$body"
+              fi
+              ;;
+          esac

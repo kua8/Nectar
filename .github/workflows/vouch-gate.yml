@@ -1,0 +1,39 @@
+name: Vouch gate
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  vouch:
+    name: Vouch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+          sparse-checkout: .github
+      - name: The author is vouched for, or the pull request has run-ci
+        if: github.event_name == 'pull_request'
+        env:
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          AUTHOR_TYPE: ${{ github.event.pull_request.user.type }}
+          ASSOCIATION: ${{ github.event.pull_request.author_association }}
+          RUN_CI: ${{ contains(github.event.pull_request.labels.*.name, 'run-ci') }}
+        run: |
+          set -euo pipefail
+          status=$(bash .github/vouch/status.sh "$AUTHOR" "$ASSOCIATION" "$AUTHOR_TYPE")
+          case "$status" in
+            member) echo "$AUTHOR is a repository ${ASSOCIATION,,}: CI runs."; exit 0 ;;
+            bot) echo "$AUTHOR is a bot."; exit 0 ;;
+            vouched) echo "$AUTHOR is vouched for in .github/VOUCHED.td."; exit 0 ;;
+            denounced) echo "::error::$AUTHOR is denounced in .github/VOUCHED.td."; exit 1 ;;
+          esac
+          if [ "$RUN_CI" = true ]; then echo "A maintainer started CI with the run-ci label."; exit 0; fi
+          echo "::error::CI waits for a maintainer: $AUTHOR isn't in .github/VOUCHED.td yet. Adding the run-ci label starts it."
+          exit 1

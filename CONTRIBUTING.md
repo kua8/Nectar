@@ -24,6 +24,7 @@ Useful checks before you push:
 
 ```bash
 npx tsc --noEmit
+bun scripts/check-locales.mjs
 cd src-tauri && cargo test --bin nectar
 ```
 
@@ -38,6 +39,8 @@ To try a release build, run `bun run tauri build --no-bundle`. The exe is `src-t
 - User-facing text goes in `src/locales/en.json`. Add the same keys to the other languages if you can; missing keys fall back to English.
 - Keep code comments to a minimum. Match the style of the code around your change.
 - Do not commit generated files, build output or your own settings.
+- Write the title as a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/): `fix(dock): keep the preview open while hovering`. The description starts lowercase and has no period at the end. The types are `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore` and `revert`.
+- CI checks the title and the translations, then builds the frontend and lints and tests the Rust code on Windows. It runs by itself for people in [`.github/VOUCHED.td`](.github/VOUCHED.td), who have had a change merged. For anyone else it waits until a maintainer adds the `run-ci` label, and the pull request is marked `unverified` until it has been looked at.
 
 ## Translations
 
