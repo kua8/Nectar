@@ -171,7 +171,7 @@ export function AboutTab({
       </div>
       <div className="setting-group">
         <SettingRow icon={Compass} label={t("about.tour")} desc={t("about.tour.desc")} action onClick={() => emit("start-tour")} />
-        <SettingRow icon={Star} label={t("about.star")} desc={t("about.star.desc")} action onClick={() => openUrl("https://github.com/kua8/Nectar")} />
+        <SettingRow icon={Star} label={t("about.star")} desc={t("about.star.desc")} action onClick={() => openUrl("https://github.com/sonder-studio/Nectar")} />
         <SettingRow icon={FileDown} label={getExportLabel()} desc={t("about.export.desc")} action onClick={handleExportSettings} />
         <SettingRow icon={Upload} label={getImportLabel()} desc={t("about.import.desc")} action onClick={handleImportSettings} />
         <SettingRow
