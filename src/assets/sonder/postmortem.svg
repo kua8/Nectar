@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="a" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(60 540) scale(430)"><stop stop-color="#e9f0ff"/><stop offset=".25" stop-color="#8fb0ff"/><stop offset=".55" stop-color="#1f4dff"/><stop offset="1" stop-color="#1f4dff" stop-opacity="0"/></radialGradient>
+    <radialGradient id="b" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(470 560) scale(330)"><stop stop-color="#3d6bff"/><stop offset="1" stop-color="#1636c9" stop-opacity="0"/></radialGradient>
+    <linearGradient id="c" x1="0" y1="150" x2="0" y2="362" gradientUnits="userSpaceOnUse"><stop stop-color="#fff"/><stop offset="1" stop-color="#cfd6e6"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="124" fill="#050507"/>
+  <rect width="512" height="512" rx="124" fill="url(#b)"/>
+  <rect width="512" height="512" rx="124" fill="url(#a)"/>
+  <g stroke-width="46" stroke-linecap="round" fill="none" stroke="url(#c)"><path stroke="#fff" stroke-opacity=".72" d="M106 156V356"/><path stroke="#fff" stroke-opacity=".84" d="M178 156V356"/><path stroke="#fff" d="M250 156V356"/><path stroke="#fff" d="M318 356L422 184"/></g>
+</svg>

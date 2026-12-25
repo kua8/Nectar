@@ -772,5 +772,13 @@
   "events.needDate": "Choisissez une date.",
   "events.save": "Enregistrer",
   "events.cancel": "Annuler",
-  "events.delete": "Supprimer"
+  "events.delete": "Supprimer",
+  "moved.title": "Nectar a rejoint Sonder Studio",
+  "moved.text": "Même développeur, nouvelle maison. J'apprécierais beaucoup que vous jetiez un œil à mes autres projets, et que vous les suiviez ou leur donniez une étoile.",
+  "moved.rivoli": "Une alternative plus rapide aux Paramètres Windows",
+  "moved.postmortem": "Pourquoi votre PC a planté, et comment le réparer",
+  "moved.view": "Voir",
+  "moved.never": "Ne plus me le rappeler",
+  "moved.later": "Plus tard",
+  "moved.visit": "Visiter Sonder Studio"
 }

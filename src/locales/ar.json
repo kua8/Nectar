@@ -772,5 +772,13 @@
   "events.needDate": "اختر تاريخًا.",
   "events.save": "حفظ",
   "events.cancel": "إلغاء",
-  "events.delete": "حذف"
+  "events.delete": "حذف",
+  "moved.title": "انتقل Nectar إلى Sonder Studio",
+  "moved.text": "المطوّر نفسه في بيت جديد. سأكون ممتنًا جدًا لو ألقيت نظرة على مشاريعي الأخرى وتابعتها أو منحتها نجمة.",
+  "moved.rivoli": "بديل أسرع لإعدادات Windows",
+  "moved.postmortem": "لماذا تعطل حاسوبك وكيف تصلحه",
+  "moved.view": "عرض",
+  "moved.never": "لا تذكّرني مجددًا",
+  "moved.later": "لاحقًا",
+  "moved.visit": "زيارة Sonder Studio"
 }

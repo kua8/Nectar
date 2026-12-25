@@ -772,5 +772,13 @@
   "events.needDate": "Bir tarih seçin.",
   "events.save": "Kaydet",
   "events.cancel": "İptal",
-  "events.delete": "Sil"
+  "events.delete": "Sil",
+  "moved.title": "Nectar, Sonder Studio'ya taşındı",
+  "moved.text": "Aynı geliştirici, yeni ev. Diğer projelerime göz atıp takip eder ya da yıldız verirsen çok sevinirim.",
+  "moved.rivoli": "Windows Ayarları için daha hızlı bir alternatif",
+  "moved.postmortem": "Bilgisayarın neden çöktü ve nasıl düzeltilir",
+  "moved.view": "Görüntüle",
+  "moved.never": "Bir daha hatırlatma",
+  "moved.later": "Sonra",
+  "moved.visit": "Sonder Studio'yu ziyaret et"
 }

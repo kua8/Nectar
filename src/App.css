@@ -2989,3 +2989,22 @@ img {
 .cv-chip { border: 0; border-radius: 6px; padding: 3px 8px; font-size: 10px; cursor: pointer; background: var(--nectar-group-bg, rgba(255, 255, 255, 0.08)); color: var(--nectar-text, rgba(255, 255, 255, 0.75)); }
 .cv-chip:hover { background: var(--nectar-border, rgba(255, 255, 255, 0.16)); }
 .cv-chip.on { background: var(--nectar-text, rgba(255, 255, 255, 0.9)); color: #000; }
+
+.moved-card { position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%); width: 400px; z-index: 5; border-radius: 18px; overflow: hidden; background: #111111; border: 1px solid rgba(244, 244, 241, 0.14); box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); color: #f4f4f1; pointer-events: auto; white-space: normal; text-align: start; font-family: "Inter", "Segoe UI", sans-serif; }
+.moved-head { position: relative; height: 104px; border-bottom: 3px solid #ff4a00; direction: ltr; }
+.moved-tagline { position: absolute; top: 14px; left: 18px; font-size: 9px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; opacity: 0.55; }
+.moved-wordmark { position: absolute; left: 8px; bottom: 6px; width: 190px; }
+.moved-person { position: absolute; right: 18px; bottom: 0; width: 150px; height: 104px; }
+.moved-body { display: flex; flex-direction: column; gap: 10px; padding: 14px 18px; }
+.moved-title { font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+.moved-text { margin: 0; font-size: 12px; line-height: 1.5; opacity: 0.8; }
+.moved-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: #1c1c1c; }
+.moved-row img { width: 30px; height: 30px; }
+.moved-row div { flex: 1; font-size: 12px; font-weight: 600; }
+.moved-row small { display: block; font-size: 11px; font-weight: 400; opacity: 0.6; }
+.moved-foot { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.moved-btn { min-height: 28px; border: 0; border-radius: 8px; padding: 4px 14px; font: 600 12px "Inter", "Segoe UI", sans-serif; cursor: pointer; background: #2a2a2a; color: #f4f4f1; }
+.moved-btn.main { background: #ff4a00; color: #111111; }
+.moved-btn:hover { filter: brightness(1.15); }
+.moved-never { flex: 1; border: 0; background: none; padding: 0; text-align: start; font: 11px "Inter", "Segoe UI", sans-serif; color: inherit; opacity: 0.5; cursor: pointer; }
+.moved-never:hover { opacity: 1; }

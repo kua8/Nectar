@@ -772,5 +772,13 @@
   "events.needDate": "请选择日期。",
   "events.save": "保存",
   "events.cancel": "取消",
-  "events.delete": "删除"
+  "events.delete": "删除",
+  "moved.title": "Nectar 已迁至 Sonder Studio",
+  "moved.text": "还是同一位开发者，只是换了新家。如果你能看看我的其他项目，并关注或点个星标，我会非常感谢。",
+  "moved.rivoli": "更快的 Windows 设置替代品",
+  "moved.postmortem": "找出电脑崩溃的原因并修复",
+  "moved.view": "查看",
+  "moved.never": "不再提醒",
+  "moved.later": "稍后",
+  "moved.visit": "访问 Sonder Studio"
 }

@@ -772,5 +772,13 @@
   "events.needDate": "Wybierz datę.",
   "events.save": "Zapisz",
   "events.cancel": "Anuluj",
-  "events.delete": "Usuń"
+  "events.delete": "Usuń",
+  "moved.title": "Nectar przeniósł się do Sonder Studio",
+  "moved.text": "Ten sam twórca, nowy dom. Będzie mi bardzo miło, jeśli zajrzysz do moich innych projektów i zaczniesz je obserwować albo dasz im gwiazdkę.",
+  "moved.rivoli": "Szybszy zamiennik Ustawień systemu Windows",
+  "moved.postmortem": "Dlaczego komputer się zawiesił i jak to naprawić",
+  "moved.view": "Zobacz",
+  "moved.never": "Nie przypominaj więcej",
+  "moved.later": "Później",
+  "moved.visit": "Odwiedź Sonder Studio"
 }

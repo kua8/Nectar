@@ -772,5 +772,13 @@
   "events.needDate": "Pick a date.",
   "events.save": "Save",
   "events.cancel": "Cancel",
-  "events.delete": "Delete"
+  "events.delete": "Delete",
+  "moved.title": "Nectar has moved to Sonder Studio",
+  "moved.text": "Same developer, new home. I'd really appreciate it if you checked out my other projects, and gave them a follow or a star.",
+  "moved.rivoli": "A faster replacement for Windows Settings",
+  "moved.postmortem": "Why your PC crashed, and how to fix it",
+  "moved.view": "View",
+  "moved.never": "Don't remind me again",
+  "moved.later": "Later",
+  "moved.visit": "Visit Sonder Studio"
 }

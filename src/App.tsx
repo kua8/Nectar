@@ -19,6 +19,7 @@ import { NotchClock, StopwatchReadout } from "./components/NotchClock";
 import { MediaSourceButton, type MediaSession } from "./components/MediaSourceButton";
 import { ConnectionsView } from "./components/ConnectionsView";
 import { NotchTour, TOUR_STEPS } from "./components/NotchTour";
+import { NotchMoved } from "./components/NotchMoved";
 import { useStopwatch } from "./hooks/useStopwatch";
 import { isLinux } from "./platform";
 import { dateLocale, t as translate, useT } from "./i18n";
@@ -587,10 +588,12 @@ function App() {
 
   const [nectarMode, setNectarMode] = useState<'music' | 'calendar' | 'command-center' | 'status' | 'shelf' | 'agent'>('status');
   const [tourActive, setTourActive] = useState(false);
+  const [movedPending, setMovedPending] = useState(false);
 
   const isAnyInteraction = isHovered || isNotchHovered || isEdgeHovered;
+  const movedOpen = movedPending && windowLabel === 'main' && !tourActive && !hotkeyHidden && !isFullscreen;
   const isHidden = hotkeyHidden || ((notchMode === 'smart' || notchMode === 'peek') && isFullscreen) ||
-    (!startupAnimating && !tourActive && !(agentActivity && isNotchWindow) && (
+    (!startupAnimating && !tourActive && !movedOpen && !(agentActivity && isNotchWindow) && (
       (notchMode === 'smart' && isOverlapped && interactionState === 'none') ||
       (notchMode === 'peek' && interactionState === 'none' && !eventPeek)
     ));
@@ -623,7 +626,7 @@ function App() {
     const updateRect = () => {
       if (nectarRef.current && isNotchWindow) {
         const rect = nectarRef.current.getBoundingClientRect();
-        const card = tourActive ? document.querySelector('.tour-bar')?.getBoundingClientRect() : undefined;
+        const card = tourActive || movedOpen ? document.querySelector('.tour-bar, .moved-card')?.getBoundingClientRect() : undefined;
         const left = card ? Math.min(rect.left, card.left) : rect.left;
         const right = card ? Math.max(rect.right, card.right) : rect.right;
         const bottom = card ? Math.max(rect.bottom, card.bottom) : rect.bottom;
@@ -652,7 +655,7 @@ function App() {
       observer.disconnect();
       clearInterval(poll);
     };
-  }, [isExpanded, isHidden, windowLabel, scale, tourActive, notchOffset]);
+  }, [isExpanded, isHidden, windowLabel, scale, tourActive, movedOpen, notchOffset]);
 
   useEffect(() => {
     if (!windowLabel) return;
@@ -874,6 +877,7 @@ function App() {
             if (!enabled) invoke("set_autostart", { enabled: true }).catch(() => { });
           }).catch(() => { });
           localStorage.setItem("nectar-first-run", "done");
+          localStorage.setItem("nectar-moved-notice", "never");
         }
         const rawDockMode = getVal("nectar-dock-mode", "smart") as string;
         const dockMode = rawDockMode === "auto-hide" ? "smart" : rawDockMode;
@@ -1171,6 +1175,26 @@ function App() {
   }, [windowLabel, settingsLegacyMode, isReady, isExpanded, startTour]);
 
   useEffect(() => {
+    if (windowLabel !== 'main' || !isReady || !isExpanded) return;
+    const check = () => {
+      const saved = localStorage.getItem("nectar-moved-notice");
+      if (saved !== "never" && Date.now() >= Number(saved || 0)) setMovedPending(true);
+    };
+    const first = setTimeout(check, 6000);
+    const hourly = setInterval(check, 3600000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(hourly);
+    };
+  }, [windowLabel, isReady, isExpanded]);
+
+  const dismissMoved = useCallback((value: string) => {
+    setMovedPending(false);
+    localStorage.setItem("nectar-moved-notice", value);
+    invoke("save_setting", { key: "nectar-moved-notice", value }).catch(console.error);
+  }, []);
+
+  useEffect(() => {
     if (ccView !== 'main') tourSignalRef.current('cc');
   }, [ccView]);
 
@@ -1179,7 +1203,7 @@ function App() {
   }, [tourActive, tourStep, windowLabel]);
 
   useEffect(() => {
-    if (!tourActive || windowLabel !== 'main') return;
+    if (!(tourActive || movedOpen) || windowLabel !== 'main') return;
     const win = getCurrentWebviewWindow();
     let original: number | null = null;
     let cancelled = false;
@@ -1193,7 +1217,7 @@ function App() {
       cancelled = true;
       if (original !== null) invoke("set_window_height", { height: original }).catch(() => {});
     };
-  }, [tourActive, windowLabel]);
+  }, [tourActive, movedOpen, windowLabel]);
 
   useEffect(() => {
     if (windowLabel !== 'main') return;
@@ -3206,6 +3230,12 @@ function App() {
         )}
 
       </motion.div>
+        {movedOpen && (
+          <NotchMoved
+            onLater={() => dismissMoved(String(Date.now() + 7 * 86400000))}
+            onNever={() => dismissMoved("never")}
+          />
+        )}
     </div>
 
     </div>
