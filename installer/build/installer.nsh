@@ -26,6 +26,8 @@
 ; or how the buttons actually look/behave on screen — expect to check sizes/
 ; positions once you can run a real build.
 
+!system 'copy /Y "${__FILEDIR__}\nsis\MultiUser.nsh" MultiUser.nsh' = 0
+
 ; WinMessages.nsh (already included by Tauri's template) does not define
 ; these — confirmed against the real compiler, "unknown variable/constant"
 ; — so they're spelled out as raw Win32 style bits instead of assuming a
