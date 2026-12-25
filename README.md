@@ -11,7 +11,7 @@
 
 <p><strong>A notch and a dock for Windows and Linux.<br />Physics-animated, reactive, and built to replace your taskbar.</strong></p>
 
-[![Latest release](https://shieldcn.dev/badge/release-v1.14.0.svg?logo=lu:Tag)](https://github.com/sonder-studio/Nectar/releases/latest)
+[![Latest release](https://shieldcn.dev/badge/release-v1.15.0.svg?logo=lu:Tag)](https://github.com/sonder-studio/Nectar/releases/latest)
 [![Downloads](https://badges.kua8.lol/downloads.svg)](https://github.com/sonder-studio/Nectar/releases)
 [![License](https://shieldcn.dev/github/license/sonder-studio/Nectar.svg?logo=lu:Scale)](LICENSE)
 [![Platform](https://shieldcn.dev/badge/platform-Windows%20%7C%20Linux.svg?logo=lu:Monitor)](#install)
@@ -104,10 +104,14 @@ Nectar also runs on X11 desktops such as Cinnamon (Linux Mint), MATE, Xfce and G
 | Panel | What it does |
 | --- | --- |
 | **Music** | Album art, track info, playback controls, a visualizer, a switch between several playing apps, and a click on the song title to open the player. |
-| **Control Center** | Wi-Fi (with sign-in for networks that need a login page), Bluetooth, Do Not Disturb, volume and brightness, and a volume slider and mute button for each app. Drag tiles, buttons and sliders into your own layout. |
-| **Status** | Battery (hidden on desktops without one) and weather, in a layout you choose. |
+| **Control Center** | Wi-Fi (with sign-in for networks that need a login page), Bluetooth, Do Not Disturb, Night light, volume and brightness, and a volume slider and mute button for each app. Drag tiles, buttons and sliders into your own layout. |
+| **Status** | Battery (hidden on desktops without one), weather with a five day forecast, system use and the keyboard language, in a layout you choose. |
 | **Calendar** | Day, week, month and agenda views, your own events and a to-do list, a countdown timer with presets, a stopwatch, an optional Pomodoro timer, and calendar links or several CalDAV accounts. |
 | **Shelf** | Drop files or text on the notch and drag them out later. |
+
+**Notch menu.** Right-click the notch for settings, the calendar, visibility modes, restart and quit.
+
+**Themes.** Solid, frosted, liquid glass and Material You, plus a winter and a New Year theme. On December 31 the notch counts down to midnight on your own clock, with fireworks.
 
 **Notch pop-ups.** Optionally, the notch can show the new song when the track changes and say when an audio device connects or disconnects.
 
@@ -192,11 +196,11 @@ These are ideas under consideration, not promises. Requests come from [issues](h
 **Next**
 - [ ] Code signing for the installer and exe (only when donations cover the certificate)
 - [ ] Connect a paired Bluetooth device from the notch
-- [ ] Background tray programs (antivirus, VPN) in the notch
 - [ ] Lower memory use on several monitors, with Settings loaded on demand
 - [ ] A quick-ask box in the notch that runs a command you set up yourself
 
 **Done recently**
+- [x] A New Year countdown and theme, a five day forecast, night light, tray programs in the notch, a notch menu and separate pins per monitor
 - [x] A Pomodoro tab, notch pop-ups, several CalDAV accounts, dock pins alongside the taskbar's and the dock's quick actions menu
 - [x] A winter theme, following the taskbar's pins, per-monitor app lists and a fix for the dock flickering on hover
 - [x] Notch options (open on click, position, panel shortcut), separate dock icons per browser profile, a game mode and a mute button per app
