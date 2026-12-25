@@ -166,7 +166,8 @@ unsafe extern "system" fn keyboard_hook_proc(code: i32, wparam: windows::Win32::
             if vk_code == VK_LWIN || vk_code == VK_RWIN {
                 if is_down {
                     // Auto-repeat re-sends keydown while held, only the first press starts a combo.
-                    if !WIN_KEY_DOWN.swap(true, Ordering::Relaxed) {
+                    // Locking the PC hides the keyup, so a press with no key held is a first one too.
+                    if !WIN_KEY_DOWN.swap(true, Ordering::Relaxed) || !win_key_physically_down() {
                         WIN_COMBO_USED.store(false, Ordering::Relaxed);
                     }
                     // A new Win press starts a fresh combo, even if a digit keyup got missed.
@@ -178,8 +179,17 @@ unsafe extern "system" fn keyboard_hook_proc(code: i32, wparam: windows::Win32::
                     if was_down && !WIN_COMBO_USED.load(Ordering::Relaxed)
                         && !CURRENT_FOREGROUND_SHELL_ON_DOCK.load(Ordering::Relaxed)
                     {
-                        START_TAP_MS.store(now_ms(), Ordering::Relaxed);
-                        if let Some(t) = VISIBILITY_THREAD.get() { t.unpark(); }
+                        // The release still reaches Windows. The mask only keeps its own Start shut.
+                        match KEYBOARD_HOOK_APP_HANDLE.get() {
+                            Some(app) if crate::start_menu::should_claim_tap(app) => {
+                                send_start_menu_mask();
+                                crate::start_menu::request_toggle(app.clone());
+                            }
+                            _ => {
+                                START_TAP_MS.store(now_ms(), Ordering::Relaxed);
+                                if let Some(t) = VISIBILITY_THREAD.get() { t.unpark(); }
+                            }
+                        }
                     }
                     WIN_NUMBER_HELD.store(0, Ordering::Relaxed);
                     WIN_B_HELD.store(false, Ordering::Relaxed);
@@ -2740,7 +2750,7 @@ unsafe fn process_mouse_move(app_handle: &AppHandle, cursor: windows::Win32::Fou
 }
 
 /// Top-left of the monitor under the cursor.
-fn cursor_monitor_origin() -> Option<(i32, i32)> {
+pub(crate) fn cursor_monitor_origin() -> Option<(i32, i32)> {
     use windows::Win32::Graphics::Gdi::{MonitorFromPoint, GetMonitorInfoA, MONITORINFO, MONITOR_DEFAULTTONEAREST};
     use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
     unsafe {
@@ -2769,7 +2779,7 @@ fn maximized_owner(hwnd: HWND) -> bool {
     false
 }
 
-fn monitor_rect_for_hwnd(hwnd: HWND) -> Option<(i32, i32, i32, i32)> {
+pub(crate) fn monitor_rect_for_hwnd(hwnd: HWND) -> Option<(i32, i32, i32, i32)> {
     use windows::Win32::Graphics::Gdi::{MonitorFromWindow, GetMonitorInfoA, MONITORINFO, MONITOR_DEFAULTTONEAREST};
     unsafe {
         let h_monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
@@ -4162,37 +4172,42 @@ pub fn watch_webview_processes(app: &AppHandle) {
     let _ = WEBVIEWS_WATCHED_AT.set(Instant::now());
     for (_, window) in app.webview_windows() {
         let handle = app.clone();
-        let _ = window.with_webview(move |webview| unsafe {
-            use webview2_com::Microsoft::Web::WebView2::Win32::{
-                COREWEBVIEW2_PROCESS_FAILED_KIND,
-                COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED,
-                COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED,
-            };
-            use webview2_com::ProcessFailedEventHandler;
-
-            let Ok(core) = webview.controller().CoreWebView2() else {
-                return;
-            };
-            let mut token = 0i64;
-            let _ = core.add_ProcessFailed(
-                &ProcessFailedEventHandler::create(Box::new(move |_, args| {
-                    let Some(args) = args else {
-                        return Ok(());
-                    };
-                    let mut kind = COREWEBVIEW2_PROCESS_FAILED_KIND::default();
-                    args.ProcessFailedKind(&mut kind)?;
-                    crate::diagnostics::log(&format!("webview process failed: kind={}", kind.0));
-                    if kind == COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED
-                        || kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED
-                    {
-                        recover_from_webview_failure(&handle);
-                    }
-                    Ok(())
-                })),
-                &mut token,
-            );
-        });
+        on_webview_failure(&window, move || recover_from_webview_failure(&handle));
     }
+}
+
+/// Runs `failed` when the window's browser or renderer process dies.
+pub(crate) fn on_webview_failure(window: &tauri::WebviewWindow, failed: impl Fn() + Send + 'static) {
+    let _ = window.with_webview(move |webview| unsafe {
+        use webview2_com::Microsoft::Web::WebView2::Win32::{
+            COREWEBVIEW2_PROCESS_FAILED_KIND,
+            COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED,
+            COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED,
+        };
+        use webview2_com::ProcessFailedEventHandler;
+
+        let Ok(core) = webview.controller().CoreWebView2() else {
+            return;
+        };
+        let mut token = 0i64;
+        let _ = core.add_ProcessFailed(
+            &ProcessFailedEventHandler::create(Box::new(move |_, args| {
+                let Some(args) = args else {
+                    return Ok(());
+                };
+                let mut kind = COREWEBVIEW2_PROCESS_FAILED_KIND::default();
+                args.ProcessFailedKind(&mut kind)?;
+                crate::diagnostics::log(&format!("webview process failed: kind={}", kind.0));
+                if kind == COREWEBVIEW2_PROCESS_FAILED_KIND_BROWSER_PROCESS_EXITED
+                    || kind == COREWEBVIEW2_PROCESS_FAILED_KIND_RENDER_PROCESS_EXITED
+                {
+                    failed();
+                }
+                Ok(())
+            })),
+            &mut token,
+        );
+    });
 }
 
 fn recover_from_webview_failure(handle: &AppHandle) {

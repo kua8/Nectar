@@ -69,6 +69,8 @@ fn main() {
     startup::begin();
     setup_brightness_worker();
     let app = tauri::Builder::default()
+        // Raw keyboard input for our own focused windows keeps the keyboard hook from being called.
+        .device_event_filter(tauri::DeviceEventFilter::Always)
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_drag::init())
@@ -152,6 +154,21 @@ fn main() {
             set_window_keyboard_focus,
             get_drives,
             open_dock_extra,
+            start_menu::start_menu_report_ready,
+            start_menu::start_menu_ack,
+            start_menu::start_menu_focus,
+            start_menu::start_menu_has_focus,
+            start_menu::start_menu_blur,
+            start_menu::start_menu_user,
+            start_menu::start_menu_recent,
+            start_menu::start_menu_search_files,
+            start_menu::start_menu_power,
+            start_menu::start_screen_toggle,
+            start_menu::start_screen_prepare,
+            start_menu::start_screen_show,
+            start_menu::start_screen_hide,
+            start_preview::start_preview_show,
+            start_preview::start_preview_hide,
             bluetooth_audio::bluetooth_set_connected,
             tray_apps::tray_apps,
             tray_apps::open_tray_app,

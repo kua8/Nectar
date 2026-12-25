@@ -27,6 +27,8 @@ label_map!(dock_rects, IntRect);
 label_map!(dock_overlap_rects, IntRect);
 label_map!(notch_rects, IntRect);
 label_map!(dock_hovered, bool);
+// The dock's page is up and can open Nectar's Start menu.
+label_map!(start_menu_ready, bool);
 label_map!(notch_hovered, bool);
 // Frontend says the notch is off screen (smart/peek), keep it click-through then.
 label_map!(notch_hidden, bool);
@@ -111,6 +113,7 @@ pub fn clear_window_state(label: &str) {
     if let Ok(mut m) = notch_extra_last_edge_hover().lock() { m.remove(label); }
     if let Ok(mut m) = dock_extra_expiry_ms().lock() { m.remove(label); }
     if let Ok(mut m) = notch_extra_expiry_ms().lock() { m.remove(label); }
+    if let Ok(mut m) = start_menu_ready().lock() { m.remove(label); }
 }
 
 pub fn dock_label_for_monitor(monitor_id: &str) -> String {

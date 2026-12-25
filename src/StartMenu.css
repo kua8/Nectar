@@ -1,0 +1,353 @@
+.dock-container {
+  --start-bg: var(--nectar-bg-expanded, rgba(12, 12, 12, 0.96));
+}
+
+@supports (color: rgb(from black r g b / 0.5)) {
+  .dock-container {
+    --start-bg: rgb(from var(--nectar-bg, rgba(0, 0, 0, 0.8)) r g b / 0.96);
+  }
+}
+
+.start-anchor {
+  position: fixed;
+  left: 0;
+  width: 100%;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+/* Shares the .dock class, so every theme and glass style paints it like the dock it grows from. */
+.dock.start-panel {
+  --nectar-bg: var(--start-bg);
+  display: block;
+  padding: 0;
+  border-radius: 24px 24px 0 0;
+  z-index: 1;
+  box-sizing: border-box;
+}
+
+.dock.start-panel.dock-floating {
+  border-radius: 24px 24px 18px 18px;
+}
+
+/* The panel behind it is the background while the menu is open. */
+.dock.dock-start-open {
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+
+.dock.dock-start-open::before,
+.dock.dock-start-open::after,
+.dock.dock-start-open > :is(.surface-fill, .edge-outline, .winter-cap) {
+  display: none !important;
+}
+
+.dock-start-open .tooltip,
+.dock-start-open .preview-tooltip {
+  display: none;
+}
+
+.dock-start-open [data-start-button] {
+  background: color-mix(in srgb, var(--nectar-highlight, #fff) 24%, transparent);
+}
+
+.start-content {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  padding: 24px 24px 0;
+  overflow: hidden;
+  border-bottom: 1px solid var(--nectar-border, rgba(255, 255, 255, 0.1));
+  color: var(--nectar-text, #fff);
+}
+
+.start-panel button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.start-panel button:focus-visible {
+  outline: 2px solid var(--nectar-highlight, #fff);
+  outline-offset: -2px;
+}
+
+.start-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 44px;
+  padding: 0 14px;
+  border-radius: 14px;
+  background: var(--nectar-group-bg, rgba(255, 255, 255, 0.08));
+  color: var(--nectar-text-muted, rgba(255, 255, 255, 0.55));
+}
+
+.start-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--nectar-text, #fff);
+  font: inherit;
+  font-size: 14px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.start-search input::placeholder {
+  color: var(--nectar-text-muted, rgba(255, 255, 255, 0.5));
+}
+
+.start-body {
+  flex: 1;
+  min-height: 0;
+  margin: 0 -10px;
+  padding: 0 10px;
+  overflow-y: auto;
+}
+
+.start-body::-webkit-scrollbar {
+  width: 4px;
+}
+
+.start-body::-webkit-scrollbar-thumb {
+  border-radius: 2px;
+  background: var(--nectar-scrollbar-thumb, rgba(255, 255, 255, 0.14));
+}
+
+.start-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 24px;
+  margin: 16px 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.start-heading button {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border-radius: 8px;
+}
+
+.start-more {
+  margin-right: -8px;
+  font-size: 12px !important;
+  color: var(--nectar-text-muted, rgba(255, 255, 255, 0.6)) !important;
+}
+
+.start-back {
+  margin-left: -8px;
+}
+
+.start-heading button:hover,
+.start-user:hover,
+.start-power-button:hover,
+.start-power-button[aria-expanded="true"] {
+  background: var(--nectar-group-bg, rgba(255, 255, 255, 0.08)) !important;
+}
+
+.start-pins {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px 0;
+}
+
+.start-recent {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.start-entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 6px 10px !important;
+  border-radius: 12px;
+  text-align: start;
+}
+
+.start-list .start-entry {
+  width: 100%;
+  height: 46px;
+}
+
+.start-entry:hover,
+.start-entry.selected {
+  background: var(--nectar-group-bg, rgba(255, 255, 255, 0.08)) !important;
+}
+
+.start-entry.selected {
+  box-shadow: inset 0 0 0 1px var(--nectar-border, rgba(255, 255, 255, 0.18));
+}
+
+.start-tile {
+  display: grid;
+  place-items: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  color: var(--nectar-text-muted, rgba(255, 255, 255, 0.65));
+}
+
+.start-tile img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.start-initial {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.start-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.start-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.start-time {
+  font-size: 11px;
+  color: var(--nectar-text-muted, rgba(255, 255, 255, 0.5));
+}
+
+.start-recent .start-entry {
+  height: 50px;
+  background: var(--nectar-group-bg, rgba(255, 255, 255, 0.05));
+}
+
+.start-pins .start-entry {
+  flex-direction: column;
+  gap: 5px;
+  padding: 5px 4px !important;
+  background: none;
+  text-align: center;
+}
+
+.start-pins .start-tile {
+  flex-basis: 50px;
+  width: 50px;
+  height: 50px;
+  border-radius: 15px;
+  background: var(--nectar-group-bg, rgba(255, 255, 255, 0.08));
+}
+
+.start-pins .start-tile img {
+  width: 32px;
+  height: 32px;
+}
+
+.start-pins .start-text {
+  width: 100%;
+}
+
+.start-pins .start-name {
+  font-size: 12px;
+}
+
+.start-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 0 0 56px;
+}
+
+.start-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: -8px;
+  padding: 6px 12px 6px 8px !important;
+  border-radius: 12px;
+  font-size: 13px !important;
+}
+
+.start-avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--nectar-group-bg, rgba(255, 255, 255, 0.1));
+}
+
+.start-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.start-power {
+  position: relative;
+}
+
+.start-power-button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 12px;
+}
+
+.start-menu-popover {
+  position: absolute;
+  z-index: 5;
+  min-width: 170px;
+  padding: 5px;
+  border: 1px solid var(--nectar-border, rgba(255, 255, 255, 0.12));
+  border-radius: 13px;
+  background: #1d1d1f;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+  color: var(--nectar-text, #fff);
+  font-size: 13px;
+}
+
+.light-mode .start-menu-popover {
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.start-menu-popover button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 9px;
+  text-align: start;
+}
+
+.start-menu-popover button:hover {
+  background: var(--nectar-group-bg, rgba(255, 255, 255, 0.1));
+}
+
+.start-power-list {
+  right: 0;
+  bottom: 44px;
+}

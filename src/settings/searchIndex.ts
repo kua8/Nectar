@@ -28,7 +28,7 @@ export const SEARCH_ENTRIES: SearchEntry[] = [
   ...group("dock", [
     "dock.enable", "dock.behavior", "dock.previews", "dock.previewDelay", "dock.hideDelay", "dock.reserveSpace", "dock.followTaskbar", "dock.splitProfiles", "dock.perMonitorApps", "dock.attention", "dock.console",
     "dock.search", "dock.searchWith", "dock.searchShortcut", "dock.calendar", "dock.tray", "dock.taskView", "dock.showDesktop",
-    "dock.recycleBin", "dock.iconOnly", "dock.indicator", "dock.winNumber", "dock.adaptive", "dock.float", "dock.mixed", "dock.startIcon",
+    "dock.recycleBin", "dock.startMenu", "dock.iconOnly", "dock.indicator", "dock.winNumber", "dock.adaptive", "dock.float", "dock.mixed", "dock.startIcon",
     "dock.hidden.title", "dock.menu.title",
   ]),
   ...group("overlays", [
@@ -73,6 +73,7 @@ export const KEYWORDS: Record<string, string> = {
   "dock.indicator": "dots bar line tab running underline marker",
   "dock.previews": "thumbnail hover preview window peek",
   "dock.iconOnly": "background padding tiles",
+  "dock.startMenu": "windows key launcher apps native full screen search bar",
   "dock.winNumber": "keyboard shortcut hotkey",
   "dock.attention": "badge unread notification flash",
   "notch.hotkey": "shortcut keyboard hide show toggle",

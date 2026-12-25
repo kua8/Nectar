@@ -13,6 +13,7 @@ import { DockReserveSpace } from "./DockReserveSpace";
 import { DockSplitProfiles } from "./DockSplitProfiles";
 import { DockFollowTaskbar } from "./DockFollowTaskbar";
 import { DockPerMonitorApps } from "./DockPerMonitorApps";
+import { StartMenuStyle } from "./StartMenuStyle";
 import { PreviewDelay } from "./PreviewDelay";
 import { EdgeArea } from "./EdgeArea";
 import { ShortcutField } from "./ShortcutField";
@@ -275,6 +276,8 @@ export function DockTab({
       {dockEnabled && (
         <>
           <SettingSection id="dock-shortcuts" title={t("dock.section.shortcuts")}>
+            <StartMenuStyle />
+
             <SettingRow icon={Eye} label={t("dock.previews")} desc={t("dock.previews.desc")}>
               <label className="toggle-switch">
                 <input type="checkbox" checked={dockPreviewEnabled} onChange={toggleDockPreview} />

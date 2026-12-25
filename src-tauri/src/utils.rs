@@ -611,7 +611,7 @@ pub fn re_assert_topmost(hwnd: HWND) {
         // Set topmost without activating or notifying the window
         let _ = SetWindowPos(
             hwnd,
-            Some(HWND_TOPMOST),
+            Some(crate::start_menu::raise_behind(hwnd).unwrap_or(HWND_TOPMOST)),
             0, 0, 0, 0,
             SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE | SWP_NOSENDCHANGING,
         );

@@ -12,7 +12,8 @@ use crate::services::{register_appbar, register_dock_appbar, sync_overlays, unre
 use std::collections::HashMap;
 
 #[tauri::command]
-pub async fn set_menu_open(window: Window, open: bool, rect: Option<IntRect>) {
+// Not async: these run in the order they were sent, a late "closed" would let clicks fall through an open menu.
+pub fn set_menu_open(window: Window, open: bool, rect: Option<IntRect>) {
     // Each monitor has its own dock, and an idle one must not close another's menu.
     static OWNER: std::sync::Mutex<String> = std::sync::Mutex::new(String::new());
     let Ok(mut owner) = OWNER.lock() else { return };
@@ -485,7 +486,7 @@ fn send_key_tap(vk: windows::Win32::UI::Input::KeyboardAndMouse::VIRTUAL_KEY, ho
 }
 
 /// True while the native Start menu has focus (StartMenuExperienceHost, or SearchHost on 24H2+).
-fn is_start_menu_open() -> bool {
+pub(crate) fn is_start_menu_open() -> bool {
     use windows::Win32::Foundation::CloseHandle;
     use windows::Win32::System::Threading::{OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION};
     use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
@@ -513,6 +514,11 @@ fn is_start_menu_open() -> bool {
         }
         false
     }
+}
+
+/// Injected, so the keyboard hook leaves it to Windows.
+pub(crate) fn open_native_start() {
+    send_key_tap(windows::Win32::UI::Input::KeyboardAndMouse::VK_LWIN, START_WIN_KEY_HOLD_MS);
 }
 
 /// Toggles the native Start menu. If it's open, Escape closes it, otherwise tap Win.
@@ -656,7 +662,7 @@ pub async fn open_app(app: AppHandle, window: Window, app_name: String, args: Op
 
 // The dock never activates, and an elevation prompt asked for by a background process
 // opens minimised on the taskbar, which Nectar hides.
-fn take_foreground(window: &Window) {
+pub(crate) fn take_foreground(window: &Window) {
     use windows::Win32::UI::Input::KeyboardAndMouse::{SendInput, INPUT};
     let Ok(hwnd) = window.hwnd() else { return };
     // An empty mouse event makes this process the last to send input, which lets it take the foreground.
@@ -740,7 +746,7 @@ fn web_app_shortcut(path: &str, args: Option<&str>) -> Option<String> {
 }
 
 /// Opens a path, shortcut or shell app id through the shell.
-fn launch_path(path: &str, args: Option<&str>) {
+pub(crate) fn launch_path(path: &str, args: Option<&str>) {
     if let Some(lnk) = web_app_shortcut(path, args) {
         return launch_path(&lnk, None);
     }

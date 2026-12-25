@@ -41,6 +41,7 @@ export default defineConfig(async () => ({
         settings: "settings.html",
         calendar: "calendar.html",
         dock: "dock.html",
+        start: "start.html",
       },
     },
   },

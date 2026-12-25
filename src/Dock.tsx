@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useRef, memo } from 'react';
+import { useState, useCallback, useEffect, useLayoutEffect, useMemo, useRef, memo } from 'react';
 import { motion, AnimatePresence, Reorder, useIsPresent } from 'framer-motion';
 import { invoke } from '@tauri-apps/api/core';
 import { emit, listen } from '@tauri-apps/api/event';
@@ -12,101 +12,10 @@ import { useT } from './i18n';
 import { PlayIcon, PauseIcon, SkipBackIcon, SkipForwardIcon } from './icons';
 import { setVisibleInterval } from "./hooks/visibleInterval";
 import { appAttention } from "./attention";
-
-interface AppInfo {
-  name: string;
-  path: string;
-  icon: string | null;
-  is_running: boolean;
-  is_pinned?: boolean;
-  hwnd?: number;
-  executable?: string;
-  all_hwnds?: [number, string][];
-  args?: string;
-}
-
-// Browser hosts (Edge/Chrome/Brave/ApplicationFrameHost) run every PWA/UWP window, so the
-// title is part of the identity or two PWAs would merge into one item.
-const HOST_PROCESSES = ['msedge.exe', 'chrome.exe', 'brave.exe', 'applicationframehost.exe'];
-export function isBrowserHost(path: string) {
-  const p = path.toLowerCase();
-  return HOST_PROCESSES.some(host => p.includes(host));
-}
-
-// Stable identity for a dock item.
-export function appIdentity(p: string, executable?: string, name?: string) {
-  if (!p) return "";
-  const normalized = p.toLowerCase().replace(/\\/g, '/');
-  // Shell application ids (AUMIDs) and bare names are unique on their own.
-  if (!normalized.includes('/')) return normalized;
-  if (name && isBrowserHost(normalized)) {
-    return `${normalized}:${name.toLowerCase()}`;
-  }
-  if (executable) return `${normalized}:${executable.toLowerCase()}`;
-  return normalized;
-}
-
-export function webAppId(args?: string): string | undefined {
-  return args?.match(/--app-id=([a-p]{32})/)?.[1];
-}
-
-export function profileDirectory(args?: string): string | undefined {
-  const m = args?.match(/--profile-directory=(?:"([^"]+)"|(\S+))/);
-  return m ? (m[1] ?? m[2]) : undefined;
-}
-
-// AUMID -> package family, e.g. "microsoft.windowsterminal_8wekyb3d8bbwe"
-export function packageFamilyFromAumid(path: string): string | undefined {
-  const m = path.match(/^(?:shell:appsfolder\\)?([a-z0-9.-]+_[a-z0-9]{13})!/i);
-  return m?.[1].toLowerCase();
-}
-
-// WindowsApps exe path -> the same package family
-export function packageFamilyFromWindowsAppsPath(path: string): string | undefined {
-  const m = path.match(/[\\/]windowsapps[\\/]([a-z0-9.-]+)_[^\\/]*__([a-z0-9]{13})[\\/]/i);
-  return m ? `${m[1]}_${m[2]}`.toLowerCase() : undefined;
-}
-
-const itemKey = (app: AppInfo) => appIdentity(app.path, app.executable, app.name);
-
-// Fuzzy identity: a running window and its installed or pinned entry can have different
-// paths (exe, .lnk, AUMID), so exact keys miss.
-export function isSameApp(a: AppInfo, b: AppInfo): boolean {
-  if (!a.path || !b.path) return false;
-  if (itemKey(a) === itemKey(b)) return true;
-  // Browser hosts run many apps under one exe, only the full identity can match those.
-  if (isBrowserHost(a.path) || isBrowserHost(b.path)) return false;
-  const aId = isIdentifier(a.path);
-  const bId = isIdentifier(b.path);
-  // Two opaque shell ids match only exactly (checked above).
-  if (aId && bId) return false;
-  if (aId !== bId) {
-    // One side is an AUMID, the other a file path. AUMIDs contain the product name, so match
-    // on overlapping display names plus the exe stem inside the id.
-    const fileSide = aId ? b : a;
-    const idLower = (aId ? a : b).path.toLowerCase();
-    const na = a.name.toLowerCase();
-    const nb = b.name.toLowerCase();
-    if (na !== nb && !na.includes(nb) && !nb.includes(na)) return false;
-    const stem = (fileSide.executable?.toLowerCase() || fileOf(fileSide.path)).replace(
-      /\.(exe|lnk)$/,
-      ""
-    );
-    return stem.length >= 3 && idLower.includes(stem);
-  }
-  if (appIdentity(a.path) === appIdentity(b.path)) return true;
-  const normExe = (s: string) => (s.endsWith(".exe") ? s : `${s}.exe`);
-  const aExe = a.executable?.toLowerCase() || fileOf(a.path);
-  const bExe = b.executable?.toLowerCase() || fileOf(b.path);
-  if (!aExe || !bExe) return false;
-  return normExe(aExe) === normExe(bExe);
-}
-
-const fileOf = (p: string) =>
-  (p.split("/").pop()?.split("\\").pop()?.toLowerCase() || "").replace(/\.lnk$/, "");
-
-// AUMIDs identify one app. Two PWAs in the same browser must never match on the shared exe name.
-const isIdentifier = (p: string) => !p.includes('/') && !p.includes('\\');
+import { StartMenu, startMenuSize } from "./StartMenu";
+import { startStyleOf, warmStartMenu } from "./startData";
+import { appIdentity, isBrowserHost, isIdentifier, isSameApp, itemKey, packageFamilyFromAumid, packageFamilyFromWindowsAppsPath, profileDirectory, webAppId, type AppInfo } from "./apps";
+import { useSolidIcon } from "./solidIcon";
 
 const isNectarWindow = (app: { name: string; path: string }) =>
   app.path.toLowerCase().includes('nectar.exe') || app.name.toLowerCase() === 'nectar';
@@ -144,35 +53,15 @@ function parseDrives(val: string | null): string[] {
   }
 }
 
-const solidIconCache = new Map<string, boolean>();
-
-function hasOpaqueCorners(img: HTMLImageElement): boolean {
-  try {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = 16;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return false;
-    ctx.drawImage(img, 0, 0, 16, 16);
-    const data = ctx.getImageData(0, 0, 16, 16).data;
-    return [[0, 0], [15, 0], [0, 15], [15, 15]].every(([x, y]) => data[(y * 16 + x) * 4 + 3] > 235);
-  } catch {
-    return false;
-  }
-}
-
 function DockAppIcon({ src, alt, nectar }: { src: string | undefined; alt: string; nectar: boolean }) {
-  const [solid, setSolid] = useState(() => (src ? solidIconCache.get(src) ?? false : false));
+  const [solid, onLoad] = useSolidIcon(src);
   return (
     <img
       src={src}
       alt={alt}
       className={nectar ? 'nectar-icon-img' : solid ? 'solid-icon' : ''}
       draggable={false}
-      onLoad={(e) => {
-        if (nectar || !src) return;
-        if (!solidIconCache.has(src)) solidIconCache.set(src, hasOpaqueCorners(e.currentTarget));
-        setSolid(solidIconCache.get(src) ?? false);
-      }}
+      onLoad={onLoad}
     />
   );
 }
@@ -611,6 +500,11 @@ const Dock = memo(function Dock() {
   const [isShellSurfaceFocused, setIsShellSurfaceFocused] = useState(false);
   const [showAddPopup, setShowAddPopup] = useState(false);
   const [renameApp, setRenameApp] = useState<AppInfo | null>(null);
+  const [startStyle, setStartStyle] = useState(() => startStyleOf(localStorage.getItem("nectar-start-menu")));
+  const [startOpen, setStartOpen] = useState(false);
+  // Stays on until the closing animation is done, the menu paints the dock's background until then.
+  const [startShown, setStartShown] = useState(false);
+  const [startDock, setStartDock] = useState({ width: 0, height: 52 });
   const [dockNames, setDockNames] = useState<Record<string, string>>(() => {
     try {
       const parsed = JSON.parse(localStorage.getItem("nectar-dock-names") ?? "{}");
@@ -678,7 +572,7 @@ const Dock = memo(function Dock() {
 
   const isCurrentlyHovered = isDockHovered || isEdgeHovered;
   const [interactionState, setInteractionState] = useState<'active' | 'grace' | 'none'>('none');
-  const isAnyInteraction = isCurrentlyHovered || !!contextMenu || popupOpen;
+  const isAnyInteraction = isCurrentlyHovered || !!contextMenu || popupOpen || startOpen;
   
   const previewTimerRef = useRef<any>(null);
   const isPreviewHoveredRef = useRef(false);
@@ -832,6 +726,7 @@ const Dock = memo(function Dock() {
       setDockAdaptive(adaptive === "true");
       setFloatGap(Number(getVal("nectar-dock-float-gap", "0")) || 0);
 
+      setStartStyle(startStyleOf(getVal("nectar-start-menu")));
       const startIconVal = getVal("nectar-start-icon", "default") || "default";
       setStartIcon(startIconVal);
 
@@ -920,6 +815,11 @@ const Dock = memo(function Dock() {
       "nectar-dock-adaptive": setDockAdaptive,
       "nectar-dock-float-gap": (v) => setFloatGap(Number(v) || 0),
       "nectar-start-icon": setStartIcon,
+      "nectar-start-menu": (v) => {
+        setStartStyle(startStyleOf(v));
+        setStartOpen(false);
+        invoke('start_screen_prepare').catch(() => {});
+      },
       "nectar-dock-mixed-reorder": setDockMixedReorder,
       "nectar-scale": setScale,
     }
@@ -1107,9 +1007,59 @@ const Dock = memo(function Dock() {
     }
   };
 
+  const closeStart = useCallback(() => setStartOpen(false), []);
+
+  const toggleStart = () => {
+    if (startStyle !== "nectar") {
+      invoke('start_screen_toggle').catch(console.error);
+      return;
+    }
+    if (startOpen) {
+      setStartOpen(false);
+      return;
+    }
+    closeMenu();
+    closePopup();
+    setHoveredApp(null);
+    setPreviewData(null);
+    const dock = dockRef.current;
+    // Still hidden or growing: the menu covers it, so any sensible size will do.
+    const grown = !!dock && isExpanded && !isHidden && dock.offsetHeight > 40;
+    setStartDock(grown ? { width: dock.offsetWidth, height: dock.offsetHeight } : { width: 0, height: 52 });
+    setStartShown(true);
+    setStartOpen(true);
+  };
+
+  // Rust sends a lone Win tap here and opens Windows' own Start when no answer comes back in time.
+  const toggleStartRef = useRef(toggleStart);
+  useEffect(() => { toggleStartRef.current = toggleStart; });
+  useEffect(() => {
+    const report = (ready: boolean) => invoke('start_menu_report_ready', { ready }).catch(() => {});
+    const unlisten = getCurrentWebviewWindow().listen<{ id: number; at: number }>("start-menu-toggle", (event) => {
+      if (Date.now() - event.payload.at > 600) {
+        report(true);
+        return;
+      }
+      invoke('start_menu_ack', { id: event.payload.id }).catch(() => {});
+      toggleStartRef.current();
+    });
+    unlisten.then(() => report(true));
+    const warm = setTimeout(() => {
+      if (startStyleOf(localStorage.getItem("nectar-start-menu")) === "nectar" && localStorage.getItem("nectar-legacy-mode") !== "true") warmStartMenu();
+      invoke('start_screen_prepare').catch(() => {});
+    }, 2500);
+    return () => {
+      clearTimeout(warm);
+      report(false);
+      unlisten.then(f => f());
+    };
+  }, []);
+
   const handleAppClick = async (app: AppInfo) => {
     try {
-      if (app.path === 'start') {
+      if (app.path === 'start' && startStyle !== "windows" && !legacyMode) {
+        toggleStart();
+      } else if (app.path === 'start') {
         await invoke('open_app', { appName: 'start' });
       } else if (app.all_hwnds && app.all_hwnds.length > 1) {
         // Several windows: bring the most recent forward, then cycle.
@@ -1167,6 +1117,7 @@ const Dock = memo(function Dock() {
     e.stopPropagation();
     e.preventDefault();
     tourDockAction();
+    setStartOpen(false);
     setHoveredApp(null);
     setPreviewData(null);
     setContextMenuHeight(0);
@@ -1183,13 +1134,11 @@ const Dock = memo(function Dock() {
   const closeMenu = () => {
     setContextMenu(null);
     setActiveSubmenu(null);
-    invoke('set_menu_open', { open: false, rect: null }).catch(() => {});
   };
 
   const closePopup = () => {
     setShowAddPopup(false);
     setRenameApp(null);
-    invoke('set_menu_open', { open: false, rect: null }).catch(() => {});
   };
 
   useLayoutEffect(() => {
@@ -1230,11 +1179,22 @@ const Dock = memo(function Dock() {
         height: Math.round(r.height) 
       };
       open = true;
+    } else if (startOpen) {
+      const size = startMenuSize(scale, gap, startDock.width);
+      const w = size.width * scale;
+      const h = size.height * scale;
+      rect = {
+        x: Math.round((window.innerWidth - w) / 2),
+        y: Math.round(window.innerHeight - gap - h),
+        width: Math.round(w),
+        height: Math.round(h)
+      };
+      open = true;
     }
 
     invoke('set_menu_open', { open, rect }).catch(() => {});
 
-  }, [contextMenu, contextMenuHeight, contextMenuWidth, popupOpen, pinnedApps, activeApps, activeSubmenu, scale]);
+  }, [startOpen, startDock, gap, contextMenu, contextMenuHeight, contextMenuWidth, popupOpen, pinnedApps, activeApps, activeSubmenu, scale]);
 
   const dockItems = useMemo(() => {
     const runningMap = new Map();
@@ -1487,12 +1447,21 @@ const Dock = memo(function Dock() {
   }, [isDragging]);
 
   useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const handleBlur = () => {
       closeMenu();
       closePopup();
+      // Taking focus for the Start menu blurs the page for a moment, so ask Windows who has it.
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        invoke<boolean>('start_menu_has_focus').then((focused) => { if (!focused) setStartOpen(false); }).catch(() => setStartOpen(false));
+      }, 50);
     };
     window.addEventListener('blur', handleBlur);
-    return () => window.removeEventListener('blur', handleBlur);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('blur', handleBlur);
+    };
   }, []);
 
   const hoveredPreviewSig = useMemo(() => {
@@ -1513,7 +1482,7 @@ const Dock = memo(function Dock() {
       return () => clearTimeout(timer);
     }
 
-    if (hoveredApp && !isDragging && !contextMenu) {
+    if (hoveredApp && !isDragging && !contextMenu && !startOpen) {
       const app = dockItemsRef.current.find(a => itemKey(a) === hoveredApp);
       if (app && app.is_running) {
         const hwndsToCapture = app.all_hwnds || (app.hwnd ? [[app.hwnd, app.name]] : []);
@@ -1570,7 +1539,7 @@ const Dock = memo(function Dock() {
     return () => {
       if (previewTimerRef.current) clearTimeout(previewTimerRef.current);
     };
-  }, [hoveredApp, isDragging, hoveredPreviewSig, contextMenu, previewDelay]);
+  }, [hoveredApp, isDragging, hoveredPreviewSig, contextMenu, previewDelay, startOpen]);
 
   const dockItemsRef = useRef(dockItems);
   dockItemsRef.current = dockItems;
@@ -1687,7 +1656,7 @@ const Dock = memo(function Dock() {
         <motion.div
           ref={dockRef}
           layout={!startupAnimating}
-          className={`dock ${isExpanded && !isHidden ? 'dock-expanded' : ''} ${isImpacted && !isExpanded && !isHidden ? 'dock-impacted' : ''} ${dockIconOnly ? 'dock-icon-only' : ''} ${isAdaptive ? 'dock-adaptive' : ''} ${floating ? 'dock-floating' : ''}`}
+          className={`dock ${isExpanded && !isHidden ? 'dock-expanded' : ''} ${isImpacted && !isExpanded && !isHidden ? 'dock-impacted' : ''} ${dockIconOnly ? 'dock-icon-only' : ''} ${isAdaptive ? 'dock-adaptive' : ''} ${floating ? 'dock-floating' : ''} ${startShown ? 'dock-start-open' : ''}`}
           onMouseEnter={() => setIsDockHovered(true)}
           onMouseLeave={() => { setIsDockHovered(false); setHoveredApp(null); setPressedApp(null); }}
         initial={{ y: -800, opacity: 1, width: 34, height: 34, borderTopLeftRadius: 17, borderTopRightRadius: 17, borderBottomLeftRadius: 17, borderBottomRightRadius: 17 }}
@@ -1751,6 +1720,7 @@ const Dock = memo(function Dock() {
                   )}
                   <motion.div 
                     className="dock-icon"
+                    data-start-button
                     variants={ICON_VARIANTS}
                     animate={pressedApp === itemKey(startItem) ? "tap" : (hoveredApp === itemKey(startItem) ? "hover" : "idle")}
                     onPointerDown={() => setPressedApp(itemKey(startItem))}
@@ -2265,6 +2235,21 @@ const Dock = memo(function Dock() {
             runningApps={activeApps}
             pinned={pinnedApps}
             bottom={popupBottom}
+          />
+        )}
+      </AnimatePresence>
+
+      <AnimatePresence onExitComplete={() => setStartShown(false)}>
+        {startOpen && (
+          <StartMenu
+            key="start"
+            scale={scale}
+            gap={gap}
+            dockHeight={startDock.height}
+            dockWidth={startDock.width}
+            dockPins={pinnedApps}
+            onClose={closeStart}
+            onPinToDock={togglePin}
           />
         )}
       </AnimatePresence>

@@ -1376,6 +1376,15 @@ function App() {
     runCountdown(seconds);
   };
 
+  // "timer 10" in the Start search bar.
+  const startTimerRef = useRef(startTimerSeconds);
+  startTimerRef.current = startTimerSeconds;
+  useEffect(() => {
+    if (getCurrentWebviewWindow().label !== "main") return;
+    const unlisten = listen<number>("start-timer", (event) => startTimerRef.current(event.payload));
+    return () => { unlisten.then(f => f()); };
+  }, []);
+
   const startFocus = (work: number, rest: number) => {
     setPomodoro({ work, rest, onBreak: false });
     runCountdown(work);
