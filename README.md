@@ -9,14 +9,18 @@
   <img src="docs/wordmark-light.png" height="44" alt="Nectar" />
 </picture>
 
-<p><strong>A notch and a dock for Windows.<br />Physics-animated, reactive, and built to replace your taskbar.</strong></p>
+<p><strong>A notch and a dock for Windows and Linux.<br />Physics-animated, reactive, and built to replace your taskbar.</strong></p>
 
 [![Latest release](https://shieldcn.dev/badge/release-v1.14.0.svg?logo=lu:Tag)](https://github.com/sonder-studio/Nectar/releases/latest)
 [![Downloads](https://badges.kua8.lol/downloads.svg)](https://github.com/sonder-studio/Nectar/releases)
 [![License](https://shieldcn.dev/github/license/sonder-studio/Nectar.svg?logo=lu:Scale)](LICENSE)
-[![Platform](https://shieldcn.dev/badge/platform-Windows.svg?logo=ri:FaWindows)](https://www.microsoft.com/windows)
+[![Platform](https://shieldcn.dev/badge/platform-Windows%20%7C%20Linux.svg?logo=lu:Monitor)](#install)
 
-[**Download**](https://github.com/sonder-studio/Nectar/releases/latest) &nbsp;·&nbsp; [Features](#features) &nbsp;·&nbsp; [Install](#install) &nbsp;·&nbsp; [Settings](SETTINGS.md) &nbsp;·&nbsp; [Report a bug](https://github.com/sonder-studio/Nectar/issues/new/choose)
+**Windows**: ready to download &nbsp;·&nbsp; **Linux (X11)**: experimental, [build it yourself](docs/linux.md#build-from-source)
+
+<a href="https://github.com/sonder-studio/Nectar/releases/latest"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/buttons/download-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/buttons/download-light.webp" /><img src="docs/buttons/download-dark.webp" width="127" height="48" alt="Download" /></picture></a> <a href="https://nectar.kua8.lol"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/buttons/website-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/buttons/website-light.webp" /><img src="docs/buttons/website-dark.webp" width="114" height="40" alt="Website" /></picture></a> <a href="https://github.com/sponsors/kua8"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/buttons/sponsor-dark.webp" /><source media="(prefers-color-scheme: light)" srcset="docs/buttons/sponsor-light.webp" /><img src="docs/buttons/sponsor-dark.webp" width="116" height="40" alt="Sponsor" /></picture></a>
+
+[Features](#features) &nbsp;·&nbsp; [Install](#install) &nbsp;·&nbsp; [Settings](SETTINGS.md) &nbsp;·&nbsp; [Report a bug](https://github.com/sonder-studio/Nectar/issues/new/choose)
 
 <br />
 
@@ -91,7 +95,7 @@ Get-FileHash .\Nectar-Setup-<version>.exe -Algorithm SHA256
 
 ### Linux
 
-Nectar also runs on X11 desktops such as Cinnamon (Linux Mint), MATE, Xfce and GNOME on Xorg. Install the `.deb` with `sudo apt install ./nectar_<version>_amd64.deb`. See [docs/linux.md](docs/linux.md) for what's supported, the tools it uses and how to build it.
+Nectar also runs on X11 desktops such as Cinnamon (Linux Mint), MATE, Xfce and GNOME on Xorg. There's no Linux download yet, so you build it yourself. See [docs/linux.md](docs/linux.md) for what's supported, the tools it uses and how to build it.
 
 ## Usage
 
@@ -234,3 +238,11 @@ Nectar is open source under the [GPLv3](LICENSE).
 ## Credits
 
 Nectar began as a fork of [Bloom](https://github.com/SehajveerSingh2005/bloom) by Sehajveer Singh, and the original concept and the codebase it grew from are theirs. Nectar has since been rebuilt and is maintained independently, with its own features, fixes and direction. Thanks to everyone listed on the [contributors page](https://github.com/sonder-studio/Nectar/graphs/contributors).
+
+<br />
+
+<div align="center">
+
+Made with ❤️ by [kua8](https://github.com/kua8) at [Sonder Studio](https://madebysonder.eu)
+
+</div>

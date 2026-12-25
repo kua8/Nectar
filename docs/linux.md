@@ -4,7 +4,7 @@ Nectar runs on Linux desktops that use X11: Cinnamon (Linux Mint), MATE, Xfce, a
 
 ## Install
 
-From a release, install the `.deb` (Debian, Ubuntu, Mint):
+There's no Linux download yet, so [build it from source](#build-from-source) for now. Once a release has one, install the `.deb` (Debian, Ubuntu, Mint):
 
 ```sh
 sudo apt install ./nectar_1.11.0_amd64.deb
