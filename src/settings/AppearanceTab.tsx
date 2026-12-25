@@ -7,6 +7,7 @@ import { Dropdown } from "./Dropdown";
 import { useT } from "../i18n";
 import { WindowsAccentSync } from "./WindowsAccentSync";
 import { GlassWallpaper } from "./GlassWallpaper";
+import { NewYearTheme } from "./NewYearTheme";
 import { WinterTheme } from "./WinterTheme";
 import { saveWinterSetting } from "./winterSetting";
 import { THEME_PRESETS, hexToHsl, hslToHex, type ThemePreset } from "../theme";
@@ -68,7 +69,13 @@ export function AppearanceTab({
 }: AppearanceTabProps) {
   const t = useT();
   const [winterOn, setWinterOn] = useState(() => localStorage.getItem("nectar-theme-winter") === "true");
-  const winter = !legacyMode && winterOn;
+  const [newYearOn, setNewYearOn] = useState(() => localStorage.getItem("nectar-theme-newyear") === "true");
+  const newYear = !legacyMode && newYearOn;
+  const winter = newYear || (!legacyMode && winterOn);
+  const toggleNewYear = () => {
+    setNewYearOn(!newYearOn);
+    saveWinterSetting("nectar-theme-newyear", !newYearOn);
+  };
   const toggleWinter = () => {
     setWinterOn(!winterOn);
     saveWinterSetting("nectar-theme-winter", !winterOn);
@@ -86,7 +93,8 @@ export function AppearanceTab({
   return (
     <>
       <SettingSection id="appearance-theme" title={t("appearance.theme.group")} defaultOpen>
-        {!legacyMode && <WinterTheme on={winterOn} onToggle={toggleWinter} />}
+        {!legacyMode && <NewYearTheme on={newYearOn} onToggle={toggleNewYear} />}
+        {!legacyMode && !newYear && <WinterTheme on={winterOn} onToggle={toggleWinter} />}
 
         {!legacyMode && !winter && (
           <>

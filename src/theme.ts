@@ -2,6 +2,7 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { applyBackdrop, enableBackdrop, usesBackdrop } from "./backdrop";
 import "./winter.css";
+import "./newYear.css";
 
 // Convert a hex color string to rgba with a specified alpha
 function hexToRgba(hex: string, alpha: number): string {
@@ -194,6 +195,25 @@ function applyWinterPalette(root: HTMLElement, op: number, opExpanded: number, o
   root.classList.remove("light-mode", "theme-light", "theme-dark", "theme-adaptive");
 }
 
+// Same idea as winter, and it wins over it. `newYearForced` is the countdown, for everyone.
+let newYearForced = false;
+
+function applyNewYearPalette(root: HTMLElement, op: number, opExpanded: number, opPanel: number) {
+  applyWinterPalette(root, op, opExpanded, opPanel);
+  const set = (name: string, value: string) => root.style.setProperty(name, value);
+  set("--nectar-bg", `rgba(10, 10, 22, ${Math.max(op, 0.9)})`);
+  set("--nectar-bg-expanded", `rgba(14, 13, 28, ${Math.max(opExpanded, 0.92)})`);
+  set("--nectar-bg-panel", `rgba(14, 13, 28, ${Math.max(opPanel, 0.92)})`);
+  set("--nectar-text", "#fff8ea");
+  set("--nectar-text-muted", "rgba(255, 240, 214, 0.72)");
+  set("--nectar-border", "rgba(255, 226, 170, 0.2)");
+  set("--nectar-group-bg", "rgba(255, 226, 170, 0.08)");
+  set("--nectar-accent", "#ffd98a");
+  set("--nectar-highlight", "#ffd98a");
+  set("--nectar-on-highlight", "#2a1800");
+  set("--nectar-scrollbar-thumb", "rgba(255, 226, 170, 0.2)");
+}
+
 let accentGeneration = 0;
 
 // Highlights (active pills, toggles, sliders, today) are monochrome unless an accent is chosen.
@@ -242,8 +262,10 @@ export async function applyTheme(
 
   // Legacy Mode keeps the classic look: no glass or Material You, and monochrome highlights.
   const legacy = localStorage.getItem("nectar-legacy-mode") === "true";
-  const winter = !legacy && localStorage.getItem("nectar-theme-winter") === "true";
-  const style = legacy || winter ? "solid" : localStorage.getItem("nectar-theme-style") || "solid";
+  const newYear = newYearForced || (!legacy && localStorage.getItem("nectar-theme-newyear") === "true");
+  const winter = !newYear && !legacy && localStorage.getItem("nectar-theme-winter") === "true";
+  const style = legacy || winter || newYear ? "solid" : localStorage.getItem("nectar-theme-style") || "solid";
+  root.classList.toggle("newyear", newYear);
   root.classList.toggle("winter", winter);
   root.classList.toggle("winter-snow", winter && localStorage.getItem("nectar-winter-snow") !== "false");
   root.classList.remove(...THEME_STYLES.map((s) => `style-${s}`));
@@ -272,10 +294,10 @@ export async function applyTheme(
   root.style.setProperty('--nectar-opacity', String(op));
   root.style.setProperty('--nectar-opacity-expanded', String(opExpanded));
 
-  if (winter) {
+  if (winter || newYear) {
     // Stops an accent lookup still running for the previous theme from painting over this one.
     accentGeneration++;
-    applyWinterPalette(root, op, opExpanded, opPanel);
+    (newYear ? applyNewYearPalette : applyWinterPalette)(root, op, opExpanded, opPanel);
     await applyBackdrop(root, style);
     return;
   }
@@ -405,7 +427,7 @@ export function initTheme(options: { backdrop?: boolean } = {}) {
     const brightnessVal = settings['nectar-theme-brightness'] ? parseFloat(String(settings['nectar-theme-brightness'])) : syncBrightness;
 
     let styleOrAccentChanged = false;
-    for (const key of ['nectar-theme-winter', 'nectar-winter-snow', 'nectar-theme-accent', 'nectar-theme-accent-color', 'nectar-theme-style', 'nectar-glass-wallpaper', 'nectar-legacy-mode']) {
+    for (const key of ['nectar-theme-newyear', 'nectar-theme-winter', 'nectar-winter-snow', 'nectar-theme-accent', 'nectar-theme-accent-color', 'nectar-theme-style', 'nectar-glass-wallpaper', 'nectar-legacy-mode']) {
       const val = settings[key];
       if (val !== undefined && val !== null && String(val) !== localStorage.getItem(key)) {
         localStorage.setItem(key, String(val));
@@ -449,6 +471,7 @@ export function initTheme(options: { backdrop?: boolean } = {}) {
     'nectar-theme-accent',
     'nectar-theme-accent-color',
     'nectar-theme-style',
+    'nectar-theme-newyear',
     'nectar-theme-winter',
     'nectar-winter-snow',
     'nectar-glass-wallpaper',
@@ -463,6 +486,12 @@ export function initTheme(options: { backdrop?: boolean } = {}) {
     if (nectarThemeKeys.includes(key)) {
       applyThemeFromStorage();
     }
+  });
+
+  const newYearPromise = listen<boolean>('new-year-theme', (event) => {
+    if (newYearForced === event.payload) return;
+    newYearForced = event.payload;
+    applyThemeFromStorage();
   });
 
   // Windows sends this for accent and other system setting changes
@@ -502,6 +531,7 @@ export function initTheme(options: { backdrop?: boolean } = {}) {
   return () => {
     settingsPromise.then(f => f());
     accentPromise.then(f => f());
+    newYearPromise.then(f => f());
     externalPromise.then(f => f());
     monitorsPromise.then(f => f());
     darkScheme?.removeEventListener('change', onSchemeChange);

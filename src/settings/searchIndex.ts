@@ -14,7 +14,7 @@ export const SEARCH_ENTRIES: SearchEntry[] = [
     "general.legacyMode", "general.ramSaver", "general.ramUltra", "general.gameMode", "general.lowBattery", "general.restart", "general.quit",
   ]),
   ...group("appearance", [
-    "appearance.winter", "appearance.snow", "appearance.style", "appearance.mode", "appearance.presets", "appearance.accent", "appearance.accentColor",
+    "appearance.newyear", "appearance.winter", "appearance.snow", "appearance.style", "appearance.mode", "appearance.presets", "appearance.accent", "appearance.accentColor",
     "appearance.color", "appearance.opacity", "appearance.saturation", "appearance.brightness", "appearance.corners",
     "appearance.scale", "appearance.glassWallpaper", "appearance.syncWindowsAccent",
   ]),
@@ -64,6 +64,7 @@ export const KEYWORDS: Record<string, string> = {
   "general.legacyMode": "classic old simple",
   "appearance.syncWindowsAccent": "color colour theme explorer system",
   "appearance.mode": "dark light theme night",
+  "appearance.newyear": "gold fireworks countdown holiday midnight theme",
   "appearance.winter": "snow christmas holiday season frost theme",
   "appearance.style": "glass blur frosted liquid material theme",
   "appearance.scale": "size zoom bigger smaller font text",

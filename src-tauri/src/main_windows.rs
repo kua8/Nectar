@@ -102,6 +102,8 @@ fn main() {
             resize_settings_window,
             hide_overlay,
             set_splash_fullscreen,
+            primary_monitor_fullscreen,
+            raise_panels,
             sync_overlay_position,
             select_media_session,
             media_play_pause,

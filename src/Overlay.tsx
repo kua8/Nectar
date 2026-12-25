@@ -13,6 +13,7 @@ import { AudioOutputIcon, MixerIcon, SpeakerIcon } from "./icons";
 import { useT } from "./i18n";
 import "./Overlay.css";
 import "./surfaces.css";
+import { Fireworks } from "./components/Fireworks";
 import { SurfaceShape } from "./components/SurfaceShape";
 import { initTheme } from "./theme";
 import { setVisibleInterval } from "./hooks/visibleInterval";
@@ -722,6 +723,14 @@ function OverlayApp() {
   const [brightnessOverlayEnabled, setBrightnessOverlayEnabled] = useState(() => localStorage.getItem("nectar-brightness-overlay-enabled") !== "false");
   const [brightnessEdgeEnabled, setBrightnessEdgeEnabled] = useState(() => localStorage.getItem("nectar-brightness-edge-enabled") !== "false");
 
+  const [fireworks, setFireworks] = useState(false);
+  useEffect(() => {
+    const unlisten = listen<boolean>("new-year-fireworks", (event) => {
+      setFireworks(event.payload && !splashActiveRef.current && !window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    });
+    return () => { unlisten.then((f) => f()); };
+  }, []);
+
   // Shared state
   const [scale, setScale] = useState(() => parseFloat(localStorage.getItem("nectar-scale") || "1.0"));
   const timeoutRef = useRef<any>(null);
@@ -938,7 +947,7 @@ function OverlayApp() {
           hideWindowTimeoutRef.current = null;
         }
 
-        if (mode === 'idle') {
+        if (mode === 'idle' && !fireworks) {
           // Wait for exit animation to finish before hiding
           hideWindowTimeoutRef.current = setTimeout(async () => {
             await appWindow.hide();
@@ -947,6 +956,7 @@ function OverlayApp() {
           // Position the window first, then show
           await invoke('sync_overlay_position');
           await appWindow.show();
+          if (fireworks) await invoke('raise_panels');
         }
       } catch (e) {
         console.error("Window management error:", e);
@@ -961,7 +971,7 @@ function OverlayApp() {
     return () => {
       if (hideWindowTimeoutRef.current) clearTimeout(hideWindowTimeoutRef.current);
     };
-  }, [mode]);
+  }, [mode, fireworks]);
 
   // ── Volume Controls ──
   const sendVolume = useTrailingThrottle((newVol: number) => {
@@ -1017,6 +1027,7 @@ function OverlayApp() {
 
   return (
     <div className="overlay-container">
+      {fireworks && <Fireworks onDone={() => setFireworks(false)} />}
       {/* Splash Screen */}
       <AnimatePresence>
         {mode === 'splash' && (

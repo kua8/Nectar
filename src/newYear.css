@@ -1,0 +1,219 @@
+/* theme.ts adds `newyear` to <html> while the gold theme is on. */
+
+:root.newyear {
+    --surface-outline: rgba(255, 222, 160, 0.8);
+}
+
+:root.newyear :is(.nectar, .dock) {
+    isolation: isolate;
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    border-color: transparent !important;
+}
+
+:root.newyear :is(.nectar, .dock)::before,
+:root.newyear :is(.nectar, .dock)::after {
+    display: none !important;
+}
+
+:root.newyear :is(.nectar, .dock) > .edge-outline {
+    display: block;
+    filter: drop-shadow(0 0 5px rgba(255, 196, 96, 0.7));
+}
+
+:root.newyear :is(.nectar, .dock) > .surface-fill {
+    display: block;
+    overflow: hidden;
+    background-color: var(--nectar-bg);
+    background-image:
+        radial-gradient(circle at 12% 30%, #ffe3a8 0 0.8px, transparent 1.4px),
+        radial-gradient(circle at 31% 74%, #ffd07a 0 0.7px, transparent 1.3px),
+        radial-gradient(circle at 36% 14%, #fff 0 0.7px, transparent 1.3px),
+        radial-gradient(circle at 63% 80%, #ffe3a8 0 0.8px, transparent 1.4px),
+        radial-gradient(circle at 78% 26%, #ffd07a 0 0.9px, transparent 1.5px),
+        radial-gradient(circle at 93% 62%, #fff 0 0.7px, transparent 1.3px),
+        radial-gradient(45% 130% at 12% 110%, rgba(255, 176, 72, 0.38), transparent 70%),
+        radial-gradient(45% 130% at 88% 110%, rgba(255, 112, 150, 0.28), transparent 70%),
+        radial-gradient(50% 120% at 50% -20%, rgba(120, 110, 255, 0.24), transparent 70%);
+}
+
+:root.newyear .nectar > .surface-fill {
+    background-color: var(--notch-bg, var(--nectar-bg));
+}
+
+:root.newyear .dock-icon {
+    border-color: rgba(255, 226, 170, 0.16);
+}
+
+:root.newyear :is(.volume-notch-wrapper, .brightness-notch-wrapper) {
+    --surface-outline: rgba(255, 222, 160, 0.8);
+}
+
+:root.newyear .settings-container {
+    background:
+        radial-gradient(60% 45% at 0% 0%, rgba(255, 186, 90, 0.17), transparent 70%),
+        radial-gradient(55% 40% at 100% 100%, rgba(255, 112, 150, 0.12), transparent 70%),
+        rgba(14, 13, 28, 0.9);
+}
+
+/* Countdown and greeting inside the notch */
+
+:root.newyear .nectar.ny-open > .surface-fill {
+    background-image:
+        radial-gradient(45% 130% at 12% 110%, rgba(255, 176, 72, 0.38), transparent 70%),
+        radial-gradient(45% 130% at 88% 110%, rgba(255, 112, 150, 0.28), transparent 70%),
+        radial-gradient(50% 120% at 50% -20%, rgba(120, 110, 255, 0.24), transparent 70%);
+}
+
+.nectar.ny-open > :not(.ny-panel, .surface-fill, .edge-outline) {
+    opacity: 0 !important;
+    pointer-events: none !important;
+}
+
+.ny-panel {
+    position: absolute;
+    inset: 0;
+    z-index: 6;
+    display: grid;
+    place-items: center;
+    font-family: "Inter", "Segoe UI", sans-serif;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.ny-panel > * {
+    grid-area: 1 / 1;
+}
+
+.ny-panel b {
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    background: linear-gradient(180deg, #fffaf0, #ffd98a 60%, #f0a94a);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.ny-count {
+    font-size: 48px;
+}
+
+.ny-party {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.ny-party span {
+    font-size: 12px;
+    font-weight: 500;
+    color: #fff3dc;
+}
+
+.ny-party b {
+    font-size: 44px;
+}
+
+.ny-ask {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 0 18px;
+    white-space: normal;
+}
+
+.ny-ask > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.ny-ask strong {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff8ea;
+}
+
+.ny-ask small {
+    display: block;
+    margin-top: 1px;
+    font-size: 10px;
+    line-height: 1.3;
+    color: rgba(255, 240, 214, 0.72);
+}
+
+.ny-ask button {
+    flex: none;
+    border: 0;
+    border-radius: 9px;
+    padding: 7px 12px;
+    font: 600 11px "Inter", "Segoe UI", sans-serif;
+    cursor: pointer;
+    background: rgba(255, 255, 255, 0.11);
+    color: #fff8ea;
+}
+
+.ny-ask button.main {
+    background: linear-gradient(180deg, #ffe7b3, #f3b65c);
+    color: #2a1800;
+}
+
+.ny-ask button:hover {
+    filter: brightness(1.12);
+}
+
+/* Full-screen fireworks in the overlay window */
+
+.ny-fireworks {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: rgba(5, 6, 20, 0.7);
+    animation: ny-night linear both;
+}
+
+.ny-fireworks canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+@keyframes ny-night {
+    0% { opacity: 0; }
+    6%, 88% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* The card in Settings */
+
+.winter-card.newyear-card {
+    border-color: rgba(255, 214, 140, 0.3);
+    background:
+        radial-gradient(80% 140% at 0% 0%, rgba(255, 180, 80, 0.18), transparent 70%),
+        radial-gradient(70% 130% at 100% 100%, rgba(255, 112, 150, 0.12), transparent 70%),
+        var(--nectar-group-bg, rgba(255, 255, 255, 0.04));
+}
+
+.newyear-card .winter-preview {
+    background:
+        radial-gradient(circle at 26% 52%, #ffce73 0 1px, transparent 1.6px),
+        radial-gradient(circle at 26% 52%, rgba(255, 206, 115, 0.55), transparent 17px),
+        radial-gradient(circle at 74% 44%, #ff8fae 0 1px, transparent 1.6px),
+        radial-gradient(circle at 74% 44%, rgba(255, 111, 150, 0.5), transparent 15px),
+        linear-gradient(180deg, #131a3f, #3a2a5c);
+}
+
+.newyear-card .winter-preview::after,
+.newyear-card .winter-preview-notch::after,
+.newyear-card .winter-preview-dock::after {
+    content: none;
+}
+
+.newyear-card :is(.winter-preview-notch, .winter-preview-dock) {
+    background: #0c0b18;
+    box-shadow: 0 0 6px rgba(255, 196, 96, 0.7), inset 0 0 0 1px rgba(255, 222, 160, 0.6);
+}

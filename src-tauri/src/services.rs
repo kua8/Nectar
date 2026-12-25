@@ -2863,6 +2863,21 @@ fn scan_monitor_covers(own_pid: u32) -> Vec<MonitorCover> {
     scan.monitors
 }
 
+/// Keeps the notch and dock above the fireworks.
+pub fn raise_panel_windows(app: &AppHandle) {
+    for (label, win) in app.webview_windows() {
+        if is_notch_label(&label) || is_dock_label(&label) {
+            if let Ok(hwnd) = win.hwnd() { re_assert_topmost(hwnd); }
+        }
+    }
+}
+
+pub fn is_primary_monitor_fullscreen(app: &AppHandle) -> bool {
+    let Some(monitor) = app.primary_monitor().ok().flatten() else { return false };
+    let origin = (monitor.position().x, monitor.position().y);
+    scan_monitor_covers(std::process::id()).iter().any(|c| c.fullscreen && c.origin == origin)
+}
+
 /// A window reaches into the dock's strip (dock rect in logical pixels, monitor-relative).
 fn rect_hits_dock(rect: &windows::Win32::Foundation::RECT, monitor_left: i32, monitor_bottom: i32, dock: IntRect, scale: f64) -> bool {
     let d_left = monitor_left + (dock.x as f64 * scale) as i32;

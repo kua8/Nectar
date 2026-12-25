@@ -2373,6 +2373,16 @@ pub fn set_splash_fullscreen(app: AppHandle, fullscreen: bool) {
 }
 
 #[tauri::command]
+pub fn primary_monitor_fullscreen(app: AppHandle) -> bool {
+    crate::services::is_primary_monitor_fullscreen(&app)
+}
+
+#[tauri::command]
+pub fn raise_panels(app: AppHandle) {
+    crate::services::raise_panel_windows(&app);
+}
+
+#[tauri::command]
 pub fn sync_overlay_position(app: AppHandle) {
     crate::services::sync_overlays(&app);
 }

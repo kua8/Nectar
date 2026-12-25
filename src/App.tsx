@@ -1,6 +1,6 @@
 import { motion, AnimatePresence, useAnimation } from "framer-motion";
 import { useEffect, useState, useCallback, useRef, useMemo, memo } from "react";
-import { listen } from "@tauri-apps/api/event";
+import { emit, listen } from "@tauri-apps/api/event";
 import { invoke } from "@tauri-apps/api/core";
 import { getCurrentWebviewWindow } from "@tauri-apps/api/webviewWindow";
 import type { UpdateCheckResult } from "./updater";
@@ -20,6 +20,9 @@ import { MediaSourceButton, type MediaSession } from "./components/MediaSourceBu
 import { ConnectionsView } from "./components/ConnectionsView";
 import { NotchTour, TOUR_STEPS } from "./components/NotchTour";
 import { NotchMoved } from "./components/NotchMoved";
+import { NotchNewYear } from "./components/NotchNewYear";
+import { useNewYear } from "./newYear";
+import { saveWinterSetting } from "./settings/winterSetting";
 import { useStopwatch } from "./hooks/useStopwatch";
 import { isLinux } from "./platform";
 import { dateLocale, t as translate, useT } from "./i18n";
@@ -591,9 +594,12 @@ function App() {
   const [movedPending, setMovedPending] = useState(false);
 
   const isAnyInteraction = isHovered || isNotchHovered || isEdgeHovered;
-  const movedOpen = movedPending && windowLabel === 'main' && !tourActive && !hotkeyHidden && !isFullscreen;
+  const newYear = useNewYear(isReady && isExpanded && isNotchWindow);
+  const [newYearAsk, setNewYearAsk] = useState(false);
+  const newYearOpen = (newYear.phase !== null || newYearAsk) && !tourActive && !hotkeyHidden && !isFullscreen;
+  const movedOpen = !newYearOpen && movedPending && windowLabel === 'main' && !tourActive && !hotkeyHidden && !isFullscreen;
   const isHidden = hotkeyHidden || ((notchMode === 'smart' || notchMode === 'peek') && isFullscreen) ||
-    (!startupAnimating && !tourActive && !movedOpen && !(agentActivity && isNotchWindow) && (
+    (!startupAnimating && !tourActive && !movedOpen && !newYearOpen && !(agentActivity && isNotchWindow) && (
       (notchMode === 'smart' && isOverlapped && interactionState === 'none') ||
       (notchMode === 'peek' && interactionState === 'none' && !eventPeek)
     ));
@@ -1187,6 +1193,39 @@ function App() {
       clearInterval(hourly);
     };
   }, [windowLabel, isReady, isExpanded]);
+
+  const newYearParty = newYear.phase === "party" && !isFullscreen;
+  const newYearGold = (newYear.phase !== null || (newYearAsk && !hotkeyHidden)) && !isFullscreen && windowLabel === "main";
+  const newYearSeen = useRef(false);
+  useEffect(() => {
+    if (newYearParty && windowLabel === "main") newYearSeen.current = true;
+    if (newYear.phase !== null || !newYearSeen.current) return;
+    newYearSeen.current = false;
+    if (notchEnabled && !settingsLegacyMode && localStorage.getItem("nectar-theme-newyear") !== "true") setNewYearAsk(true);
+  }, [newYear.phase, newYearParty, windowLabel]);
+
+  const answerNewYear = (keep: boolean) => {
+    if (keep) saveWinterSetting("nectar-theme-newyear", true);
+    setNewYearAsk(false);
+  };
+
+  useEffect(() => {
+    if (!newYearGold) return;
+    emit("new-year-theme", true);
+    return () => { emit("new-year-theme", false); };
+  }, [newYearGold]);
+
+  useEffect(() => {
+    if (!newYearParty || windowLabel !== "main") return;
+    let over = false;
+    invoke<boolean>("primary_monitor_fullscreen").then((busy) => {
+      if (!busy && !over) emit("new-year-fireworks", true);
+    }).catch(() => { });
+    return () => {
+      over = true;
+      emit("new-year-fireworks", false);
+    };
+  }, [newYearParty, windowLabel]);
 
   const dismissMoved = useCallback((value: string) => {
     setMovedPending(false);
@@ -2189,6 +2228,7 @@ function App() {
   }, [isHovered, nectarMode]);
 
   const getDynamicWidth = () => {
+    if (newYearOpen) return newYear.phase === null ? 380 : newYear.phase === 'countdown' ? 170 : 220;
     const widgetsRowWidth = isHovered && statusWidgets.left.length + statusWidgets.right.length > 0
       ? Math.min(200 + Math.max(statusWidgets.left.length, statusWidgets.right.length) * 2 * 65, 530) + dualClockExtra
       : 0;
@@ -2224,6 +2264,7 @@ function App() {
     if (!isExpanded || isHidden) {
       return isImpacted ? 28.9 : 44.2;
     }
+    if (newYearOpen) return newYear.phase === null ? 64 : newYear.phase === 'countdown' ? 70 : 90;
     if (nectarMode === 'agent') {
       const ask = agentActivity?.ask;
       const qs = ask?.questions;
@@ -2314,7 +2355,7 @@ function App() {
       <div style={{ zoom: scale, width: '100%', display: notchEnabled ? 'flex' : 'none', justifyContent: 'center', position: 'relative', left: notchOffset / scale }}>
         <motion.div
           ref={nectarRef}
-          className={`nectar ${isHovered ? 'expanded' : ''} ${isImpacted ? 'is-impacted' : ''} ${isPanelOpen ? 'panel-open' : ''}`}
+          className={`nectar ${isHovered ? 'expanded' : ''} ${isImpacted ? 'is-impacted' : ''} ${isPanelOpen ? 'panel-open' : ''} ${newYearOpen ? 'ny-open' : ''}`}
           onMouseEnter={() => setIsNotchHovered(true)}
         onMouseLeave={() => setIsNotchHovered(false)}
         onWheel={handleWheel}
@@ -2339,7 +2380,7 @@ function App() {
           borderBottomRightRadius: isCalendarMode ? 28 : 18,
         }}
         onClickCapture={(e) => {
-          if (!openOnClick || isHovered || isTimerFinished) return;
+          if (!openOnClick || isHovered || isTimerFinished || newYearOpen) return;
           e.stopPropagation();
           expandNotch();
         }}
@@ -3216,6 +3257,7 @@ function App() {
             </AnimatePresence>
         </SurfaceShape>
         <span className="winter-icicles" aria-hidden="true" />
+        <AnimatePresence>{newYearOpen && <NotchNewYear moment={newYear} onAnswer={answerNewYear} />}</AnimatePresence>
 
         {showTimerProgressBar && (
           <NotchProgressBorder
