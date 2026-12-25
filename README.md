@@ -11,7 +11,7 @@
 
 <p><strong>A notch and a dock for Windows and Linux.<br />Physics-animated, reactive, and built to replace your taskbar.</strong></p>
 
-[![Latest release](https://shieldcn.dev/badge/release-v1.15.0.svg?logo=lu:Tag)](https://github.com/sonder-studio/Nectar/releases/latest)
+[![Latest release](https://shieldcn.dev/badge/release-v1.15.1.svg?logo=lu:Tag)](https://github.com/sonder-studio/Nectar/releases/latest)
 [![Downloads](https://badges.kua8.lol/downloads.svg)](https://github.com/sonder-studio/Nectar/releases)
 [![License](https://shieldcn.dev/github/license/sonder-studio/Nectar.svg?logo=lu:Scale)](LICENSE)
 [![Platform](https://shieldcn.dev/badge/platform-Windows%20%7C%20Linux.svg?logo=lu:Monitor)](#install)
