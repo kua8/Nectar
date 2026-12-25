@@ -52,7 +52,7 @@ fn write_links(app: &AppHandle, links: &[LinkMeta]) -> Result<(), String> {
         let _ = std::fs::create_dir_all(parent);
     }
     let json = serde_json::to_string(links).map_err(|e| e.to_string())?;
-    std::fs::write(path, json).map_err(|e| e.to_string())
+    crate::utils::write_whole(&path, &json).map_err(|e| e.to_string())
 }
 
 fn secret(id: &str) -> Result<keyring::Entry, String> {

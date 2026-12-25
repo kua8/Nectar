@@ -519,6 +519,43 @@ fn settings_cache() -> &'static std::sync::Mutex<std::collections::HashMap<Strin
     crate::state::SETTINGS_CACHE.get_or_init(|| std::sync::Mutex::new(std::collections::HashMap::new()))
 }
 
+type Settings = std::collections::HashMap<String, serde_json::Value>;
+
+/// Swaps the finished file in, so a crash or an update mid-write cannot leave half a file.
+pub fn write_whole(path: &std::path::Path, content: &str) -> std::io::Result<()> {
+    // Follows a link, for people who keep the file in a synced folder.
+    let target = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let temp = target.with_extension("json.tmp");
+    std::fs::write(&temp, content)?;
+    std::fs::rename(&temp, &target).or_else(|_| {
+        let _ = std::fs::remove_file(&temp);
+        std::fs::write(&target, content)
+    })
+}
+
+/// Changes one key and keeps the rest, also when the file cannot be read right now.
+pub fn store_setting(path: &std::path::Path, key: &str, value: serde_json::Value, known: Settings) -> Result<Settings, String> {
+    static WRITING: std::sync::Mutex<()> = std::sync::Mutex::new(());
+    let _guard = WRITING.lock();
+    let mut settings = match std::fs::read_to_string(path) {
+        Ok(content) => serde_json::from_str(&content).unwrap_or_else(|_| {
+            if !content.is_empty() {
+                let _ = std::fs::write(path.with_file_name("settings.broken.json"), &content);
+            }
+            known
+        }),
+        Err(_) => known,
+    };
+    settings.insert(key.to_string(), value);
+    let content = serde_json::to_string(&settings).map_err(|e| e.to_string())?;
+    write_whole(path, &content).map_err(|e| e.to_string())?;
+    Ok(settings)
+}
+
+pub fn known_settings() -> Settings {
+    settings_cache().lock().map(|cache| cache.clone()).unwrap_or_default()
+}
+
 /// Load settings.json into the in-memory cache. Call once at startup.
 pub fn init_settings_cache(app: &tauri::AppHandle) {
     use tauri::Manager;
@@ -1044,6 +1081,24 @@ unsafe fn wic_bitmap_to_base64(factory: &IWICImagingFactory, bitmap: &windows::W
 #[cfg(test)]
 mod tests {
     use super::{expand_env_vars, profile_directory};
+
+    #[test]
+    fn saving_one_setting_never_drops_the_others() {
+        let dir = std::env::temp_dir().join(format!("nectar-settings-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("settings.json");
+        let known = super::Settings::from([("nectar-scale".to_string(), serde_json::json!("1.2"))]);
+        for broken in ["", "{\"nectar-scale\":\"1."] {
+            std::fs::write(&path, broken).unwrap();
+            super::store_setting(&path, "nectar-theme-newyear", serde_json::json!("true"), known.clone()).unwrap();
+            let saved: super::Settings = serde_json::from_str(&std::fs::read_to_string(&path).unwrap()).unwrap();
+            assert_eq!(saved.len(), 2);
+            assert_eq!(saved["nectar-scale"], "1.2");
+        }
+        assert!(dir.join("settings.broken.json").exists());
+        assert!(!dir.join("settings.json.tmp").exists());
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn env_expansion() {

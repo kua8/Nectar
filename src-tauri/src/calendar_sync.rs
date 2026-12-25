@@ -13,6 +13,7 @@ pub const ACCOUNT_KEY: &str = "account";
 pub const LOOKBACK_DAYS: i64 = 35;
 pub const LOOKAHEAD_DAYS: i64 = 95;
 
+static STORE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 static SYNCING: AtomicBool = AtomicBool::new(false);
 static LAST_ATTEMPT_MS: AtomicI64 = AtomicI64::new(0);
 
@@ -113,7 +114,7 @@ fn write_store(app: &AppHandle, store: &Store) {
         let _ = std::fs::create_dir_all(parent);
     }
     if let Ok(json) = serde_json::to_string(store) {
-        let _ = std::fs::write(path, json);
+        let _ = crate::utils::write_whole(&path, &json);
     }
 }
 
@@ -197,19 +198,34 @@ pub fn emit_state(app: &AppHandle) -> CalendarState {
 }
 
 pub fn put_source(app: &AppHandle, key: &str, data: SourceData) {
+    let _guard = STORE_LOCK.lock();
     let mut store = read_store(app);
     store.sources.insert(key.to_string(), data);
     write_store(app, &store);
 }
 
 pub fn drop_source(app: &AppHandle, key: &str) {
+    let _guard = STORE_LOCK.lock();
     let mut store = read_store(app);
     if store.sources.remove(key).is_some() {
         write_store(app, &store);
     }
 }
 
-fn record(store: &mut Store, key: String, result: Result<(Vec<CalInfo>, Vec<CalEvent>), String>) {
+type Fetched = Result<(Vec<CalInfo>, Vec<CalEvent>), String>;
+
+/// Adds a sync's results to what is saved now: a calendar can be added or removed while it runs.
+fn merge(store: &mut Store, results: Vec<(String, Fetched)>, wanted: &[String], started: i64) {
+    for (key, result) in results {
+        let newer = store.sources.get(&key).is_some_and(|s| s.synced_at > Some(started));
+        if !(newer && result.is_err()) {
+            record(store, key, result);
+        }
+    }
+    store.sources.retain(|key, _| wanted.contains(key));
+}
+
+fn record(store: &mut Store, key: String, result: Fetched) {
     let entry = store.sources.entry(key).or_default();
     match result {
         Ok((calendars, events)) => {
@@ -231,9 +247,11 @@ async fn sync(app: &AppHandle, background: bool) -> Result<CalendarState, String
     if SYNCING.swap(true, Ordering::SeqCst) {
         return Err("A sync is already running.".to_string());
     }
-    LAST_ATTEMPT_MS.store(now_ms(), Ordering::Relaxed);
+    let started = now_ms();
+    LAST_ATTEMPT_MS.store(started, Ordering::Relaxed);
 
-    let mut store = read_store(app);
+    let store = read_store(app);
+    let mut results = Vec::new();
 
     for account in &accounts {
         let Some(creds) = crate::caldav::stored_credentials(account) else { continue };
@@ -244,24 +262,28 @@ async fn sync(app: &AppHandle, background: bool) -> Result<CalendarState, String
             == Some(crate::caldav::AUTH_ERROR);
         if !(background && auth_failed) {
             let result = crate::caldav::fetch_all(&creds).await;
-            record(&mut store, account.id.clone(), result);
+            results.push((account.id.clone(), result));
         }
     }
 
     for link in &links {
         let result = crate::ics::fetch_link(app, link).await.map(|events| (Vec::new(), events));
-        record(&mut store, link_key(&link.id), result);
+        results.push((link_key(&link.id), result));
     }
 
     let wanted: Vec<String> = crate::caldav::list_accounts(app)
         .into_iter()
         .map(|a| a.id)
-        .chain(links.iter().map(|l| link_key(&l.id)))
+        .chain(crate::ics::list_links(app).iter().map(|l| link_key(&l.id)))
         .collect();
-    store.sources.retain(|key, _| wanted.contains(key));
-
+    let store = {
+        let _guard = STORE_LOCK.lock();
+        let mut store = read_store(app);
+        merge(&mut store, results, &wanted, started);
+        write_store(app, &store);
+        store
+    };
     SYNCING.store(false, Ordering::SeqCst);
-    write_store(app, &store);
     let state = state_from(app, &store);
     let _ = app.emit("caldav-updated", &state);
     Ok(state)
@@ -319,4 +341,28 @@ pub async fn caldav_sync_now(app: AppHandle) -> Result<CalendarState, String> {
 #[tauri::command]
 pub fn caldav_get_cache(app: AppHandle) -> CalendarState {
     current_state(&app)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_calendar_added_during_a_sync_is_kept() {
+        let saved = |at| SourceData { synced_at: Some(at), ..Default::default() };
+        let mut store = Store::default();
+        store.sources.insert("old".into(), saved(50));
+        store.sources.insert("added".into(), saved(150));
+        store.sources.insert("signed in again".into(), saved(150));
+        let results = vec![
+            ("old".to_string(), Ok((Vec::new(), Vec::new()))),
+            ("removed".to_string(), Ok((Vec::new(), Vec::new()))),
+            ("signed in again".to_string(), Err("Login failed".to_string())),
+        ];
+        let wanted = ["old", "added", "signed in again"].map(String::from);
+        merge(&mut store, results, &wanted, 100);
+        assert_eq!(store.sources.len(), 3);
+        assert_eq!(store.sources["added"].synced_at, Some(150));
+        assert!(store.sources["signed in again"].error.is_none());
+    }
 }

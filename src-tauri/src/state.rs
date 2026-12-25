@@ -175,7 +175,6 @@ pub fn close_single_instance_handles() {
 }
 
 pub static DISPLAY_MONITOR_HANDLE: OnceLock<AppHandle> = OnceLock::new();
-pub static LAST_DISPLAY_CHANGE_MS: AtomicI64 = AtomicI64::new(0);
 
 /// Mixer panel bounds (x, y, w, h) in overlay CSS px, None when collapsed.
 pub static VOLUME_MIXER_RECT: Mutex<Option<(f64, f64, f64, f64)>> = Mutex::new(None);

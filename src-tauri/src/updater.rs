@@ -129,6 +129,11 @@ fn result_from_state(state: &PersistedUpdateState) -> UpdateCheckResult {
     }
 }
 
+/// The saved update, unless it was found by an older version (it may be the one running now).
+fn saved_update(state: &PersistedUpdateState, running: &str) -> UpdateCheckResult {
+    if state.app_version == running { result_from_state(state) } else { UpdateCheckResult::default() }
+}
+
 /// Returns a cached result only when the last check is recent and was made
 /// against the version currently running (so updating invalidates the cache).
 fn cached_result(app: &AppHandle) -> Option<UpdateCheckResult> {
@@ -310,49 +315,66 @@ async fn install_inner(app: &AppHandle) -> Result<(), String> {
     Ok(())
 }
 
-/// Startup entry point: always checks so the UI can show an update badge, and
-/// auto-installs only when the user enabled it and the release has aged.
-pub async fn run_startup_check(app: AppHandle) {
-    let auto_update = crate::utils::get_setting_str(&app, "nectar-auto-update").as_deref() == Some("true");
+/// Auto-install only happens this soon after start, so it never interrupts someone mid-session.
+const STARTUP_WINDOW: Duration = Duration::from_secs(120);
 
+/// Wi-Fi is often not up yet when Windows starts Nectar, so early failures are retried quickly.
+fn retry_delay(since_start: Duration) -> Duration {
+    if since_start < STARTUP_WINDOW { Duration::from_secs(10) } else { Duration::from_secs(15 * 60) }
+}
+
+/// Checks at startup and then keeps the update badge current while Nectar stays open.
+pub async fn run_update_checks(app: AppHandle) {
+    let started = std::time::Instant::now();
+    let auto_update = crate::utils::get_setting_str(&app, "nectar-auto-update").as_deref() == Some("true");
     if auto_update {
         let _ = app.emit("auto-update-status", serde_json::json!({ "status": "checking" }));
     }
 
-    let ready_to_install = |result: &UpdateCheckResult| prerelease_channel(&app) || release_is_old_enough(result);
-
-    let result = match check(&app, false).await {
-        Ok(result) => result,
-        Err(_) => {
-            if auto_update {
-                let _ = app.emit("auto-update-status", serde_json::json!({ "status": "done" }));
-            }
-            return;
+    let mut announced: Option<UpdateCheckResult> = None;
+    let mut may_install = auto_update;
+    let mut overlay_shown = auto_update;
+    loop {
+        let mut result = check(&app, false).await;
+        // A cached answer says nothing about the network, and its release may have been replaced.
+        if may_install && result.as_ref().is_ok_and(|r| r.available) {
+            result = check(&app, true).await;
         }
-    };
-
-    let _ = app.emit("update-available", &result);
-
-    if !result.available {
-        if auto_update {
+        let wait = match &result {
+            Ok(found) => {
+                if announced.as_ref().map(|a| &a.version) != Some(&found.version) {
+                    let _ = app.emit("update-available", found);
+                    announced = Some(found.clone());
+                }
+                if may_install && started.elapsed() < STARTUP_WINDOW {
+                    overlay_shown = true;
+                    auto_install(&app, found).await;
+                }
+                may_install = false;
+                Duration::from_secs(60 * 60)
+            }
+            Err(_) => retry_delay(started.elapsed()),
+        };
+        if std::mem::take(&mut overlay_shown) {
             let _ = app.emit("auto-update-status", serde_json::json!({ "status": "done" }));
         }
+        tokio::time::sleep(wait).await;
+    }
+}
+
+async fn auto_install(app: &AppHandle, found: &UpdateCheckResult) {
+    if !found.available || !(prerelease_channel(app) || release_is_old_enough(found)) {
         return;
     }
-
-    if auto_update && ready_to_install(&result) && !is_installed_copy() {
+    if crate::state::CURRENT_FOREGROUND_FULLSCREEN.load(Ordering::Relaxed) {
+        crate::diagnostics::log("auto-update: a fullscreen app is open; leaving update available");
+    } else if !is_installed_copy() {
         crate::diagnostics::log("auto-update: skipping silent install, this copy is not installed (portable or development build); leaving update available");
-        let _ = app.emit("auto-update-status", serde_json::json!({ "status": "done" }));
-    } else if auto_update && ready_to_install(&result) && install_needs_unavailable_elevation() {
+    } else if install_needs_unavailable_elevation() {
         crate::diagnostics::log("auto-update: skipping silent install, all-users install needs elevation this process doesn't have; leaving update available for manual install");
-        let _ = app.emit("auto-update-status", serde_json::json!({ "status": "done" }));
-    } else if auto_update && ready_to_install(&result) {
-        // On Windows this never returns: the installer exits the process.
-        if install(&app).await.is_err() {
-            let _ = app.emit("auto-update-status", serde_json::json!({ "status": "done" }));
-        }
-    } else if auto_update {
-        let _ = app.emit("auto-update-status", serde_json::json!({ "status": "done" }));
+    } else {
+        // On Windows a successful install never returns: the installer exits the process.
+        let _ = install(app).await;
     }
 }
 
@@ -375,7 +397,7 @@ pub fn get_update_state(app: AppHandle) -> UpdateCheckResult {
             return result.clone();
         }
     }
-    result_from_state(&read_state(&app))
+    saved_update(&read_state(&app), &app.package_info().version.to_string())
 }
 
 fn parse_rfc3339_utc(value: &str) -> Option<i64> {
@@ -412,7 +434,7 @@ fn days_from_civil(year: i64, month: i64, day: i64) -> i64 {
 
 #[cfg(test)]
 mod tests {
-    use super::{days_from_civil, parse_rfc3339_utc};
+    use super::*;
 
     #[test]
     fn parses_tauri_action_pub_date() {
@@ -432,5 +454,18 @@ mod tests {
     fn computes_civil_days() {
         assert_eq!(days_from_civil(1970, 1, 1), 0);
         assert_eq!(days_from_civil(2026, 9, 13), 20_709);
+    }
+
+    #[test]
+    fn an_update_found_by_the_previous_version_is_not_offered_again() {
+        let state = PersistedUpdateState { app_version: "1.14.0".into(), version: "1.15.0".into(), ..Default::default() };
+        assert!(saved_update(&state, "1.14.0").available);
+        assert!(!saved_update(&state, "1.15.0").available);
+    }
+
+    #[test]
+    fn failed_checks_are_retried_quickly_only_after_start() {
+        assert_eq!(retry_delay(Duration::from_secs(5)), Duration::from_secs(10));
+        assert_eq!(retry_delay(Duration::from_secs(600)), Duration::from_secs(900));
     }
 }

@@ -1161,8 +1161,9 @@ function App() {
       if (live.dockMode !== snap.dockMode) {
         setDockMode(snap.dockMode);
         localStorage.setItem("nectar-dock-mode", snap.dockMode);
-        invoke("save_setting", { key: "nectar-dock-mode", value: snap.dockMode }).catch(() => {});
-        invoke("change_dock_mode", { mode: snap.dockMode }).catch(() => {});
+        invoke("save_setting", { key: "nectar-dock-mode", value: snap.dockMode })
+          .then(() => invoke("change_dock_mode", { mode: snap.dockMode }))
+          .catch(() => {});
       }
     }
     setNectarMode(snap?.mode ?? 'status');
@@ -1349,6 +1350,7 @@ function App() {
   const [isCompactTimerVisible, setIsCompactTimerVisible] = useState(false);
   const [isTimerFinished, setIsTimerFinished] = useState(false);
   const timerIntervalRef = useRef<any>(null);
+  const timerEndsAtRef = useRef(0);
 
   const formatTimerTime = (totalSeconds: number) => {
     const mins = Math.floor(Math.abs(totalSeconds) / 60);
@@ -1362,6 +1364,7 @@ function App() {
   const runCountdown = (seconds: number) => {
     // Unlock audio on this click so the chime can play later.
     getTimerChimeCtx();
+    timerEndsAtRef.current = Date.now() + seconds * 1000;
     setTimerTotalSeconds(seconds);
     setTimerSeconds(seconds);
     setIsTimerRunning(true);
@@ -1381,6 +1384,7 @@ function App() {
   const toggleTimer = () => {
     if (!isTimerRunning) {
       getTimerChimeCtx();
+      timerEndsAtRef.current = Date.now() + timerSeconds * 1000;
       if (timerTotalSeconds === 0 && timerSeconds > 0) {
         setTimerTotalSeconds(timerSeconds);
       }
@@ -1415,9 +1419,10 @@ function App() {
 
   useEffect(() => {
     if (isTimerRunning && timerSeconds > 0) {
+      // Counted from the clock: ticks stop while the PC sleeps and slow down while the notch is hidden.
       timerIntervalRef.current = setInterval(() => {
-        setTimerSeconds(s => s - 1);
-      }, 1000);
+        setTimerSeconds(Math.max(0, Math.ceil((timerEndsAtRef.current - Date.now()) / 1000)));
+      }, 250);
     } else if (isTimerRunning && timerSeconds === 0) {
       setIsTimerRunning(false);
       setIsTimerFinished(true);
@@ -1947,8 +1952,8 @@ function App() {
     setDockMode(nextMode);
     tourSignalRef.current('mode');
     localStorage.setItem("nectar-dock-mode", nextMode);
-    invoke("save_setting", { key: "nectar-dock-mode", value: nextMode }).catch(console.error);
     try {
+      await invoke("save_setting", { key: "nectar-dock-mode", value: nextMode });
       await invoke("change_dock_mode", { mode: nextMode });
     } catch (err) {
       console.error("Failed to change dock mode:", err);

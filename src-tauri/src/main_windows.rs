@@ -281,7 +281,7 @@ fn main() {
             {
                 let app_handle = app.handle().clone();
                 tauri::async_runtime::spawn(async move {
-                    updater::run_startup_check(app_handle).await;
+                    updater::run_update_checks(app_handle).await;
                 });
             }
 

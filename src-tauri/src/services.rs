@@ -300,7 +300,7 @@ fn media_app_name(source_id: &str) -> String {
     }
 }
 
-fn media_control_session(
+pub fn media_control_session(
     mgr: &windows::Media::Control::GlobalSystemMediaTransportControlsSessionManager,
 ) -> windows::core::Result<windows::Media::Control::GlobalSystemMediaTransportControlsSession> {
     let active = ACTIVE_MEDIA_SOURCE.lock().map(|g| g.clone()).unwrap_or_default();
@@ -1175,7 +1175,8 @@ pub fn setup_system_worker(app_handle: AppHandle) -> Sender<SystemCommand> {
                         // For position: emit if >1s difference (avoid spamming on every poll)
                         (*pos - current.position_ms).abs() > 1000
                     }) {
-                        let art_is_new = last_emitted_info.as_ref().is_none_or(|(_, _, _, _, art, _, _)| art != &art_str);
+                        // The notch drops the cover on a new title, so songs sharing one need it sent again.
+                        let art_is_new = last_emitted_info.as_ref().is_none_or(|(t, a, _, _, art, _, _)| t != &current.title || a != &current.artist || art != &art_str);
                         let mut payload = current.clone();
                         if !art_is_new {
                             payload.artwork = None;
@@ -3879,11 +3880,11 @@ pub fn create_monitor_window(app: &AppHandle, kind: crate::types::WindowKind, la
 
         match kind {
             crate::types::WindowKind::Dock => {
-                let mode = crate::utils::get_setting_str(&app, "nectar-dock-mode").unwrap_or_else(|| "smart".to_string());
+                let mode = crate::monitors::resolve_mode_for_label(&app, kind, &label);
                 crate::commands::init_dock_window(&app, window, &mode).await;
             }
             crate::types::WindowKind::Notch => {
-                let mode = crate::utils::get_setting_str(&app, "nectar-notch-mode").unwrap_or_else(|| "fixed".to_string());
+                let mode = crate::monitors::resolve_mode_for_label(&app, kind, &label);
                 crate::commands::init_notch_window(&app, window, &mode).await;
             }
         }
@@ -4026,6 +4027,29 @@ pub fn setup_display_change_monitor(app_handle: AppHandle) {
     });
 }
 
+/// True when no run at or after `at` is planned yet.
+fn plan_run(planned: &AtomicI64, at: i64) -> bool {
+    planned.fetch_max(at, Ordering::SeqCst) < at
+}
+
+/// Docking a laptop changes the screens several times in a row. Runs once, after the last change.
+fn schedule_reposition(delay_ms: u64) {
+    static PLANNED: AtomicI64 = AtomicI64::new(0);
+    let Some(app_handle) = DISPLAY_MONITOR_HANDLE.get() else { return };
+    let uptime = unsafe { windows::Win32::System::SystemInformation::GetTickCount64() };
+    let at = (uptime + delay_ms) as i64;
+    if !plan_run(&PLANNED, at) {
+        return;
+    }
+    let ah = app_handle.clone();
+    tauri::async_runtime::spawn(async move {
+        tokio::time::sleep(std::time::Duration::from_millis(delay_ms)).await;
+        if PLANNED.load(Ordering::SeqCst) == at {
+            reposition_all_windows(&ah);
+        }
+    });
+}
+
 unsafe extern "system" fn display_monitor_proc(
     hwnd: HWND,
     msg: u32,
@@ -4044,37 +4068,14 @@ unsafe extern "system" fn display_monitor_proc(
 
     match msg {
         WM_DISPLAYCHANGE => {
-            let now = get_now_ms();
-            let last = LAST_DISPLAY_CHANGE_MS.load(Ordering::Relaxed);
-            if now - last > 500 {
-                LAST_DISPLAY_CHANGE_MS.store(now, Ordering::Relaxed);
-                if let Some(app_handle) = DISPLAY_MONITOR_HANDLE.get() {
-                    let ah = app_handle.clone();
-                    tauri::async_runtime::spawn(async move {
-                        tokio::time::sleep(std::time::Duration::from_millis(200)).await;
-                        reposition_all_windows(&ah);
-                    });
-                }
-            }
+            schedule_reposition(200);
             LRESULT(0)
         }
         WM_POWERBROADCAST => {
             let pw = wparam.0 as u32;
             if pw == PBT_APMPOWERSTATUSCHANGE || pw == PBT_APMRESUMESUSPEND {
-                let now = get_now_ms();
-                let last = LAST_DISPLAY_CHANGE_MS.load(Ordering::Relaxed);
-                if now - last > 1000 {
-                    LAST_DISPLAY_CHANGE_MS.store(now, Ordering::Relaxed);
-                    if let Some(app_handle) = DISPLAY_MONITOR_HANDLE.get() {
-                        let ah = app_handle.clone();
-                        tauri::async_runtime::spawn(async move {
-                            // Longer delay for wake from sleep to allow display to fully initialize
-                            let delay = if pw == PBT_APMRESUMESUSPEND { 500 } else { 300 };
-                            tokio::time::sleep(std::time::Duration::from_millis(delay)).await;
-                            reposition_all_windows(&ah);
-                        });
-                    }
-                }
+                // Longer delay for wake from sleep to allow display to fully initialize
+                schedule_reposition(if pw == PBT_APMRESUMESUSPEND { 500 } else { 300 });
             }
             LRESULT(0)
         }
@@ -4222,6 +4223,16 @@ fn recover_from_webview_failure(handle: &AppHandle) {
 #[cfg(test)]
 mod tests {
     use super::{dock_edge_hover_allowed, monitor_fullscreen, rect_hits_dock, rect_hits_notch, is_helper_name, is_launchable_entry, is_windows_shell_launcher_process, win_number_index};
+
+    #[test]
+    fn the_last_screen_change_in_a_row_is_the_one_handled() {
+        use std::sync::atomic::{AtomicI64, Ordering};
+        let planned = AtomicI64::new(0);
+        assert!(super::plan_run(&planned, 1200));
+        assert!(super::plan_run(&planned, 1500));
+        assert!(!super::plan_run(&planned, 1400));
+        assert_eq!(planned.load(Ordering::SeqCst), 1500);
+    }
 
     #[test]
     fn fullscreen_monitor_stays_hidden_when_focus_moves_to_another_monitor() {

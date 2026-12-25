@@ -187,7 +187,7 @@ function ConnectionsList({ kind, onBack, onOpenWindowsSettings, onBluetoothOn, t
 
   const connectDevice = (device: BluetoothDeviceInfo, connected: boolean) =>
     void run(device.id, async () => {
-      const send = () => invoke<boolean>("bluetooth_set_connected", { name: device.name, connected });
+      const send = () => invoke<boolean>("bluetooth_set_connected", { id: device.id, name: device.name, connected });
       if (!connected) {
         if (!(await send())) throw t("connections.selfConnects");
         return;
