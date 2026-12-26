@@ -13,10 +13,14 @@ use crate::state::*;
 
 /// How long the page gets to answer a tap before Windows' own Start opens instead.
 const ACK_TIMEOUT_MS: i64 = 700;
+/// The same when the tap closes an open menu, where a slow moment should not bring up Windows' Start.
+const CLOSE_ACK_TIMEOUT_MS: i64 = 2000;
 
 static TOGGLE_SEQ: AtomicU64 = AtomicU64::new(0);
 static TOGGLE_ACKED: AtomicU64 = AtomicU64::new(0);
 static PREVIOUS_FOREGROUND: AtomicIsize = AtomicIsize::new(0);
+/// The window whose menu has the keyboard.
+static OPEN_HWND: AtomicIsize = AtomicIsize::new(0);
 
 /// Window for the full screen and search bar styles. It only exists while one of them is chosen.
 pub const SCREEN: &str = "start";
@@ -109,7 +113,8 @@ fn target_window(app: &AppHandle) -> Option<String> {
 #[derive(Clone, Serialize)]
 struct Toggle {
     id: u64,
-    at: i64,
+    /// Too late to act after this, Windows' Start is about to open.
+    until: i64,
 }
 
 /// Asks the page to open or close its menu. Without an answer, Windows' Start opens and the page
@@ -120,9 +125,12 @@ pub fn request_toggle(app: AppHandle) {
     tauri::async_runtime::spawn_blocking(move || {
         let label = target_window(&app);
         if let Some(label) = &label {
-            let _ = app.emit_to(label.as_str(), "start-menu-toggle", Toggle { id, at });
+            let front = unsafe { windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow() }.0 as isize;
+            let open = front != 0 && front == OPEN_HWND.load(Ordering::Relaxed);
+            let timeout = if open { CLOSE_ACK_TIMEOUT_MS } else { ACK_TIMEOUT_MS };
+            let _ = app.emit_to(label.as_str(), "start-menu-toggle", Toggle { id, until: at + timeout - 100 });
             let start = Instant::now();
-            while start.elapsed() < Duration::from_millis(ACK_TIMEOUT_MS as u64) {
+            while start.elapsed() < Duration::from_millis(timeout as u64) {
                 if TOGGLE_ACKED.load(Ordering::SeqCst) >= id {
                     return;
                 }
@@ -152,6 +160,7 @@ pub fn start_menu_ack(id: u64) {
 pub fn start_menu_focus(window: WebviewWindow) {
     use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
     let Ok(hwnd) = window.hwnd() else { return };
+    OPEN_HWND.store(hwnd.0 as isize, Ordering::Relaxed);
     let previous = unsafe { GetForegroundWindow() };
     if previous != hwnd {
         PREVIOUS_FOREGROUND.store(previous.0 as isize, Ordering::Relaxed);
@@ -173,6 +182,7 @@ pub fn start_menu_has_focus(window: WebviewWindow) -> bool {
 pub fn start_menu_blur(window: WebviewWindow, restore: bool) {
     use windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow;
     let Ok(hwnd) = window.hwnd() else { return };
+    OPEN_HWND.store(0, Ordering::Relaxed);
     let was_focused = unsafe { GetForegroundWindow() } == hwnd;
     crate::commands::set_window_keyboard_focus(window.as_ref().window(), false);
     let previous = PREVIOUS_FOREGROUND.swap(0, Ordering::Relaxed);

@@ -63,8 +63,8 @@ export function StartScreen() {
   useEffect(() => {
     const page = getCurrentWebviewWindow();
     const report = (ready: boolean) => invoke("start_menu_report_ready", { ready }).catch(() => {});
-    const toggle = page.listen<{ id: number; at: number }>("start-menu-toggle", (event) => {
-      if (Date.now() - event.payload.at > 600) {
+    const toggle = page.listen<{ id: number; until: number }>("start-menu-toggle", (event) => {
+      if (Date.now() > event.payload.until) {
         report(true);
         return;
       }

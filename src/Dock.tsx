@@ -1035,8 +1035,8 @@ const Dock = memo(function Dock() {
   useEffect(() => { toggleStartRef.current = toggleStart; });
   useEffect(() => {
     const report = (ready: boolean) => invoke('start_menu_report_ready', { ready }).catch(() => {});
-    const unlisten = getCurrentWebviewWindow().listen<{ id: number; at: number }>("start-menu-toggle", (event) => {
-      if (Date.now() - event.payload.at > 600) {
+    const unlisten = getCurrentWebviewWindow().listen<{ id: number; until: number }>("start-menu-toggle", (event) => {
+      if (Date.now() > event.payload.until) {
         report(true);
         return;
       }
