@@ -454,6 +454,7 @@
   "widgets.drop": "Déposez ici",
   "widgets.weather": "Météo",
   "widgets.battery": "Batterie",
+  "widgets.bluetooth": "Batterie Bluetooth",
   "widgets.cpu": "CPU",
   "widgets.ram": "RAM",
   "widgets.disk": "Disque",

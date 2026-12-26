@@ -26,6 +26,7 @@ import {
   Activity,
   HardDrive,
   Keyboard,
+  Headphones,
   ArrowUpDown,
   X,
   ArrowLeftRight,
@@ -50,6 +51,7 @@ interface WidgetDef {
 const WIDGET_DEFS: WidgetDef[] = [
   { id: "weather", icon: CloudSun, color: "#60a5fa" },
   { id: "battery", icon: BatteryFull, color: "#4ade80" },
+  { id: "bluetooth", icon: Headphones, color: "#818cf8" },
   { id: "cpu", icon: Cpu, color: "#f97316" },
   { id: "ram", icon: MemoryStick, color: "#a78bfa" },
   { id: "disk", icon: HardDrive, color: "#38bdf8" },

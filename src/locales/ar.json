@@ -454,6 +454,7 @@
   "widgets.drop": "أفلت هنا",
   "widgets.weather": "الطقس",
   "widgets.battery": "البطارية",
+  "widgets.bluetooth": "بطارية Bluetooth",
   "widgets.cpu": "المعالج",
   "widgets.ram": "الذاكرة",
   "widgets.disk": "القرص",

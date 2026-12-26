@@ -397,6 +397,7 @@
   "widgets.drop": "Buraya bırakın",
   "widgets.weather": "Hava Durumu",
   "widgets.battery": "Pil",
+  "widgets.bluetooth": "Bluetooth pili",
   "widgets.cpu": "İşlemci (CPU)",
   "widgets.ram": "Bellek (RAM)",
   "widgets.disk": "Disk",

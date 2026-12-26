@@ -33,6 +33,7 @@ mod i18n;
 #[cfg(windows)] mod keyboard_language;
 #[cfg(windows)] mod tray_apps;
 #[cfg(windows)] mod bluetooth_audio;
+#[cfg(windows)] mod bluetooth_battery;
 #[cfg(windows)] mod tray_icons;
 #[cfg(windows)] mod active_look;
 #[cfg(windows)] mod attention;

@@ -454,6 +454,7 @@
   "widgets.drop": "拖放到此处",
   "widgets.weather": "天气",
   "widgets.battery": "电池",
+  "widgets.bluetooth": "蓝牙设备电量",
   "widgets.cpu": "CPU",
   "widgets.ram": "内存",
   "widgets.disk": "磁盘",

@@ -353,6 +353,9 @@ pub struct BluetoothDeviceInfo {
     id: String,
     name: String,
     connected: bool,
+    battery: Option<u8>,
+    kind: &'static str,
+    low_energy: bool,
 }
 
 pub fn bluetooth_devices() -> Vec<BluetoothDeviceInfo> {
@@ -366,8 +369,21 @@ pub fn bluetooth_devices() -> Vec<BluetoothDeviceInfo> {
             (parts.next()? == "Device").then_some(())?;
             let id = parts.next()?.to_string();
             let name = parts.next().unwrap_or(&id).to_string();
-            let connected = run("bluetoothctl", &["info", &id]).is_some_and(|i| i.contains("Connected: yes"));
-            Some(BluetoothDeviceInfo { id, name, connected })
+            let info = run("bluetoothctl", &["info", &id]).unwrap_or_default();
+            let field = |key: &str| info.lines().find_map(|l| l.trim().strip_prefix(key)).map(str::trim);
+            let connected = field("Connected:") == Some("yes");
+            let battery = field("Battery Percentage:")
+                .and_then(|v| v.split(['(', ')']).nth(1)?.parse().ok())
+                .filter(|_| connected);
+            let kind = match field("Icon:").unwrap_or_default() {
+                "input-keyboard" => "keyboard",
+                "input-mouse" => "mouse",
+                "input-gaming" => "gamepad",
+                "phone" => "phone",
+                icon if icon.starts_with("audio-") => "audio",
+                _ => "other",
+            };
+            Some(BluetoothDeviceInfo { id, name, connected, battery, kind, low_energy: false })
         })
         .collect()
 }

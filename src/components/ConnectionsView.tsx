@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
-import { ChevronLeft, Lock, X, Bluetooth, Check, Speaker, LogIn, Plus, Settings, CalendarDays, PanelTop, RotateCw, Power } from "lucide-react";
+import { ChevronLeft, Lock, X, Check, Speaker, LogIn, Plus, Settings, CalendarDays, PanelTop, RotateCw, Power } from "lucide-react";
 import { useT } from "../i18n";
 import { setVisibleInterval } from "../hooks/visibleInterval";
 import { SpeakerIcon } from "../icons";
+import { BatteryIcon } from "./BatteryIcon";
+import { BluetoothDeviceIcon, type BluetoothDeviceInfo } from "./BluetoothBattery";
 import { isLinux } from "../platform";
 
 interface WifiNetwork {
@@ -12,12 +14,6 @@ interface WifiNetwork {
   secured: boolean;
   connected: boolean;
   known: boolean;
-}
-
-interface BluetoothDeviceInfo {
-  id: string;
-  name: string;
-  connected: boolean;
 }
 
 interface OutputDevice {
@@ -37,6 +33,7 @@ interface Props {
   onBack: () => void;
   onOpenWindowsSettings: () => void;
   onBluetoothOn?: () => void;
+  lowBattery?: number;
   tip?: (text: string | undefined) => Record<string, unknown>;
 }
 
@@ -125,7 +122,7 @@ function AppVolumes() {
   );
 }
 
-function ConnectionsList({ kind, onBack, onOpenWindowsSettings, onBluetoothOn, tip = () => ({}) }: Props & { kind: Exclude<Props["kind"], "menu"> }) {
+function ConnectionsList({ kind, onBack, onOpenWindowsSettings, onBluetoothOn, lowBattery = 20, tip = () => ({}) }: Props & { kind: Exclude<Props["kind"], "menu"> }) {
   const [networks, setNetworks] = useState<WifiNetwork[] | null>(null);
   const [devices, setDevices] = useState<BluetoothDeviceInfo[] | null>(null);
   const [trayApps, setTrayApps] = useState<TrayApp[] | null>(null);
@@ -185,7 +182,11 @@ function ConnectionsList({ kind, onBack, onOpenWindowsSettings, onBluetoothOn, t
     }
   };
 
-  const connectDevice = (device: BluetoothDeviceInfo, connected: boolean) =>
+  const connectDevice = (device: BluetoothDeviceInfo, connected: boolean) => {
+    if (device.low_energy) {
+      setActionError(t("connections.selfConnects"));
+      return;
+    }
     void run(device.id, async () => {
       const send = () => invoke<boolean>("bluetooth_set_connected", { id: device.id, name: device.name, connected });
       if (!connected) {
@@ -205,6 +206,7 @@ function ConnectionsList({ kind, onBack, onOpenWindowsSettings, onBluetoothOn, t
       }
       throw t(handled ? "connections.connectFailed" : "connections.selfConnects");
     });
+  };
 
   const joinNetwork = (network: WifiNetwork) => {
     if (network.connected) return;
@@ -328,10 +330,16 @@ function ConnectionsList({ kind, onBack, onOpenWindowsSettings, onBluetoothOn, t
             className={`cv-row${d.connected ? " connected" : ""}${busy === d.id ? " busy" : ""}`}
             onClick={() => { if (!d.connected && !isLinux && confirmRemove !== d.id) connectDevice(d, true); }}
           >
-            <Bluetooth size={13} className="cv-bt-icon" />
+            <BluetoothDeviceIcon kind={d.kind} size={13} className="cv-bt-icon" />
             <span className="cv-name">{d.name}</span>
+            {d.connected && d.battery != null && (
+              <span className={`cv-battery${d.battery <= lowBattery ? " low" : ""}`}>
+                <BatteryIcon charging={false} level={d.battery} threshold={lowBattery} />
+                {d.battery}%
+              </span>
+            )}
             <span className="cv-status">{busy === d.id ? t("connections.connecting") : d.connected ? t("connections.connected") : t("connections.paired")}</span>
-            {d.connected && !isLinux && (
+            {d.connected && !isLinux && !d.low_energy && (
               <button className="cv-action" onClick={(e) => { e.stopPropagation(); connectDevice(d, false); }}>
                 {t("connections.disconnect")}
               </button>

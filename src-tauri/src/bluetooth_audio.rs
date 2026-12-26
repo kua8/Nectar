@@ -24,12 +24,12 @@ unsafe fn bluetooth_driver(enumerator: &IMMDeviceEnumerator, endpoint: &IMMDevic
 }
 
 /// `Bluetooth#Bluetooth<radio>-41:42:36:29:8b:d8` to `414236298bd8`.
-fn address_of(id: &str) -> Option<String> {
+pub fn address_of(id: &str) -> Option<String> {
     let address = id.rsplit('-').next()?.replace(':', "").to_ascii_lowercase();
     is_address(&address).then_some(address)
 }
 
-fn is_address(text: &str) -> bool {
+pub fn is_address(text: &str) -> bool {
     text.len() == 12 && text.bytes().all(|b| b.is_ascii_hexdigit())
 }
 

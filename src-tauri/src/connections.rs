@@ -26,6 +26,9 @@ pub struct BluetoothDeviceInfo {
     id: String,
     name: String,
     connected: bool,
+    battery: Option<u8>,
+    kind: &'static str,
+    low_energy: bool,
 }
 
 struct Wlan {
@@ -326,25 +329,45 @@ pub fn open_ethernet_settings() {
 }
 
 fn paired_bluetooth_devices() -> Result<Vec<BluetoothDeviceInfo>, String> {
-    use windows::Devices::Bluetooth::{BluetoothConnectionStatus, BluetoothDevice};
+    use crate::bluetooth_audio::address_of;
+    use crate::bluetooth_battery::{battery_levels, kind_from_appearance, kind_from_class};
+    use windows::Devices::Bluetooth::{BluetoothConnectionStatus, BluetoothDevice, BluetoothLEDevice};
     use windows::Devices::Enumeration::DeviceInformation;
     unsafe {
         let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED);
     }
-    let selector = BluetoothDevice::GetDeviceSelectorFromPairingState(true).map_err(|e| e.to_string())?;
-    let infos = DeviceInformation::FindAllAsyncAqsFilter(&selector)
-        .and_then(|op| op.get())
-        .map_err(|e| e.to_string())?;
-    let mut devices = Vec::new();
-    for i in 0..infos.Size().unwrap_or(0) {
-        let Ok(info) = infos.GetAt(i) else { continue };
-        let (Ok(id), Ok(name)) = (info.Id(), info.Name()) else { continue };
-        let connected = BluetoothDevice::FromIdAsync(&id)
-            .and_then(|op| op.get())
-            .and_then(|device| device.ConnectionStatus())
-            .map(|status| status == BluetoothConnectionStatus::Connected)
-            .unwrap_or(false);
-        devices.push(BluetoothDeviceInfo { id: id.to_string(), name: name.to_string(), connected });
+    let find = |selector: &HSTRING| -> windows::core::Result<Vec<(HSTRING, String)>> {
+        let infos = DeviceInformation::FindAllAsyncAqsFilter(selector)?.get()?;
+        Ok((0..infos.Size()?)
+            .filter_map(|i| infos.GetAt(i).ok())
+            .filter_map(|info| Some((info.Id().ok()?, info.Name().ok()?.to_string())))
+            .collect())
+    };
+    let levels = battery_levels();
+    let level_of = |id: &str| address_of(id).and_then(|address| levels.get(&address).copied());
+
+    let mut devices: Vec<BluetoothDeviceInfo> = Vec::new();
+    let classic = BluetoothDevice::GetDeviceSelectorFromPairingState(true).and_then(|s| find(&s)).map_err(|e| e.to_string())?;
+    for (id, name) in classic {
+        let device = BluetoothDevice::FromIdAsync(&id).and_then(|op| op.get()).ok();
+        let connected = device.as_ref().and_then(|d| d.ConnectionStatus().ok()) == Some(BluetoothConnectionStatus::Connected);
+        let class = device.and_then(|d| d.ClassOfDevice().ok()).and_then(|c| c.RawValue().ok()).unwrap_or(0);
+        let id = id.to_string();
+        let battery = level_of(&id).filter(|_| connected);
+        devices.push(BluetoothDeviceInfo { id, name, connected, battery, kind: kind_from_class(class), low_energy: false });
+    }
+    let low_energy = BluetoothLEDevice::GetDeviceSelectorFromPairingState(true).and_then(|s| find(&s)).unwrap_or_default();
+    for (id, name) in low_energy {
+        let address = address_of(&id.to_string());
+        if address.is_some() && devices.iter().any(|d| address_of(&d.id) == address) {
+            continue;
+        }
+        let device = BluetoothLEDevice::FromIdAsync(&id).and_then(|op| op.get()).ok();
+        let connected = device.as_ref().and_then(|d| d.ConnectionStatus().ok()) == Some(BluetoothConnectionStatus::Connected);
+        let appearance = device.and_then(|d| d.Appearance().ok()).and_then(|a| a.RawValue().ok()).unwrap_or(0);
+        let id = id.to_string();
+        let battery = level_of(&id).filter(|_| connected);
+        devices.push(BluetoothDeviceInfo { id, name, connected, battery, kind: kind_from_appearance(appearance), low_energy: true });
     }
     devices.sort_by(|a, b| b.connected.cmp(&a.connected).then(a.name.to_lowercase().cmp(&b.name.to_lowercase())));
     Ok(devices)
@@ -377,4 +400,16 @@ pub async fn bluetooth_unpair(id: String) -> Result<(), String> {
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    #[ignore = "reads this PC's own paired devices"]
+    fn lists_paired_devices() {
+        for d in super::paired_bluetooth_devices().unwrap() {
+            println!("{} connected={} battery={:?} kind={} le={}", d.name, d.connected, d.battery, d.kind, d.low_energy);
+        }
+        println!("levels: {:?}", crate::bluetooth_battery::battery_levels().values().collect::<Vec<_>>());
+    }
 }
