@@ -2903,7 +2903,7 @@ dependencies = [
 
 [[package]]
 name = "nectar"
-version = "1.15.1"
+version = "2.0.0"
 dependencies = [
  "base64 0.22.1",
  "chrono",

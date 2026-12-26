@@ -11,7 +11,7 @@
 
 <p><strong>A notch and a dock for Windows and Linux.<br />Physics-animated, reactive, and built to replace your taskbar.</strong></p>
 
-[![Latest release](https://shieldcn.dev/badge/release-v1.15.1.svg?logo=lu:Tag)](https://github.com/sonder-studio/Nectar/releases/latest)
+[![Latest release](https://shieldcn.dev/badge/release-v2.0.0.svg?logo=lu:Tag)](https://github.com/sonder-studio/Nectar/releases/latest)
 [![Downloads](https://badges.kua8.lol/downloads.svg)](https://github.com/sonder-studio/Nectar/releases)
 [![License](https://shieldcn.dev/github/license/sonder-studio/Nectar.svg?logo=lu:Scale)](LICENSE)
 [![Platform](https://shieldcn.dev/badge/platform-Windows%20%7C%20Linux.svg?logo=lu:Monitor)](#install)
@@ -50,6 +50,7 @@
 | --- | --- |
 | **A notch that does things** | Music, a Control Center you arrange yourself, status, a calendar and a file shelf in one spring-animated island. |
 | **A dock that replaces your taskbar** | Mirrors your real taskbar, same pinned apps and order, and can keep following it while holding extra pins of its own. Real icons and names, a dot on apps that want your attention, and on several monitors each dock can list only its own apps. |
+| **Its own Start menu** | Opens with the Windows key, in three styles: a familiar menu that grows out of the dock, a full screen list with a live view of your open windows, or a small search bar with quick commands. Or keep the one from Windows. |
 | **Native where it counts** | The tray opens the real Windows flyout, and Quit ends an app like Task Manager's End task. |
 | **Out of your way** | Fixed, Smart or Peek modes, and both stay hidden over fullscreen games, with a game mode that also removes the input hooks. |
 | **Made for your setup** | Every monitor, one monitor, or a specific one. Solid, glass or Material You styles with your own accent color, and an optional winter theme. English, Turkish, German, Spanish, French, Polish, Arabic and Simplified Chinese. Every option lives in a plain `settings.json`. |
@@ -105,11 +106,13 @@ Nectar also runs on X11 desktops such as Cinnamon (Linux Mint), MATE, Xfce and G
 | --- | --- |
 | **Music** | Album art, track info, playback controls, a visualizer, a switch between several playing apps, and a click on the song title to open the player. |
 | **Control Center** | Wi-Fi (with sign-in for networks that need a login page), Bluetooth, Do Not Disturb, Night light, volume and brightness, and a volume slider and mute button for each app. Drag tiles, buttons and sliders into your own layout. |
-| **Status** | Battery (hidden on desktops without one), weather with a five day forecast, system use and the keyboard language, in a layout you choose. |
+| **Status** | Battery (hidden on desktops without one), the battery of connected Bluetooth devices, weather with a five day forecast, system use and the keyboard language, in a layout you choose. |
 | **Calendar** | Day, week, month and agenda views, your own events and a to-do list, a countdown timer with presets, a stopwatch, an optional Pomodoro timer, and calendar links or several CalDAV accounts. |
 | **Shelf** | Drop files or text on the notch and drag them out later. |
 
 **Notch menu.** Right-click the notch for settings, the calendar, visibility modes, restart and quit.
+
+**Start menu.** Pick a style in Settings > Dock > Buttons and previews. In the search bar style you can also type commands such as `timer 10`, `volume 30` or `night light on`. If Nectar isn't running or doesn't answer, the Windows Start menu opens as usual.
 
 **Themes.** Solid, frosted, liquid glass and Material You, plus a winter and a New Year theme. On December 31 the notch counts down to midnight on your own clock, with fireworks.
 
@@ -200,6 +203,7 @@ These are ideas under consideration, not promises. Requests come from [issues](h
 - [ ] A quick-ask box in the notch that runs a command you set up yourself
 
 **Done recently**
+- [x] Nectar's own Start menu in three styles, and the battery of connected Bluetooth devices in the notch
 - [x] A New Year countdown and theme, a five day forecast, night light, tray programs in the notch, a notch menu and separate pins per monitor
 - [x] A Pomodoro tab, notch pop-ups, several CalDAV accounts, dock pins alongside the taskbar's and the dock's quick actions menu
 - [x] A winter theme, following the taskbar's pins, per-monitor app lists and a fix for the dock flickering on hover
